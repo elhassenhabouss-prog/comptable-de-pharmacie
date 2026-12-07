@@ -37,8 +37,19 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/**
+ * Public base path. "/" for local/dev; the GitHub Pages workflow sets BASE_PATH
+ * to "/<repository>/" so assets, the manifest and the service worker resolve
+ * under the project sub-path.
+ */
+const BASE = (() => {
+  const raw = (process.env.BASE_PATH || '/').trim();
+  return ('/' + raw.replace(/^\/+|\/+$/g, '') + '/').replace(/\/+/g, '/');
+})();
+
 export default defineConfig(() => {
   return {
+    base: BASE,
     plugins: [
       react(),
       tailwindcss(),
@@ -50,33 +61,33 @@ export default defineConfig(() => {
         manifestFilename: 'manifest.webmanifest',
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
-          id: '/',
+          id: BASE,
           name: 'محاسب الصيدلية | Comptable de Pharmacie',
           short_name: 'محاسب صيدلية',
           description: 'تطبيق محاسبي متكامل لإدارة الحسابات المالية اليومية للصيدليات دون اتصال بالإنترنت.',
-          theme_color: '#072D30',
-          background_color: '#FAF9F6',
+          theme_color: '#16181B',
+          background_color: '#F4F2ED',
           display: 'standalone',
           orientation: 'portrait-primary',
           dir: 'rtl',
           lang: 'ar',
-          start_url: '/',
-          scope: '/',
+          start_url: BASE,
+          scope: BASE,
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: 'pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: 'pwa-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: 'pwa-maskable-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',

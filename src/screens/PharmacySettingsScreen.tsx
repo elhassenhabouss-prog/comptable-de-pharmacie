@@ -4,9 +4,10 @@ import {
   ImagePlus,
   Loader2,
   Save,
+  Store,
   Trash2,
 } from 'lucide-react';
-import { FintechCard } from '../components/FintechPrimitives';
+import { Badge, Button, FieldLabel, Notice, SectionHeader, btnClass, fieldClass } from '../components/FintechPrimitives';
 import { ReportHeaderPreview } from '../components/ReportHeaderPreview';
 import { SecuritySettingsCard } from '../components/SecuritySettingsCard';
 import { t } from '../i18n/translations';
@@ -146,193 +147,125 @@ export const PharmacySettingsScreen: React.FC<PharmacySettingsScreenProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 ph-enter">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <form onSubmit={handleSaveSettings} className="lg:col-span-6">
-          <FintechCard className="p-4 sm:p-5 space-y-4">
-            <div className="space-y-0.5">
-              <h2 className="text-sm sm:text-base font-bold text-[#131B18] dark:text-white">
-                {t(lang, 'pharmacySettingsTitle')}
-              </h2>
-              <p className="text-[11px] text-[#5C6863] dark:text-[#94A29C] leading-snug">
-                {t(lang, 'pharmacySettingsSubtitle')}
-              </p>
-            </div>
+        <form onSubmit={handleSaveSettings} className="lg:col-span-7 ph-card overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-line-soft">
+            <SectionHeader icon={Store} title={t(lang, 'pharmacySettingsTitle')} subtitle={t(lang, 'pharmacySettingsSubtitle')} />
+          </div>
 
-            {/* 1. Pharmacy Logo Management */}
-            <div className="rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513] border border-[#E3E7E4] dark:border-[#26312E] p-3.5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#131B18] dark:text-white">
-                  {t(lang, 'pharmacyLogoLabel')}
-                </span>
-                {pharmacyLogo && (
-                  <span
-                    dir="ltr"
-                    className="text-[11px] font-num font-semibold text-[#059669] dark:text-emerald-400"
-                  >
-                    {Math.max(1, Math.round(estimateDataUrlBytes(pharmacyLogo) / 1024))} KB
-                  </span>
+          {/* Logo */}
+          <div className="p-4 sm:p-5 border-b border-line-soft">
+            <div className="flex items-center gap-4">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-[1.25rem] border border-line bg-white p-2 flex items-center justify-center shrink-0 overflow-hidden">
+                {pharmacyLogo ? (
+                  <img src={pharmacyLogo} alt={pharmacyName || t(lang, 'pharmacyLogoLabel')} className="max-w-full max-h-full w-auto h-auto object-contain block" />
+                ) : (
+                  <ImageIcon className="w-7 h-7 text-faint" />
                 )}
               </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3.5">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border border-[#DCE2DE] dark:border-[#2E3C37] bg-white p-1.5 flex items-center justify-center shrink-0 overflow-hidden mx-auto sm:mx-0">
-                  {pharmacyLogo ? (
-                    <img
-                      src={pharmacyLogo}
-                      alt={pharmacyName || t(lang, 'pharmacyLogoLabel')}
-                      className="max-w-full max-h-full w-auto h-auto object-contain block"
-                    />
-                  ) : (
-                    <ImageIcon className="w-7 h-7 text-[#94A29C]" />
-                  )}
-                </div>
-
-                <div className="flex-1 min-w-0 space-y-2">
-                  <div className="flex flex-wrap gap-2">
-                    <label
-                      className={`min-h-[44px] px-3.5 rounded-xl bg-[#18221E] hover:bg-[#23312C] dark:bg-[#23312C] dark:hover:bg-[#2D3E38] text-white text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors ${
-                        processingLogo ? 'opacity-60 pointer-events-none' : ''
-                      }`}
-                    >
-                      {processingLogo ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-[#10B981]" />
-                      ) : (
-                        <ImagePlus className="w-4 h-4 text-[#10B981]" />
-                      )}
-                      <span>
-                        {pharmacyLogo ? t(lang, 'changeLogoBtn') : t(lang, 'uploadLogoBtn')}
+              <div className="flex-1 min-w-0 space-y-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[13px] font-semibold text-ink">{t(lang, 'pharmacyLogoLabel')}</span>
+                  {pharmacyLogo && (
+                    <Badge tone="brand">
+                      <span dir="ltr" className="font-num">
+                        {Math.max(1, Math.round(estimateDataUrlBytes(pharmacyLogo) / 1024))} KB
                       </span>
-                      <input
-                        ref={logoInputRef}
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
-                        onChange={(e) => void handleLogoFileChange(e)}
-                        disabled={processingLogo}
-                        className="sr-only"
-                      />
-                    </label>
-
-                    {pharmacyLogo && (
-                      <button
-                        type="button"
-                        disabled={processingLogo}
-                        onClick={() => void handleRemoveLogo()}
-                        className="min-h-[44px] px-3.5 rounded-xl border border-red-200 dark:border-red-800/70 bg-white dark:bg-[#131917] hover:bg-red-50 dark:hover:bg-red-950/30 disabled:opacity-60 text-red-600 dark:text-red-400 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>{t(lang, 'removeLogoBtn')}</span>
-                      </button>
-                    )}
-                  </div>
-
-                  <p className="text-[11px] text-[#5C6863] dark:text-[#94A29C] leading-snug">
-                    {pharmacyLogo ? t(lang, 'logoFormatsHint') : t(lang, 'noLogoHint')}
-                  </p>
-
-                  {logoError && (
-                    <p className="text-[11px] font-semibold text-red-600 dark:text-red-400">
-                      {logoError}
-                    </p>
+                    </Badge>
                   )}
                 </div>
+                <div className="flex flex-wrap gap-2">
+                  <label className={btnClass('night', 'sm', `cursor-pointer ${processingLogo ? 'opacity-60 pointer-events-none' : ''}`)}>
+                    {processingLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin text-accent" /> : <ImagePlus className="w-3.5 h-3.5 text-accent" />}
+                    <span>{pharmacyLogo ? t(lang, 'changeLogoBtn') : t(lang, 'uploadLogoBtn')}</span>
+                    <input
+                      ref={logoInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+                      onChange={(e) => void handleLogoFileChange(e)}
+                      disabled={processingLogo}
+                      className="sr-only"
+                    />
+                  </label>
+                  {pharmacyLogo && (
+                    <Button variant="ghost" size="sm" icon={Trash2} disabled={processingLogo} onClick={() => void handleRemoveLogo()} className="!text-danger hover:!bg-danger-soft">
+                      {t(lang, 'removeLogoBtn')}
+                    </Button>
+                  )}
+                </div>
+                <p className="text-[11.5px] text-muted leading-snug">{pharmacyLogo ? t(lang, 'logoFormatsHint') : t(lang, 'noLogoHint')}</p>
               </div>
             </div>
+            {logoError && (
+              <Notice tone="danger" role="alert" className="mt-3">
+                {logoError}
+              </Notice>
+            )}
+          </div>
 
-            {/* 2–6. Pharmacy Identity Fields */}
-            <div className="space-y-3">
+          {/* Identity fields */}
+          <div className="p-4 sm:p-5 space-y-4">
+            <div>
+              <FieldLabel htmlFor="set-name">{t(lang, 'pharmacyNameLabel')}</FieldLabel>
+              <input id="set-name" type="text" maxLength={80} value={pharmacyName} onChange={(e) => setPharmacyName(e.target.value)} className={fieldClass('text-sm')} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="set-name-fr">{t(lang, 'pharmacyNameFrLabel')}</FieldLabel>
+              <input
+                id="set-name-fr"
+                type="text"
+                dir="ltr"
+                maxLength={80}
+                value={pharmacyNameFr}
+                onChange={(e) => setPharmacyNameFr(e.target.value)}
+                placeholder={t(lang, 'pharmacyNameFrPlaceholder')}
+                className={fieldClass('text-sm')}
+              />
+            </div>
+            <div className="grid grid-cols-[1fr_120px] sm:grid-cols-[1fr_160px] gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#5C6863] dark:text-[#94A29C] mb-1">
-                  {t(lang, 'pharmacyNameLabel')}
-                </label>
+                <FieldLabel htmlFor="set-phone">{t(lang, 'pharmacyPhoneLabel')}</FieldLabel>
                 <input
-                  type="text"
-                  maxLength={80}
-                  value={pharmacyName}
-                  onChange={(e) => setPharmacyName(e.target.value)}
-                  className="w-full h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-[#059669]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#5C6863] dark:text-[#94A29C] mb-1">
-                  {t(lang, 'pharmacyNameFrLabel')}
-                </label>
-                <input
+                  id="set-phone"
                   type="text"
                   dir="ltr"
-                  maxLength={80}
-                  value={pharmacyNameFr}
-                  onChange={(e) => setPharmacyNameFr(e.target.value)}
-                  placeholder={t(lang, 'pharmacyNameFrPlaceholder')}
-                  className="w-full h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-[#059669]"
+                  maxLength={40}
+                  value={pharmacyPhone}
+                  onChange={(e) => setPharmacyPhone(e.target.value)}
+                  placeholder={t(lang, 'pharmacyPhonePlaceholder')}
+                  className={fieldClass('text-sm font-num')}
                 />
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-[#5C6863] dark:text-[#94A29C] mb-1">
-                    {t(lang, 'pharmacyPhoneLabel')}
-                  </label>
-                  <input
-                    type="text"
-                    dir="ltr"
-                    maxLength={40}
-                    value={pharmacyPhone}
-                    onChange={(e) => setPharmacyPhone(e.target.value)}
-                    placeholder={t(lang, 'pharmacyPhonePlaceholder')}
-                    className="w-full h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm font-num focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-[#059669]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#5C6863] dark:text-[#94A29C] mb-1">
-                    {t(lang, 'currencyLabel')}
-                  </label>
-                  <input
-                    type="text"
-                    dir="ltr"
-                    maxLength={16}
-                    value={currency}
-                    onChange={(e) => setCurrency(e.target.value)}
-                    className="w-full h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm font-num focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-[#059669]"
-                  />
-                </div>
-              </div>
-
               <div>
-                <label className="block text-xs font-semibold text-[#5C6863] dark:text-[#94A29C] mb-1">
-                  {t(lang, 'pharmacyAddressLabel')}
-                </label>
-                <input
-                  type="text"
-                  maxLength={160}
-                  value={pharmacyAddress}
-                  onChange={(e) => setPharmacyAddress(e.target.value)}
-                  placeholder={t(lang, 'pharmacyAddressPlaceholder')}
-                  className="w-full h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-[#059669]"
-                />
+                <FieldLabel htmlFor="set-cur">{t(lang, 'currencyLabel')}</FieldLabel>
+                <input id="set-cur" type="text" dir="ltr" maxLength={16} value={currency} onChange={(e) => setCurrency(e.target.value)} className={fieldClass('text-sm font-num font-semibold text-center')} />
               </div>
             </div>
+            <div>
+              <FieldLabel htmlFor="set-addr">{t(lang, 'pharmacyAddressLabel')}</FieldLabel>
+              <input
+                id="set-addr"
+                type="text"
+                maxLength={160}
+                value={pharmacyAddress}
+                onChange={(e) => setPharmacyAddress(e.target.value)}
+                placeholder={t(lang, 'pharmacyAddressPlaceholder')}
+                className={fieldClass('text-sm')}
+              />
+            </div>
+          </div>
 
-            {/* 8. Save Changes */}
-            <button
-              type="submit"
-              disabled={savingSettings}
-              className="w-full sm:w-auto h-[44px] px-5 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-60 text-white text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.985] transition-all"
-            >
-              {savingSettings ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Save className="w-4 h-4" />
-              )}
-              <span>{t(lang, 'saveSettings')}</span>
-            </button>
-          </FintechCard>
+          <div className="px-4 sm:px-5 py-4 bg-surface-2/60 border-t border-line-soft flex justify-end">
+            <Button type="submit" size="lg" disabled={savingSettings} className="w-full sm:w-auto">
+              {savingSettings ? <Loader2 className="w-[18px] h-[18px] animate-spin" /> : <Save className="w-[18px] h-[18px]" />}
+              {t(lang, 'saveSettings')}
+            </Button>
+          </div>
         </form>
 
-        {/* 7. Live PDF Report Header Preview */}
-        <FintechCard className="p-4 sm:p-5 lg:col-span-6">
+        {/* Live report header preview */}
+        <div className="lg:col-span-5 ph-card p-4 sm:p-5 lg:sticky lg:top-24">
           <ReportHeaderPreview
             lang={lang}
             pharmacyName={pharmacyName}
@@ -341,16 +274,10 @@ export const PharmacySettingsScreen: React.FC<PharmacySettingsScreenProps> = ({
             pharmacyAddress={pharmacyAddress}
             pharmacyLogo={pharmacyLogo}
           />
-        </FintechCard>
+        </div>
       </div>
 
-      <SecuritySettingsCard
-        lang={lang}
-        settings={settings}
-        onSaveSettings={onSaveSettings}
-        onNotify={onNotify}
-        onPinStateChange={onPinStateChange}
-      />
+      <SecuritySettingsCard lang={lang} settings={settings} onSaveSettings={onSaveSettings} onNotify={onNotify} onPinStateChange={onPinStateChange} />
     </div>
   );
 };

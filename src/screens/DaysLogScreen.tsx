@@ -2,11 +2,21 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CalendarDays, Edit3, Eye, Plus, Search, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import {
+  AmountField,
+  Badge,
+  Button,
   DateText,
+  DateTile,
+  Dot,
   EmptyState,
-  FintechCard,
+  FieldLabel,
+  IconButton,
+  LedgerRow,
   ModalShell,
   MoneyText,
+  Notice,
+  btnClass,
+  fieldClass,
 } from '../components/FintechPrimitives';
 import { errorMessage, t } from '../i18n/translations';
 import { BankAppEntry, BankAppMeta, DailyRecord, ExpenseItem, Lang } from '../types/accounting';
@@ -205,153 +215,170 @@ export const DaysLogScreen: React.FC<DaysLogScreenProps> = ({
   })();
 
   return (
-    <div className="space-y-4">
-      {/* Search & Count Strip */}
-      <FintechCard className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-4 ph-enter">
+      {/* Search bar + count */}
+      <div className="flex items-center gap-2.5">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#5C6863] dark:text-[#94A29C] absolute top-1/2 -translate-y-1/2 start-3.5" />
+          <Search className="w-[18px] h-[18px] text-faint absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t(lang, 'searchDateOrNote')}
-            className="w-full h-[44px] ps-10 pe-3.5 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-[#F3F5F3] dark:bg-[#0F1513] text-sm text-[#131B18] dark:text-[#F1F5F3] placeholder:text-[#8E9B95] focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-[#059669]"
+            className={fieldClass('ps-11 text-sm bg-surface')}
           />
         </div>
-        <div className="flex items-center justify-between sm:justify-end gap-2 text-xs text-[#5C6863] dark:text-[#94A29C] shrink-0 px-1">
-          <span>{t(lang, 'recordedCount')}:</span>
-          <span className="font-num font-bold text-[#131B18] dark:text-white">{filtered.length}</span>
+        <div className="h-12 shrink-0 rounded-[14px] bg-night text-white px-3.5 flex flex-col items-center justify-center leading-none">
+          <span className="font-num text-[17px] font-semibold">{filtered.length}</span>
+          <span className="text-[10px] text-white/60 mt-1 whitespace-nowrap">{t(lang, 'recordedCount')}</span>
         </div>
-      </FintechCard>
+      </div>
 
       {continuityByDate.size > 0 && (
-        <div className="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-3.5 py-2.5 text-xs font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
-          <span>
-            {t(lang, 'continuityIssuesSummary')}: <span className="font-num">{continuityByDate.size}</span>
-          </span>
-        </div>
+        <Notice tone="warn" icon={AlertTriangle}>
+          {t(lang, 'continuityIssuesSummary')}: <span className="font-num">{continuityByDate.size}</span>
+        </Notice>
       )}
 
-      {/* Financial Day Cards */}
       {filtered.length === 0 ? (
-        <EmptyState
-          icon={CalendarDays}
-          title={t(lang, 'noData')}
-          subtitle={t(lang, 'daysLogSubtitle')}
-        />
+        <EmptyState icon={CalendarDays} title={t(lang, 'noData')} subtitle={t(lang, 'daysLogSubtitle')} />
       ) : (
-        <div className="space-y-2.5">
-          {visibleRows.map((row) => {
-            const issue = continuityByDate.get(row.date);
-            return (
-            <FintechCard key={row.date} className="p-3.5 sm:p-4">
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#EDF0ED] dark:border-[#222D2A]">
-                <div className="flex flex-wrap items-center gap-2 min-w-0">
-                  <DateText
-                    isoDate={row.date}
-                    className="text-sm font-bold text-[#131B18] dark:text-[#F1F5F3]"
-                  />
-                  {issue && (
-                    <span
-                      className="inline-flex items-center gap-1 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-1.5 py-0.5 text-[10.5px] font-bold text-amber-800 dark:text-amber-300"
-                      title={`${t(lang, 'continuityExpected')}: ${formatMoney(issue.expectedYesterday)} · ${t(lang, 'continuityEntered')}: ${formatMoney(issue.actualYesterday)}`}
-                    >
-                      <AlertTriangle className="w-3 h-3" />
-                      {t(lang, 'continuityBadge')}
-                      <span dir="ltr" className="font-num">
-                        ({issue.difference > 0 ? '+' : ''}
-                        {formatMoney(issue.difference)})
-                      </span>
-                    </span>
-                  )}
-                </div>
+        <div className="space-y-3">
+          <div className="ph-card overflow-hidden">
+            {/* Column header (desktop) */}
+            <div className="hidden md:grid grid-cols-[minmax(190px,1.4fr)_1fr_1fr_1fr_132px] items-center gap-4 px-5 h-11 border-b border-line text-[11.5px] font-medium text-muted">
+              <span>{t(lang, 'date')}</span>
+              <span className="text-end inline-flex items-center justify-end gap-1.5">
+                <Dot className="bg-brand" />
+                {t(lang, 'cashSalesResult')}
+              </span>
+              <span className="text-end inline-flex items-center justify-end gap-1.5">
+                <Dot className="bg-bank" />
+                {t(lang, 'bankAppsTotalLabel')}
+              </span>
+              <span className="text-end text-ink font-semibold">{t(lang, 'totalDailySales')}</span>
+              <span aria-hidden="true" />
+            </div>
 
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setDetailRow(row)}
-                    className="h-[38px] px-2.5 rounded-lg bg-[#F3F5F3] dark:bg-[#1A2220] text-[#131B18] dark:text-[#E5EBE8] hover:bg-[#E7ECE9] dark:hover:bg-[#232D2A] text-xs font-semibold flex items-center gap-1.5 transition-colors"
-                    aria-label={t(lang, 'viewDetails')}
-                  >
-                    <Eye className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400" />
-                    <span className="hidden sm:inline">{t(lang, 'viewDetails')}</span>
-                  </button>
-                  {row.dailyRecord && (
-                    <>
+            <ul className="divide-y divide-line-soft">
+              {visibleRows.map((row) => {
+                const issue = continuityByDate.get(row.date);
+                const expCount = row.dailyRecord?.expenses.length ?? 0;
+                return (
+                  <li key={row.date} className="hover:bg-surface-2/60 transition-colors">
+                    {/* Mobile row */}
+                    <div className="md:hidden flex items-center gap-3 ps-4 pe-2 py-3">
                       <button
                         type="button"
-                        onClick={() => openEditModal(row.dailyRecord!)}
-                        className="h-[38px] w-[38px] flex items-center justify-center rounded-lg bg-[#ECFDF5] dark:bg-emerald-500/15 text-[#059669] dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 transition-colors"
-                        aria-label={t(lang, 'edit')}
+                        onClick={() => setDetailRow(row)}
+                        className="flex items-center gap-3 min-w-0 flex-1 text-start rounded-2xl"
+                        aria-label={`${t(lang, 'viewDetails')} ${row.date.split('-').reverse().join('/')}`}
                       >
-                        <Edit3 className="w-3.5 h-3.5" />
+                        <DateTile isoDate={row.date} tone={row.dailyRecord ? 'default' : 'bank'} />
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-baseline justify-between gap-2">
+                            <DateText isoDate={row.date} className="text-[13px] font-semibold text-ink" />
+                            <MoneyText amount={row.totalSales} currency={currency} className="text-[15px] font-semibold text-ink" currencyClassName="text-[10px] text-faint ms-0.5" />
+                          </span>
+                          <span className="mt-1 flex items-center gap-3 text-[11.5px]">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Dot className="bg-brand" />
+                              <MoneyText amount={row.cashSales} className="text-muted font-medium" />
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                              <Dot className="bg-bank" />
+                              <MoneyText amount={row.bankTotal} className="text-muted font-medium" />
+                            </span>
+                          </span>
+                          {issue && (
+                            <span className="mt-1.5 flex">
+                              <Badge tone="warn">
+                                <AlertTriangle className="w-3 h-3" />
+                                {t(lang, 'continuityBadge')}
+                                <span dir="ltr" className="font-num">
+                                  ({issue.difference > 0 ? '+' : ''}
+                                  {formatMoney(issue.difference)})
+                                </span>
+                              </Badge>
+                            </span>
+                          )}
+                        </span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteRecord(row.dailyRecord!)}
-                        className="h-[38px] w-[38px] flex items-center justify-center rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 hover:bg-red-100 transition-colors"
-                        aria-label={t(lang, 'delete')}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </>
-                  )}
-                </div>
-              </div>
+                      {row.dailyRecord ? (
+                        <div className="flex flex-col shrink-0 -my-1">
+                          <IconButton size="sm" tone="brand" icon={Edit3} label={t(lang, 'edit')} onClick={() => openEditModal(row.dailyRecord!)} />
+                          <IconButton size="sm" tone="danger" icon={Trash2} label={t(lang, 'delete')} onClick={() => setDeleteRecord(row.dailyRecord!)} />
+                        </div>
+                      ) : (
+                        <span className="w-9 shrink-0" aria-hidden="true" />
+                      )}
+                    </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2.5">
-                <div className="flex sm:block items-center justify-between gap-2">
-                  <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                    {t(lang, 'cashSalesResult')}
-                  </div>
-                  <MoneyText
-                    amount={row.cashSales}
-                    currency={currency}
-                    className="text-xs sm:text-sm font-bold text-[#131B18] dark:text-white sm:mt-0.5"
-                  />
-                </div>
-                <div className="flex sm:block items-center justify-between gap-2">
-                  <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                    {t(lang, 'bankAppsTotalLabel')}
-                  </div>
-                  <MoneyText
-                    amount={row.bankTotal}
-                    currency={currency}
-                    className="text-xs sm:text-sm font-bold text-[#0D9488] dark:text-teal-300 sm:mt-0.5"
-                  />
-                </div>
-                <div className="flex sm:block items-center justify-between gap-2">
-                  <div className="text-[11px] font-semibold text-[#059669] dark:text-emerald-400">
-                    {t(lang, 'totalDailySales')}
-                  </div>
-                  <MoneyText
-                    amount={row.totalSales}
-                    currency={currency}
-                    className="text-sm font-bold text-[#059669] dark:text-emerald-400 sm:mt-0.5"
-                  />
-                </div>
-              </div>
-            </FintechCard>
-            );
-          })}
+                    {/* Desktop row */}
+                    <div className="hidden md:grid grid-cols-[minmax(190px,1.4fr)_1fr_1fr_1fr_132px] items-center gap-4 px-5 py-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <DateTile isoDate={row.date} tone={row.dailyRecord ? 'default' : 'bank'} />
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <DateText isoDate={row.date} className="text-[13.5px] font-semibold text-ink" />
+                            {issue && (
+                              <Badge
+                                tone="warn"
+                                title={`${t(lang, 'continuityExpected')}: ${formatMoney(issue.expectedYesterday)} · ${t(lang, 'continuityEntered')}: ${formatMoney(issue.actualYesterday)}`}
+                              >
+                                <AlertTriangle className="w-3 h-3" />
+                                {t(lang, 'continuityBadge')}
+                                <span dir="ltr" className="font-num">
+                                  ({issue.difference > 0 ? '+' : ''}
+                                  {formatMoney(issue.difference)})
+                                </span>
+                              </Badge>
+                            )}
+                          </div>
+                          {expCount > 0 && (
+                            <div className="mt-0.5 text-[11px] text-faint">
+                              {t(lang, 'dailyExpenses')}: <span className="font-num">{expCount}</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-end">
+                        <MoneyText amount={row.cashSales} className="text-[13.5px] font-medium text-ink-2" />
+                      </div>
+                      <div className="text-end">
+                        <MoneyText amount={row.bankTotal} className="text-[13.5px] font-medium text-bank" />
+                      </div>
+                      <div className="text-end">
+                        <MoneyText amount={row.totalSales} currency={currency} className="text-[15px] font-semibold text-ink" currencyClassName="text-[10px] text-faint ms-0.5" />
+                      </div>
+                      <div className="flex items-center justify-end gap-0.5">
+                        <IconButton size="sm" icon={Eye} label={t(lang, 'viewDetails')} onClick={() => setDetailRow(row)} />
+                        {row.dailyRecord && (
+                          <>
+                            <IconButton size="sm" tone="brand" icon={Edit3} label={t(lang, 'edit')} onClick={() => openEditModal(row.dailyRecord!)} />
+                            <IconButton size="sm" tone="danger" icon={Trash2} label={t(lang, 'delete')} onClick={() => setDeleteRecord(row.dailyRecord!)} />
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
           {filtered.length > visibleRows.length && (
-            <button
-              type="button"
-              onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
-              className="w-full min-h-[44px] rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#131917] hover:border-[#059669] text-xs font-bold text-[#131B18] dark:text-[#E5EBE8] transition-colors"
-            >
-              {lang === 'ar' ? 'عرض المزيد' : 'Afficher plus'} (
-              <span className="font-num">
+            <Button variant="secondary" block onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}>
+              {lang === 'ar' ? 'عرض المزيد' : 'Afficher plus'}
+              <span className="font-num text-muted">
                 {visibleRows.length} / {filtered.length}
               </span>
-              )
-            </button>
+            </Button>
           )}
         </div>
       )}
 
-      {/* Detail Modal */}
+      {/* Detail sheet */}
       <ModalShell
         open={!!detailRow}
         title={t(lang, 'dayDetailsTitle')}
@@ -360,45 +387,56 @@ export const DaysLogScreen: React.FC<DaysLogScreenProps> = ({
         closeLabel={t(lang, 'close')}
       >
         {detailRow && (
-          <div className="space-y-4 text-sm">
+          <div className="space-y-5 text-sm">
+            <div className="ph-night p-5">
+              <div className="text-[12px] text-white/60">{t(lang, 'totalDailySales')}</div>
+              <MoneyText
+                amount={detailRow.totalSales}
+                currency={currency}
+                className="block mt-1 text-[30px] font-semibold tracking-tight text-white"
+                currencyClassName="text-[12px] text-accent ms-1"
+              />
+              <div className="mt-4 grid grid-cols-2 gap-px rounded-2xl overflow-hidden bg-white/10">
+                <div className="bg-night px-3.5 py-3">
+                  <div className="text-[11px] text-white/55 flex items-center gap-1.5">
+                    <Dot className="bg-[#3CC48E]" />
+                    {t(lang, 'cashSalesResult')}
+                  </div>
+                  <MoneyText amount={detailRow.cashSales} className="block mt-1 text-[15px] font-semibold text-white" />
+                </div>
+                <div className="bg-night px-3.5 py-3">
+                  <div className="text-[11px] text-white/55 flex items-center gap-1.5">
+                    <Dot className="bg-[#8C9BFF]" />
+                    {t(lang, 'bankAppsTotalLabel')}
+                  </div>
+                  <MoneyText amount={detailRow.bankTotal} className="block mt-1 text-[15px] font-semibold text-white" />
+                </div>
+              </div>
+            </div>
+
             {detailRow.dailyRecord ? (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="p-3 rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513]">
-                    <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                      {t(lang, 'yesterdayBalance')}
-                    </div>
-                    <MoneyText
-                      amount={detailRow.dailyRecord.yesterdayBalance}
-                      currency={currency}
-                      className="font-bold text-sm mt-0.5"
-                    />
-                  </div>
-                  <div className="p-3 rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513]">
-                    <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                      {t(lang, 'currentBalance')}
-                    </div>
-                    <MoneyText
-                      amount={detailRow.dailyRecord.currentBalance}
-                      currency={currency}
-                      className="font-bold text-sm mt-0.5"
-                    />
-                  </div>
+              <div className="space-y-4">
+                <div className="rounded-2xl border border-line divide-y divide-line-soft">
+                  <LedgerRow label={t(lang, 'currentBalance')} value={<MoneyText amount={detailRow.dailyRecord.currentBalance} />} />
+                  <LedgerRow label={t(lang, 'yesterdayBalance')} value={<MoneyText amount={detailRow.dailyRecord.yesterdayBalance} />} />
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between text-xs font-bold text-[#131B18] dark:text-[#F1F5F3] mb-1.5">
-                    <span>{t(lang, 'expensesList')}</span>
-                    <MoneyText amount={detailRow.expensesTotal} currency={currency} className="text-amber-600 dark:text-amber-400" />
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[12.5px] font-semibold text-ink">{t(lang, 'expensesList')}</span>
+                    <MoneyText amount={detailRow.expensesTotal} currency={currency} className="text-[13px] font-semibold text-exp" currencyClassName="text-[10px]" />
                   </div>
                   {detailRow.dailyRecord.expenses.length === 0 ? (
-                    <p className="text-xs text-[#5C6863] dark:text-[#94A29C]">{t(lang, 'noExpenses')}</p>
+                    <p className="text-xs text-muted rounded-2xl bg-surface-2 px-3.5 py-3">{t(lang, 'noExpenses')}</p>
                   ) : (
-                    <div className="divide-y divide-[#EDF0ED] dark:divide-[#222D2A] border border-[#E3E7E4] dark:border-[#26312E] rounded-xl overflow-hidden">
+                    <div className="rounded-2xl border border-line divide-y divide-line-soft overflow-hidden">
                       {detailRow.dailyRecord.expenses.map((ex) => (
-                        <div key={ex.id} className="px-3 py-2 flex justify-between text-xs">
-                          <span>{ex.title}</span>
-                          <MoneyText amount={ex.amount} currency={currency} className="font-bold" />
+                        <div key={ex.id} className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-[13px]">
+                          <span className="flex items-center gap-2 min-w-0">
+                            <Dot className="bg-exp" />
+                            <span className="truncate">{ex.title}</span>
+                          </span>
+                          <MoneyText amount={ex.amount} className="font-semibold shrink-0" />
                         </div>
                       ))}
                     </div>
@@ -406,97 +444,68 @@ export const DaysLogScreen: React.FC<DaysLogScreenProps> = ({
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-[#5C6863] dark:text-[#94A29C]">{t(lang, 'noData')}</p>
+              <p className="text-xs text-muted">{t(lang, 'noData')}</p>
             )}
 
             <div>
-              <div className="flex items-center justify-between text-xs font-bold text-[#131B18] dark:text-[#F1F5F3] mb-1.5">
-                <span>{t(lang, 'bankAppsTotalLabel')}</span>
-                <MoneyText amount={detailRow.bankTotal} currency={currency} className="text-[#0D9488] dark:text-teal-300" />
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[12.5px] font-semibold text-ink">{t(lang, 'bankAppsTotalLabel')}</span>
+                <MoneyText amount={detailRow.bankTotal} currency={currency} className="text-[13px] font-semibold text-bank" currencyClassName="text-[10px]" />
               </div>
-              <div className="divide-y divide-[#EDF0ED] dark:divide-[#222D2A] border border-[#E3E7E4] dark:border-[#26312E] rounded-xl overflow-hidden">
+              <div className="rounded-2xl border border-line divide-y divide-line-soft overflow-hidden">
                 {resolveBankAppList(bankApps, detailRow.bankEntries, detailRow.bankByApp)
                   .filter((app) => !app.hidden || (detailRow.bankByApp[app.id] || 0) > 0)
                   .map((app) => {
                     const baseLabel = getBankAppBaseLabel(app, lang);
+                    const amt = detailRow.bankByApp[app.id] || 0;
                     return (
-                      <div key={app.id} className="px-3 py-2 flex justify-between text-xs gap-2">
-                        <span className="flex items-center gap-1.5 min-w-0 truncate">
-                          <span>{baseLabel}</span>
-                          {app.hidden && (
-                            <span className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                              · {t(lang, 'archivedBadge')}
-                            </span>
-                          )}
+                      <div key={app.id} className="px-3.5 py-2.5 flex items-center justify-between text-[13px] gap-2">
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span className="w-7 h-7 rounded-lg bg-bank-soft text-bank-ink text-[11px] font-semibold flex items-center justify-center shrink-0">
+                            {baseLabel.slice(0, 1).toUpperCase()}
+                          </span>
+                          <span className="truncate">{baseLabel}</span>
+                          {app.hidden && <Badge>{t(lang, 'archivedBadge')}</Badge>}
                         </span>
-                        <MoneyText amount={detailRow.bankByApp[app.id] || 0} currency={currency} className="font-bold shrink-0" />
+                        <MoneyText amount={amt} className={amt > 0 ? 'font-semibold shrink-0' : 'text-faint shrink-0'} />
                       </div>
                     );
                   })}
               </div>
             </div>
-
-            <div className="p-3.5 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 flex items-center justify-between">
-              <span className="text-sm font-bold text-[#065F46] dark:text-emerald-200">
-                {t(lang, 'totalDailySales')}
-              </span>
-              <MoneyText
-                amount={detailRow.totalSales}
-                currency={currency}
-                className="text-lg font-bold text-[#059669] dark:text-emerald-400"
-              />
-            </div>
           </div>
         )}
       </ModalShell>
 
-      {/* Edit Modal */}
-      <ModalShell
-        open={!!editRecord}
-        title={t(lang, 'editDayTitle')}
-        onClose={() => setEditRecord(null)}
-        closeLabel={t(lang, 'close')}
-      >
+      {/* Edit sheet */}
+      <ModalShell open={!!editRecord} title={t(lang, 'editDayTitle')} onClose={() => setEditRecord(null)} closeLabel={t(lang, 'close')}>
         {editRecord && (
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold mb-1">{t(lang, 'date')}</label>
+              <FieldLabel htmlFor="dl-edit-date">{t(lang, 'date')}</FieldLabel>
               <input
+                id="dl-edit-date"
                 type="date"
                 dir="ltr"
                 value={editDate}
                 onChange={(e) => setEditDate(e.target.value)}
-                className="w-full h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-[#F3F5F3] dark:bg-[#0F1513] text-sm font-num"
+                className={fieldClass('font-num')}
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold mb-1">{t(lang, 'yesterdayBalance')}</label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  dir="ltr"
-                  value={editYesterday}
-                  onChange={(e) => setEditYesterday(e.target.value)}
-                  className="w-full h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm font-num"
-                />
+                <FieldLabel htmlFor="dl-edit-cur">{t(lang, 'currentBalance')}</FieldLabel>
+                <AmountField id="dl-edit-cur" value={editCurrent} onChange={(e) => setEditCurrent(e.target.value)} currency={currency} />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">{t(lang, 'currentBalance')}</label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  dir="ltr"
-                  value={editCurrent}
-                  onChange={(e) => setEditCurrent(e.target.value)}
-                  className="w-full h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm font-num"
-                />
+                <FieldLabel htmlFor="dl-edit-yest">{t(lang, 'yesterdayBalance')}</FieldLabel>
+                <AmountField id="dl-edit-yest" value={editYesterday} onChange={(e) => setEditYesterday(e.target.value)} currency={currency} />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <div className="text-xs font-bold">{t(lang, 'dailyExpenses')}</div>
+            <div className="rounded-2xl bg-surface-2 p-3 space-y-2">
+              <div className="text-[12.5px] font-semibold text-ink px-0.5">{t(lang, 'dailyExpenses')}</div>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -509,7 +518,7 @@ export const DaysLogScreen: React.FC<DaysLogScreenProps> = ({
                     }
                   }}
                   placeholder={t(lang, 'expenseTitle')}
-                  className="flex-1 h-[42px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-xs"
+                  className={fieldClass('flex-1 min-w-0 h-11 text-sm bg-surface')}
                 />
                 <input
                   type="text"
@@ -524,85 +533,75 @@ export const DaysLogScreen: React.FC<DaysLogScreenProps> = ({
                     }
                   }}
                   placeholder={t(lang, 'amount')}
-                  className="w-24 h-[42px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-xs font-num"
+                  className={fieldClass('!w-28 h-11 text-sm font-num bg-surface')}
                 />
                 <button
                   type="button"
                   onClick={handleAddEditExpense}
-                  className="h-[42px] w-[42px] flex items-center justify-center rounded-xl bg-[#059669] hover:bg-[#047857] text-white"
+                  className={btnClass('primary', 'md', '!w-11 !px-0 shrink-0')}
                   aria-label={t(lang, 'add')}
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-[18px] h-[18px]" />
                 </button>
               </div>
 
-              {editLinkedLines.map((ex) => (
-                <div
-                  key={ex.id}
-                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-teal-50/70 dark:bg-teal-950/25 text-xs"
-                  title={t(lang, 'linkedExpenseHint')}
-                >
-                  <span className="truncate">
-                    {ex.title}{' '}
-                    <span className="text-[10px] font-bold text-[#0F766E] dark:text-teal-300">· {t(lang, 'linkedExpenseBadge')}</span>
-                  </span>
-                  <span dir="ltr" className="font-bold font-num">
-                    {formatMoney(ex.amount)}
-                  </span>
+              {(editLinkedLines.length > 0 || editExpenses.length > 0) && (
+                <div className="rounded-xl bg-surface border border-line-soft divide-y divide-line-soft overflow-hidden">
+                  {editLinkedLines.map((ex) => (
+                    <div key={ex.id} className="flex items-center justify-between gap-2 px-3 py-2.5 text-[13px]" title={t(lang, 'linkedExpenseHint')}>
+                      <span className="flex items-center gap-2 min-w-0">
+                        <span className="truncate">{ex.title}</span>
+                        <Badge tone="bank">{t(lang, 'linkedExpenseBadge')}</Badge>
+                      </span>
+                      <span dir="ltr" className="font-semibold font-num shrink-0">
+                        {formatMoney(ex.amount)}
+                      </span>
+                    </div>
+                  ))}
+                  {editExpenses.map((ex) => (
+                    <div key={ex.id} className="flex items-center justify-between gap-2 ps-3 pe-1 py-1 text-[13px]">
+                      <span className="flex items-center gap-2 min-w-0">
+                        <Dot className="bg-exp" />
+                        <span className="truncate">{ex.title}</span>
+                      </span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span dir="ltr" className="font-semibold font-num">
+                          {formatMoney(ex.amount)}
+                        </span>
+                        <IconButton
+                          size="sm"
+                          tone="danger"
+                          icon={Trash2}
+                          label={t(lang, 'delete')}
+                          onClick={() => setEditExpenses((prev) => prev.filter((item) => item.id !== ex.id))}
+                        />
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-              {editExpenses.map((ex) => (
-                <div
-                  key={ex.id}
-                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513] text-xs"
-                >
-                  <span>{ex.title}</span>
-                  <div className="flex items-center gap-2">
-                    <span dir="ltr" className="font-bold font-num">
-                      {formatMoney(ex.amount)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEditExpenses((prev) => prev.filter((item) => item.id !== ex.id))
-                      }
-                      className="text-red-600 p-1"
-                      aria-label={t(lang, 'delete')}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
+              )}
             </div>
 
             {editPreviewCash !== null && (
-              <div className="flex items-center justify-between rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 px-3 py-2 text-xs font-bold text-[#065F46] dark:text-emerald-200">
-                <span>{t(lang, 'cashSalesResult')}</span>
-                <MoneyText amount={editPreviewCash} currency={currency} />
+              <div className="flex items-center justify-between rounded-2xl bg-night text-white px-4 py-3">
+                <span className="text-[12.5px] text-white/70">{t(lang, 'cashSalesResult')}</span>
+                <MoneyText amount={editPreviewCash} currency={currency} className="text-[17px] font-semibold" currencyClassName="text-[10px] text-accent ms-1" />
               </div>
             )}
 
             {editError && (
-              <p className="text-xs font-semibold text-red-600 dark:text-red-400">{editError}</p>
+              <Notice tone="danger" role="alert">
+                {editError}
+              </Notice>
             )}
 
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setEditRecord(null)}
-                className="min-h-[44px] px-4 rounded-xl bg-[#F3F5F3] dark:bg-[#1A2220] text-sm font-semibold"
-              >
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <Button variant="soft" size="lg" onClick={() => setEditRecord(null)}>
                 {t(lang, 'cancel')}
-              </button>
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void handleSaveEdit()}
-                className="min-h-[44px] px-5 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-60 text-white text-sm font-bold"
-              >
+              </Button>
+              <Button size="lg" disabled={saving} onClick={() => void handleSaveEdit()}>
                 {saving ? '…' : t(lang, 'update')}
-              </button>
+              </Button>
             </div>
           </div>
         )}

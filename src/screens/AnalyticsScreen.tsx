@@ -14,8 +14,18 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { AlertTriangle, BarChart3, Info } from 'lucide-react';
-import { DateText, FintechCard, MoneyText } from '../components/FintechPrimitives';
+import { AlertTriangle, BarChart3, CalendarDays, CalendarRange, Info, TrendingDown, TrendingUp } from 'lucide-react';
+import {
+  Badge,
+  DateText,
+  Dot,
+  FieldLabel,
+  MoneyText,
+  Notice,
+  SectionHeader,
+  Segmented,
+  fieldClass,
+} from '../components/FintechPrimitives';
 import { t } from '../i18n/translations';
 import { BankAppEntry, BankAppMeta, DailyRecord, Lang, ReportPeriod } from '../types/accounting';
 import {
@@ -109,7 +119,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
         id: app.id,
         name: lang === 'ar' ? app.nameAr : app.nameFr,
         value: summary.bankAppTotals[app.id] || 0,
-        color: app.id === 'bankily' ? '#059669' : app.color || '#0D9488',
+        color: app.id === 'bankily' ? '#1E8A63' : app.color || '#5466CC',
       }))
       .filter((d) => d.value > 0);
     const total = items.reduce((acc, i) => acc + i.value, 0);
@@ -191,414 +201,280 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
     return t(lang, 'kpiExpenses');
   };
 
-  const periods: Array<{ id: ReportPeriod; label: string }> = [
-    { id: 'daily', label: t(lang, 'periodDaily') },
-    { id: 'weekly', label: t(lang, 'periodWeekly') },
-    { id: 'calendarWeek', label: t(lang, 'periodCalendarWeek') },
-    { id: 'monthly', label: t(lang, 'periodMonthly') },
-    { id: 'yearly', label: t(lang, 'periodYearly') },
-    { id: 'custom', label: t(lang, 'periodCustom') },
+  const periods: Array<{ value: ReportPeriod; label: string }> = [
+    { value: 'daily', label: t(lang, 'periodDaily') },
+    { value: 'weekly', label: t(lang, 'periodWeekly') },
+    { value: 'calendarWeek', label: t(lang, 'periodCalendarWeek') },
+    { value: 'monthly', label: t(lang, 'periodMonthly') },
+    { value: 'yearly', label: t(lang, 'periodYearly') },
+    { value: 'custom', label: t(lang, 'periodCustom') },
   ];
 
-  const primaryKpis = [
-    {
-      label: t(lang, 'kpiTotalSales'),
-      amount: summary.totalOverallSales,
-      accent: 'text-[#059669] dark:text-emerald-400',
-      highlight: true,
-    },
-    {
-      label: t(lang, 'kpiCashSales'),
-      amount: summary.totalCashSales,
-      accent: 'text-[#131B18] dark:text-white',
-      highlight: false,
-    },
-    {
-      label: t(lang, 'kpiBankSales'),
-      amount: summary.totalBankSales,
-      accent: 'text-[#0D9488] dark:text-teal-300',
-      highlight: false,
-    },
-    {
-      label: t(lang, 'kpiAvgDaily'),
-      amount: summary.averageDailySales,
-      accent: 'text-[#131B18] dark:text-[#E5EBE8]',
-      highlight: false,
-    },
-  ];
+  /* Unified chart palette (same money roles as the rest of the app) */
+  const C_CASH = '#1E8A63';
+  const C_BANK = '#5466CC';
+  const C_TOTAL = '#D8962C';
+  const C_PREV = '#B8B3A7';
+  const C_GRID = '#9B988F';
 
   const tooltipStyle = {
-    backgroundColor: '#131917',
-    border: '1px solid #26312E',
-    borderRadius: '10px',
-    color: '#F1F5F3',
+    backgroundColor: '#16181B',
+    border: '1px solid #2A2B28',
+    borderRadius: '12px',
+    color: '#F3F0E9',
     fontSize: '12px',
+    boxShadow: '0 12px 28px -12px rgba(0,0,0,0.5)',
   };
+  const axisTick = { fontSize: 10, fill: C_GRID };
+  const compactTick = (v: number) => {
+    const a = Math.abs(v);
+    if (a >= 1_000_000) return `${Math.round((v / 1_000_000) * 10) / 10}M`;
+    if (a >= 1_000) return `${Math.round(v / 1_000)}k`;
+    return String(v);
+  };
+  const legendStyle = { fontSize: '11px', paddingTop: 6 };
+
+  const ChartEmpty: React.FC<{ text: string }> = ({ text }) => (
+    <div className="h-52 flex flex-col items-center justify-center gap-2 text-xs text-muted text-center px-4">
+      <span className="w-10 h-10 rounded-2xl bg-surface-2 flex items-center justify-center">
+        <BarChart3 className="w-5 h-5 text-faint" />
+      </span>
+      <span>{text}</span>
+    </div>
+  );
+
+  const toggleChip = (active: boolean, color: string, label: string, onClick: () => void) => (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`h-8 px-2.5 rounded-full text-[11px] font-semibold border inline-flex items-center gap-1.5 transition-colors ${
+        active ? 'bg-surface border-line-strong text-ink' : 'border-transparent bg-surface-2 text-faint line-through'
+      }`}
+    >
+      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: active ? color : 'currentColor' }} />
+      {label}
+    </button>
+  );
 
   return (
-    <div className="space-y-4">
-      {/* Period Selector */}
-      <FintechCard className="p-3.5 sm:p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513]">
-            {periods.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setPeriod(p.id)}
-                className={`min-h-[38px] px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
-                  period === p.id
-                    ? 'bg-[#059669] text-white'
-                    : 'text-[#5C6863] dark:text-[#94A29C] hover:text-[#131B18] dark:hover:text-white'
-                }`}
-              >
-                {p.label}
-              </button>
+    <div className="space-y-4 ph-enter">
+      {/* Period controls */}
+      <div className="ph-card p-3.5 sm:p-4 space-y-3">
+        <Segmented value={period} onChange={setPeriod} options={periods} size="sm" className="w-full sm:w-auto" />
+        <div className="flex flex-wrap items-end justify-between gap-2.5">
+          {period !== 'custom' ? (
+            <div className="flex-1 min-w-[160px] sm:flex-none sm:w-56">
+              <FieldLabel htmlFor="an-ref">{t(lang, 'date')}</FieldLabel>
+              <input id="an-ref" type="date" dir="ltr" value={referenceDate} onChange={(e) => setReferenceDate(e.target.value)} className={fieldClass('font-num text-sm')} />
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2.5 flex-1 sm:flex-none sm:w-[440px]">
+              <div>
+                <FieldLabel htmlFor="an-from">{t(lang, 'fromDate')}</FieldLabel>
+                <input id="an-from" type="date" dir="ltr" value={customStart} onChange={(e) => setCustomStart(e.target.value)} className={fieldClass('font-num text-sm')} />
+              </div>
+              <div>
+                <FieldLabel htmlFor="an-to">{t(lang, 'toDate')}</FieldLabel>
+                <input id="an-to" type="date" dir="ltr" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} className={fieldClass('font-num text-sm')} />
+              </div>
+            </div>
+          )}
+          <Badge className="h-8 px-3 text-[11.5px]">
+            <CalendarRange className="w-3.5 h-3.5" />
+            <span dir="ltr" className="font-num">
+              {formatDateDisplay(currentRange.startDate)} → {formatDateDisplay(currentRange.endDate)}
+            </span>
+          </Badge>
+        </div>
+      </div>
+
+      {/* KPI statement */}
+      <section className="ph-night p-5 sm:p-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end">
+          <div className="lg:col-span-5">
+            <div className="text-[12px] text-white/55">{t(lang, 'kpiTotalSales')}</div>
+            <MoneyText
+              amount={summary.totalOverallSales}
+              currency={currency}
+              className="block mt-1.5 text-[34px] sm:text-[42px] font-semibold tracking-tight text-white leading-none"
+              currencyClassName="text-[13px] text-accent ms-1.5 font-medium"
+            />
+            <div className="mt-5">
+              <div className="flex items-center justify-between text-[11px] text-white/55 mb-2">
+                <span>{t(lang, 'paymentMixTitle')}</span>
+              </div>
+              <div className="h-2 rounded-full bg-white/10 overflow-hidden flex" dir="ltr" aria-hidden="true">
+                <span className="h-full bg-[#3CC48E] transition-all duration-300" style={{ width: `${paymentMix.cashPct}%` }} />
+                <span className="h-full bg-[#8C9BFF] transition-all duration-300" style={{ width: `${paymentMix.bankPct}%` }} />
+              </div>
+              {paymentMix.denom === 0 ? (
+                <p className="mt-2 text-[11px] text-white/45">{t(lang, 'noData')}</p>
+              ) : (
+                <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-white/60">
+                  <span className="flex items-center gap-1.5">
+                    <Dot className="bg-[#3CC48E]" />
+                    {t(lang, 'cashShareLabel')} <span className="font-num text-white">{paymentMix.cashPct}%</span>
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Dot className="bg-[#8C9BFF]" />
+                    {t(lang, 'bankShareLabel')} <span className="font-num text-white">{paymentMix.bankPct}%</span>
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-px rounded-2xl overflow-hidden bg-white/10">
+            {[
+              { label: t(lang, 'kpiCashSales'), amount: summary.totalCashSales, dot: '#3CC48E' },
+              { label: t(lang, 'kpiBankSales'), amount: summary.totalBankSales, dot: '#8C9BFF' },
+              { label: t(lang, 'kpiAvgDaily'), amount: summary.averageDailySales, dot: '#F2BE5F' },
+            ].map((k) => (
+              <div key={k.label} className="bg-night px-4 py-3.5 flex sm:block items-center justify-between gap-3">
+                <div className="text-[11.5px] text-white/55 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: k.dot }} />
+                  {k.label}
+                </div>
+                <MoneyText amount={k.amount} currency={currency} className="block sm:mt-1.5 text-[17px] font-semibold text-white" currencyClassName="text-[10px] text-white/45 ms-1" />
+              </div>
             ))}
           </div>
-
-          <div className="text-[11px] font-num text-[#5C6863] dark:text-[#94A29C]" dir="ltr">
-            {formatDateDisplay(currentRange.startDate)} → {formatDateDisplay(currentRange.endDate)}
-          </div>
         </div>
+      </section>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {period !== 'custom' ? (
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold text-[#5C6863] dark:text-[#94A29C]">
-                {t(lang, 'date')}
-              </label>
-              <input
-                type="date"
-                dir="ltr"
-                value={referenceDate}
-                onChange={(e) => setReferenceDate(e.target.value)}
-                className="h-[42px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-[#F3F5F3] dark:bg-[#0F1513] text-xs sm:text-sm font-num"
-              />
-            </div>
+      {/* Secondary stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="ph-card p-4">
+          <div className="text-[11.5px] text-muted flex items-center gap-1.5">
+            <Dot className="bg-exp" />
+            {t(lang, 'kpiExpenses')}
+          </div>
+          <MoneyText amount={summary.totalExpenses} currency={currency} className="block mt-1.5 text-[17px] font-semibold text-exp" currencyClassName="text-[10px] ms-0.5 opacity-70" />
+        </div>
+        <div className="ph-card p-4">
+          <div className="text-[11.5px] text-muted flex items-center gap-1.5">
+            <TrendingUp className="w-3.5 h-3.5 text-brand" />
+            {t(lang, 'kpiHighestDay')}
+          </div>
+          {summary.highestDay ? (
+            <>
+              <MoneyText amount={summary.highestDay.totalSales} className="block mt-1.5 text-[17px] font-semibold text-ink" />
+              <DateText isoDate={summary.highestDay.date} className="text-[11px] text-faint mt-0.5" />
+            </>
           ) : (
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center gap-1.5">
-                <label className="text-xs font-semibold">{t(lang, 'fromDate')}</label>
-                <input
-                  type="date"
-                  dir="ltr"
-                  value={customStart}
-                  onChange={(e) => setCustomStart(e.target.value)}
-                  className="h-[42px] px-2.5 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-[#F3F5F3] dark:bg-[#0F1513] text-xs font-num"
-                />
-              </div>
-              <div className="flex items-center gap-1.5">
-                <label className="text-xs font-semibold">{t(lang, 'toDate')}</label>
-                <input
-                  type="date"
-                  dir="ltr"
-                  value={customEnd}
-                  onChange={(e) => setCustomEnd(e.target.value)}
-                  className="h-[42px] px-2.5 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-[#F3F5F3] dark:bg-[#0F1513] text-xs font-num"
-                />
-              </div>
-            </div>
+            <div className="mt-1.5 text-[17px] font-semibold text-faint">—</div>
           )}
         </div>
-      </FintechCard>
-
-      {/* Primary 4 KPI Cards (Non-Truncated) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {primaryKpis.map((kpi) => (
-          <FintechCard
-            key={kpi.label}
-            className={`p-4 ${
-              kpi.highlight
-                ? 'bg-[#ECFDF5]/70 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-700/40'
-                : ''
-            }`}
-          >
-            <div className="text-xs font-semibold text-[#5C6863] dark:text-[#94A29C] leading-snug">
-              {kpi.label}
-            </div>
-            <div className={`text-lg sm:text-xl font-bold mt-1.5 ${kpi.accent}`}>
-              <MoneyText amount={kpi.amount} currency={currency} />
-            </div>
-          </FintechCard>
-        ))}
-      </div>
-
-      {/* Payment Method Mix (Cash vs Bank) + Secondary Stats */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-        <FintechCard className="lg:col-span-5 p-4 space-y-2.5">
-          <div className="text-xs font-bold text-[#131B18] dark:text-white">
-            {t(lang, 'paymentMixTitle')}
+        <div className="ph-card p-4">
+          <div className="text-[11.5px] text-muted flex items-center gap-1.5">
+            <TrendingDown className="w-3.5 h-3.5 text-exp" />
+            {t(lang, 'kpiLowestDay')}
           </div>
-          {paymentMix.denom === 0 ? (
-            <p className="text-xs text-[#5C6863] dark:text-[#94A29C]">{t(lang, 'noData')}</p>
+          {summary.lowestDay ? (
+            <>
+              <MoneyText amount={summary.lowestDay.totalSales} className="block mt-1.5 text-[17px] font-semibold text-ink" />
+              <DateText isoDate={summary.lowestDay.date} className="text-[11px] text-faint mt-0.5" />
+            </>
           ) : (
-            <div className="space-y-2">
-              <div className="h-2.5 w-full rounded-full bg-[#F3F5F3] dark:bg-[#1A2220] overflow-hidden flex">
-                <div
-                  className="h-full bg-[#059669] transition-all duration-300"
-                  style={{ width: `${paymentMix.cashPct}%` }}
-                />
-                <div
-                  className="h-full bg-[#0D9488] transition-all duration-300"
-                  style={{ width: `${paymentMix.bankPct}%` }}
-                />
-              </div>
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#059669]" />
-                  <span>{t(lang, 'cashShareLabel')}:</span>
-                  <span className="font-num font-bold">{paymentMix.cashPct}%</span>
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#0D9488]" />
-                  <span>{t(lang, 'bankShareLabel')}:</span>
-                  <span className="font-num font-bold">{paymentMix.bankPct}%</span>
-                </span>
-              </div>
-            </div>
+            <div className="mt-1.5 text-[17px] font-semibold text-faint">—</div>
           )}
-        </FintechCard>
-
-        <FintechCard className="lg:col-span-7 p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-          <div>
-            <div className="text-[#5C6863] dark:text-[#94A29C] leading-snug">{t(lang, 'kpiExpenses')}</div>
-            <MoneyText
-              amount={summary.totalExpenses}
-              currency={currency}
-              className="font-bold text-amber-600 dark:text-amber-400 mt-0.5"
-            />
+        </div>
+        <div className="ph-card p-4">
+          <div className="text-[11.5px] text-muted flex items-center gap-1.5">
+            <CalendarDays className="w-3.5 h-3.5 text-bank" />
+            {t(lang, 'kpiDaysCount')}
           </div>
-          <div>
-            <div className="text-[#5C6863] dark:text-[#94A29C] leading-snug">{t(lang, 'kpiHighestDay')}</div>
-            <div className="font-bold mt-0.5">
-              {summary.highestDay ? (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <MoneyText amount={summary.highestDay.totalSales} currency={currency} className="text-[#059669] dark:text-emerald-400" />
-                  <DateText isoDate={summary.highestDay.date} className="text-[11px] text-[#5C6863] dark:text-[#94A29C]" />
-                </div>
-              ) : (
-                '-'
-              )}
-            </div>
-          </div>
-          <div>
-            <div className="text-[#5C6863] dark:text-[#94A29C] leading-snug">{t(lang, 'kpiLowestDay')}</div>
-            <div className="font-bold mt-0.5">
-              {summary.lowestDay ? (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <MoneyText amount={summary.lowestDay.totalSales} currency={currency} />
-                  <DateText isoDate={summary.lowestDay.date} className="text-[11px] text-[#5C6863] dark:text-[#94A29C]" />
-                </div>
-              ) : (
-                '-'
-              )}
-            </div>
-          </div>
-          <div>
-            <div className="text-[#5C6863] dark:text-[#94A29C] leading-snug">{t(lang, 'kpiDaysCount')}</div>
-            <div className="font-bold font-num text-sm mt-0.5">{summary.recordedDaysCount}</div>
-          </div>
-        </FintechCard>
+          <div className="mt-1.5 text-[17px] font-semibold font-num text-ink">{summary.recordedDaysCount}</div>
+        </div>
       </div>
 
-      {/* Accounting Notice */}
-      <FintechCard className="p-3 text-[11px] text-[#5C6863] dark:text-[#94A29C] flex items-start gap-2">
-        <Info className="w-4 h-4 text-[#059669] dark:text-emerald-400 shrink-0 mt-0.5" />
-        <span>{t(lang, 'analyticsAccountingNotice')}</span>
-      </FintechCard>
+      <Notice tone="info" icon={Info}>
+        {t(lang, 'analyticsAccountingNotice')}
+      </Notice>
 
-      {/* Charts Grid */}
+      {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Chart 1: Daily Sales Trend */}
-        <FintechCard className="p-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-bold text-[#131B18] dark:text-white">
-              {t(lang, 'chartSalesTrend')}
-            </h3>
-            <span className="text-[11px] font-num text-[#5C6863] dark:text-[#94A29C]">
-              {summary.recordedDaysCount} {t(lang, 'daysCountLabel')}
-            </span>
-          </div>
+        {/* Daily trend */}
+        <section className="ph-card p-4 sm:p-5 space-y-3">
+          <SectionHeader
+            title={t(lang, 'chartSalesTrend')}
+            action={
+              <Badge>
+                <span className="font-num">{summary.recordedDaysCount}</span> {t(lang, 'daysCountLabel')}
+              </Badge>
+            }
+          />
           {trendSeries.length === 0 ? (
-            <div className="h-52 flex flex-col items-center justify-center gap-1.5 text-xs text-[#5C6863] dark:text-[#94A29C]">
-              <BarChart3 className="w-5 h-5 text-[#059669]" />
-              <span>{t(lang, 'noData')}</span>
-            </div>
+            <ChartEmpty text={t(lang, 'noData')} />
           ) : (
-            <div className="w-full overflow-x-auto pb-1" dir="ltr">
-              <div
-                className="h-56 sm:h-64"
-                style={{
-                  minWidth: trendSeries.length > 10 ? `${trendSeries.length * 46}px` : '100%',
-                }}
-              >
+            <div className="w-full overflow-x-auto no-scrollbar pb-1" dir="ltr">
+              <div className="h-60 sm:h-64" style={{ minWidth: trendSeries.length > 10 ? `${trendSeries.length * 46}px` : '100%' }}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={trendSeries}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.2} />
-                    <XAxis dataKey="shortDate" tick={{ fontSize: 10, fill: '#5C6863' }} interval="preserveStartEnd" />
-                    <YAxis tick={{ fontSize: 10, fill: '#5C6863' }} width={52} />
+                  <LineChart data={trendSeries} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke={C_GRID} strokeOpacity={0.18} />
+                    <XAxis dataKey="shortDate" tick={axisTick} tickLine={false} axisLine={false} interval="preserveStartEnd" />
+                    <YAxis tick={axisTick} tickLine={false} axisLine={false} width={40} tickFormatter={compactTick} />
                     <Tooltip
                       contentStyle={tooltipStyle}
+                      cursor={{ stroke: C_GRID, strokeOpacity: 0.35 }}
                       labelFormatter={(_label, payload) => {
                         const row = payload?.[0]?.payload as { fullDate?: string } | undefined;
                         return row?.fullDate || String(_label ?? '');
                       }}
                       formatter={(val) => `${formatMoney(Number(val ?? 0))} ${currency}`}
                     />
-                    <Legend wrapperStyle={{ fontSize: '11px' }} />
-                    <Line
-                      type="monotone"
-                      dataKey="totalSales"
-                      name={t(lang, 'totalDailySales')}
-                      stroke="#059669"
-                      strokeWidth={2.5}
-                      dot={{ r: 3 }}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="cashSales"
-                      name={t(lang, 'cashSalesResult')}
-                      stroke="#0D9488"
-                      strokeWidth={2}
-                      dot={{ r: 2 }}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="bankTotal"
-                      name={t(lang, 'seriesBankSales')}
-                      stroke="#6366F1"
-                      strokeWidth={1.8}
-                      dot={{ r: 2 }}
-                    />
+                    <Legend wrapperStyle={legendStyle} iconType="circle" iconSize={8} />
+                    <Line type="monotone" dataKey="totalSales" name={t(lang, 'totalDailySales')} stroke={C_TOTAL} strokeWidth={2.6} dot={false} activeDot={{ r: 4 }} />
+                    <Line type="monotone" dataKey="cashSales" name={t(lang, 'cashSalesResult')} stroke={C_CASH} strokeWidth={2} dot={false} activeDot={{ r: 3.5 }} />
+                    <Line type="monotone" dataKey="bankTotal" name={t(lang, 'seriesBankSales')} stroke={C_BANK} strokeWidth={2} strokeDasharray="5 4" dot={false} activeDot={{ r: 3.5 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
             </div>
           )}
-        </FintechCard>
+        </section>
 
-        {/* Chart 2: Monthly Sales */}
-        <FintechCard className="p-4 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-bold text-[#131B18] dark:text-white">
-              {t(lang, 'chartMonthlySales')}
-            </h3>
-            <div className="flex flex-wrap items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setShowMonthlyCash((v) => !v)}
-                className={`px-2 py-1 rounded-md text-[10px] font-bold border transition-colors ${
-                  showMonthlyCash
-                    ? 'bg-[#1F2925] text-white border-[#1F2925] dark:bg-[#2A3732] dark:border-[#2A3732]'
-                    : 'text-[#5C6863] border-[#DCE2DE] dark:border-[#26312E]'
-                }`}
-              >
-                {t(lang, 'seriesCashSales')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowMonthlyBank((v) => !v)}
-                className={`px-2 py-1 rounded-md text-[10px] font-bold border transition-colors ${
-                  showMonthlyBank
-                    ? 'bg-[#0D9488] text-white border-[#0D9488]'
-                    : 'text-[#5C6863] border-[#DCE2DE] dark:border-[#26312E]'
-                }`}
-              >
-                {t(lang, 'seriesBankSales')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowMonthlyTotal((v) => !v)}
-                className={`px-2 py-1 rounded-md text-[10px] font-bold border transition-colors ${
-                  showMonthlyTotal
-                    ? 'bg-[#059669] text-white border-[#059669]'
-                    : 'text-[#5C6863] border-[#DCE2DE] dark:border-[#26312E]'
-                }`}
-              >
-                {t(lang, 'seriesTotalSales')}
-              </button>
-            </div>
+        {/* Monthly */}
+        <section className="ph-card p-4 sm:p-5 space-y-3">
+          <SectionHeader title={t(lang, 'chartMonthlySales')} />
+          <div className="flex flex-wrap items-center gap-1.5">
+            {toggleChip(showMonthlyCash, C_CASH, t(lang, 'seriesCashSales'), () => setShowMonthlyCash((v) => !v))}
+            {toggleChip(showMonthlyBank, C_BANK, t(lang, 'seriesBankSales'), () => setShowMonthlyBank((v) => !v))}
+            {toggleChip(showMonthlyTotal, C_TOTAL, t(lang, 'seriesTotalSales'), () => setShowMonthlyTotal((v) => !v))}
           </div>
           {allTimeMonthly.length === 0 ? (
-            <div className="h-52 flex flex-col items-center justify-center gap-1.5 text-xs text-[#5C6863] dark:text-[#94A29C]">
-              <BarChart3 className="w-5 h-5 text-[#059669]" />
-              <span>{t(lang, 'noData')}</span>
-            </div>
+            <ChartEmpty text={t(lang, 'noData')} />
           ) : (
-            <div className="w-full overflow-x-auto pb-1" dir="ltr">
-              <div
-                className="h-56 sm:h-64"
-                style={{
-                  minWidth: allTimeMonthly.length > 6 ? `${allTimeMonthly.length * 64}px` : '100%',
-                }}
-              >
+            <div className="w-full overflow-x-auto no-scrollbar pb-1" dir="ltr">
+              <div className="h-60 sm:h-64" style={{ minWidth: allTimeMonthly.length > 6 ? `${allTimeMonthly.length * 64}px` : '100%' }}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={allTimeMonthly}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.2} />
-                    <XAxis dataKey="monthLabel" tick={{ fontSize: 10, fill: '#5C6863' }} />
-                    <YAxis tick={{ fontSize: 10, fill: '#5C6863' }} width={52} />
-                    <Tooltip
-                      contentStyle={tooltipStyle}
-                      formatter={(val) => `${formatMoney(Number(val ?? 0))} ${currency}`}
-                    />
-                    <Legend wrapperStyle={{ fontSize: '11px' }} />
-                    {showMonthlyCash && (
-                      <Bar
-                        dataKey="cashSales"
-                        name={t(lang, 'seriesCashSales')}
-                        fill="#334155"
-                        radius={[4, 4, 0, 0]}
-                      />
-                    )}
-                    {showMonthlyBank && (
-                      <Bar
-                        dataKey="bankSales"
-                        name={t(lang, 'seriesBankSales')}
-                        fill="#0D9488"
-                        radius={[4, 4, 0, 0]}
-                      />
-                    )}
-                    {showMonthlyTotal && (
-                      <Bar
-                        dataKey="totalSales"
-                        name={t(lang, 'seriesTotalSales')}
-                        fill="#059669"
-                        radius={[4, 4, 0, 0]}
-                      />
-                    )}
+                  <BarChart data={allTimeMonthly} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={3}>
+                    <CartesianGrid vertical={false} stroke={C_GRID} strokeOpacity={0.18} />
+                    <XAxis dataKey="monthLabel" tick={axisTick} tickLine={false} axisLine={false} />
+                    <YAxis tick={axisTick} tickLine={false} axisLine={false} width={40} tickFormatter={compactTick} />
+                    <Tooltip contentStyle={tooltipStyle} cursor={{ fill: C_GRID, fillOpacity: 0.08 }} formatter={(val) => `${formatMoney(Number(val ?? 0))} ${currency}`} />
+                    {showMonthlyCash && <Bar dataKey="cashSales" name={t(lang, 'seriesCashSales')} fill={C_CASH} radius={[6, 6, 0, 0]} maxBarSize={28} />}
+                    {showMonthlyBank && <Bar dataKey="bankSales" name={t(lang, 'seriesBankSales')} fill={C_BANK} radius={[6, 6, 0, 0]} maxBarSize={28} />}
+                    {showMonthlyTotal && <Bar dataKey="totalSales" name={t(lang, 'seriesTotalSales')} fill={C_TOTAL} radius={[6, 6, 0, 0]} maxBarSize={28} />}
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
           )}
-        </FintechCard>
+        </section>
 
-        {/* Chart 3: Banking Apps Distribution */}
-        <FintechCard className="p-4 space-y-2.5">
-          <h3 className="text-xs font-bold text-[#131B18] dark:text-white">
-            {t(lang, 'chartBankDistribution')}
-          </h3>
+        {/* Bank distribution */}
+        <section className="ph-card p-4 sm:p-5 space-y-3">
+          <SectionHeader title={t(lang, 'chartBankDistribution')} />
           {bankDistData.length === 0 ? (
-            <div className="h-52 flex flex-col items-center justify-center gap-1.5 text-xs text-[#5C6863] dark:text-[#94A29C] text-center px-4">
-              <BarChart3 className="w-5 h-5 text-[#059669]" />
-              <span>{t(lang, 'noBankSalesPeriod')}</span>
-            </div>
+            <ChartEmpty text={t(lang, 'noBankSalesPeriod')} />
           ) : (
-            <div className="space-y-3">
-              <div className="h-52 w-full" dir="ltr">
+            <div className="grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-4 items-center">
+              <div className="h-48 w-full relative" dir="ltr">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie
-                      data={bankDistData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={42}
-                      outerRadius={72}
-                      paddingAngle={3}
-                    >
+                    <Pie data={bankDistData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={52} outerRadius={78} paddingAngle={2} stroke="none" cornerRadius={4}>
                       {bankDistData.map((entry) => (
                         <Cell key={entry.id} fill={entry.color} />
                       ))}
@@ -612,187 +488,140 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
                     />
                   </PieChart>
                 </ResponsiveContainer>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
-                {bankDistData.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[#F3F5F3] dark:bg-[#0F1513]"
-                  >
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span className="font-semibold truncate">{item.name}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0 font-num" dir="ltr">
-                      <span className="text-[#5C6863] dark:text-[#94A29C]">{item.share}%</span>
-                      <span className="font-bold text-[#059669] dark:text-emerald-400">
-                        {formatMoney(item.value)}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </FintechCard>
-
-        {/* Chart 4: Period Comparison */}
-        <FintechCard className="p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-bold text-[#131B18] dark:text-white">
-              {t(lang, 'chartPeriodComparison')}
-            </h3>
-            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#F3F5F3] dark:bg-[#0F1513]">
-              <button
-                type="button"
-                onClick={() => setCompMode('auto')}
-                className={`px-2 py-1 rounded-md text-[10px] font-bold transition-colors ${
-                  compMode === 'auto'
-                    ? 'bg-[#059669] text-white'
-                    : 'text-[#5C6863] dark:text-[#94A29C]'
-                }`}
-              >
-                {t(lang, 'comparisonAutoMode')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setCompMode('custom')}
-                className={`px-2 py-1 rounded-md text-[10px] font-bold transition-colors ${
-                  compMode === 'custom'
-                    ? 'bg-[#059669] text-white'
-                    : 'text-[#5C6863] dark:text-[#94A29C]'
-                }`}
-              >
-                {t(lang, 'comparisonCustomMode')}
-              </button>
-            </div>
-          </div>
-
-          {compMode === 'custom' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513] text-[11px]">
-              <div className="space-y-1">
-                <div className="font-bold text-[#059669] dark:text-emerald-400">{t(lang, 'periodALabel')}</div>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="date"
-                    dir="ltr"
-                    value={compAStart}
-                    onChange={(e) => setCompAStart(e.target.value)}
-                    className="flex-1 h-[36px] px-2 rounded-lg border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#131917] text-[11px] font-num"
-                  />
-                  <input
-                    type="date"
-                    dir="ltr"
-                    value={compAEnd}
-                    onChange={(e) => setCompAEnd(e.target.value)}
-                    className="flex-1 h-[36px] px-2 rounded-lg border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#131917] text-[11px] font-num"
-                  />
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span className="text-[10px] text-muted max-w-[96px] text-center leading-tight">{t(lang, 'kpiBankSales')}</span>
+                  <MoneyText amount={summary.totalBankSales} className="text-[14px] font-semibold text-ink" />
                 </div>
               </div>
-              <div className="space-y-1">
-                <div className="font-bold text-[#5C6863] dark:text-[#94A29C]">{t(lang, 'periodBLabel')}</div>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="date"
-                    dir="ltr"
-                    value={compBStart}
-                    onChange={(e) => setCompBStart(e.target.value)}
-                    className="flex-1 h-[36px] px-2 rounded-lg border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#131917] text-[11px] font-num"
-                  />
-                  <input
-                    type="date"
-                    dir="ltr"
-                    value={compBEnd}
-                    onChange={(e) => setCompBEnd(e.target.value)}
-                    className="flex-1 h-[36px] px-2 rounded-lg border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#131917] text-[11px] font-num"
-                  />
+              <ul className="space-y-1.5">
+                {bankDistData.map((item) => (
+                  <li key={item.id} className="flex items-center gap-2.5 text-[12.5px]">
+                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                    <span className="font-medium text-ink truncate flex-1 min-w-0">{item.name}</span>
+                    <span dir="ltr" className="font-num text-faint text-[11px] w-12 text-end">
+                      {item.share}%
+                    </span>
+                    <span dir="ltr" className="font-num font-semibold text-ink w-24 text-end">
+                      {formatMoney(item.value)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+
+        {/* Period comparison */}
+        <section className="ph-card p-4 sm:p-5 space-y-3">
+          <SectionHeader title={t(lang, 'chartPeriodComparison')} />
+          <Segmented
+            size="sm"
+            className="w-full [&>button]:flex-1 [&>button]:basis-0 [&>button]:whitespace-normal [&>button]:h-auto [&>button]:min-h-9 [&>button]:py-1.5 [&>button]:leading-tight"
+            value={compMode}
+            onChange={setCompMode}
+            options={[
+              { value: 'auto', label: t(lang, 'comparisonAutoMode') },
+              { value: 'custom', label: t(lang, 'comparisonCustomMode') },
+            ]}
+          />
+
+          {compMode === 'custom' ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-2xl bg-surface-2">
+              <div className="space-y-1.5">
+                <div className="text-[11.5px] font-semibold text-ink flex items-center gap-1.5">
+                  <Dot color={C_TOTAL} />
+                  {t(lang, 'periodALabel')}
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <input type="date" dir="ltr" value={compAStart} onChange={(e) => setCompAStart(e.target.value)} aria-label={`${t(lang, 'periodALabel')} ${t(lang, 'fromDate')}`} className={fieldClass('!h-10 !px-2 text-[12px] font-num bg-surface')} />
+                  <input type="date" dir="ltr" value={compAEnd} onChange={(e) => setCompAEnd(e.target.value)} aria-label={`${t(lang, 'periodALabel')} ${t(lang, 'toDate')}`} className={fieldClass('!h-10 !px-2 text-[12px] font-num bg-surface')} />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <div className="text-[11.5px] font-semibold text-muted flex items-center gap-1.5">
+                  <Dot color={C_PREV} />
+                  {t(lang, 'periodBLabel')}
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <input type="date" dir="ltr" value={compBStart} onChange={(e) => setCompBStart(e.target.value)} aria-label={`${t(lang, 'periodBLabel')} ${t(lang, 'fromDate')}`} className={fieldClass('!h-10 !px-2 text-[12px] font-num bg-surface')} />
+                  <input type="date" dir="ltr" value={compBEnd} onChange={(e) => setCompBEnd(e.target.value)} aria-label={`${t(lang, 'periodBLabel')} ${t(lang, 'toDate')}`} className={fieldClass('!h-10 !px-2 text-[12px] font-num bg-surface')} />
                 </div>
               </div>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-              <span>
-                {t(lang, 'currentPeriod')}:{' '}
-                <span dir="ltr" className="font-num">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11.5px]">
+              <div className="rounded-xl bg-surface-2 px-3 py-2">
+                <div className="text-muted flex items-center gap-1.5">
+                  <Dot color={C_TOTAL} />
+                  {t(lang, 'currentPeriod')}
+                </div>
+                <div dir="ltr" className="font-num text-ink mt-0.5 text-end sm:text-start">
                   {formatDateDisplay(compRangeA.startDate)} → {formatDateDisplay(compRangeA.endDate)}
-                </span>
-              </span>
-              <span>
-                {t(lang, 'previousPeriod')}:{' '}
-                <span dir="ltr" className="font-num">
+                </div>
+              </div>
+              <div className="rounded-xl bg-surface-2 px-3 py-2">
+                <div className="text-muted flex items-center gap-1.5">
+                  <Dot color={C_PREV} />
+                  {t(lang, 'previousPeriod')}
+                </div>
+                <div dir="ltr" className="font-num text-ink mt-0.5 text-end sm:text-start">
                   {formatDateDisplay(compRangeB.startDate)} → {formatDateDisplay(compRangeB.endDate)}
-                </span>
-              </span>
+                </div>
+              </div>
             </div>
           )}
 
           {comparisonResult.daysCountMismatch && (
-            <div className="rounded-lg bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800 px-2.5 py-2 text-[11px] text-amber-800 dark:text-amber-200 flex items-start gap-2">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-              <span>
-                {t(lang, 'daysMismatchWarning')} ({comparisonResult.currentDaysCount} /{' '}
-                {comparisonResult.previousDaysCount})
-              </span>
-            </div>
+            <Notice tone="warn" icon={AlertTriangle}>
+              {t(lang, 'daysMismatchWarning')} (<span className="font-num">{comparisonResult.currentDaysCount}</span> /{' '}
+              <span className="font-num">{comparisonResult.previousDaysCount}</span>)
+            </Notice>
           )}
 
           <div className="h-48 sm:h-52 w-full" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={comparisonChartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.2} />
-                <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#5C6863' }} />
-                <YAxis tick={{ fontSize: 10, fill: '#5C6863' }} width={52} />
-                <Tooltip
-                  contentStyle={tooltipStyle}
-                  formatter={(val) => `${formatMoney(Number(val ?? 0))} ${currency}`}
-                />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
-                <Bar dataKey="current" name={t(lang, 'currentPeriod')} fill="#059669" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="previous" name={t(lang, 'previousPeriod')} fill="#94A3B8" radius={[4, 4, 0, 0]} />
+              <BarChart data={comparisonChartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={4}>
+                <CartesianGrid vertical={false} stroke={C_GRID} strokeOpacity={0.18} />
+                <XAxis dataKey="name" tick={axisTick} tickLine={false} axisLine={false} />
+                <YAxis tick={axisTick} tickLine={false} axisLine={false} width={40} tickFormatter={compactTick} />
+                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: C_GRID, fillOpacity: 0.08 }} formatter={(val) => `${formatMoney(Number(val ?? 0))} ${currency}`} />
+                <Legend wrapperStyle={legendStyle} iconType="circle" iconSize={8} />
+                <Bar dataKey="current" name={t(lang, 'currentPeriod')} fill={C_TOTAL} radius={[6, 6, 0, 0]} maxBarSize={34} />
+                <Bar dataKey="previous" name={t(lang, 'previousPeriod')} fill={C_PREV} radius={[6, 6, 0, 0]} maxBarSize={34} />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
-          <div className="space-y-1.5 text-[11px] pt-1 border-t border-[#EDF0ED] dark:border-[#222D2A]">
-            <div className="flex items-center justify-between text-[#5C6863] dark:text-[#94A29C]">
+          <div className="rounded-2xl border border-line overflow-hidden">
+            <div className="flex items-center justify-between px-3.5 py-2.5 text-[11.5px] text-muted bg-surface-2">
               <span>{t(lang, 'daysCountLabel')}</span>
-              <span dir="ltr" className="font-num font-bold text-[#131B18] dark:text-white">
+              <span dir="ltr" className="font-num font-semibold text-ink">
                 {comparisonResult.currentDaysCount} vs {comparisonResult.previousDaysCount}
               </span>
             </div>
-            {comparisonResult.metrics.map((m) => (
-              <div
-                key={m.key}
-                className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[#F3F5F3] dark:bg-[#0F1513]"
-              >
-                <span className="font-bold text-[#131B18] dark:text-[#E5EBE8]">{metricLabel(m.key)}</span>
-                <div className="flex items-center gap-2 font-num" dir="ltr">
-                  <span className="font-bold text-[#131B18] dark:text-white">{formatMoney(m.current)}</span>
-                  <span className="text-[#5C6863] dark:text-[#94A29C]">/ {formatMoney(m.previous)}</span>
-                  <span
-                    className={`font-bold ${
-                      m.diff > 0
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : m.diff < 0
-                          ? 'text-red-600 dark:text-red-400'
-                          : 'text-[#5C6863]'
-                    }`}
-                  >
-                    ({m.diff > 0 ? `+${formatMoney(m.diff)}` : formatMoney(m.diff)})
+            <ul className="divide-y divide-line-soft">
+              {comparisonResult.metrics.map((m) => (
+                <li key={m.key} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3.5 py-2.5 text-[12px]">
+                  <span className="font-medium text-ink-2">{metricLabel(m.key)}</span>
+                  <span className="flex items-center gap-2 font-num" dir="ltr">
+                    <span className="font-semibold text-ink">{formatMoney(m.current)}</span>
+                    <span className="text-faint">/ {formatMoney(m.previous)}</span>
+                    <span
+                      className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold ${
+                        m.diff > 0 ? 'bg-brand-soft text-brand-ink' : m.diff < 0 ? 'bg-danger-soft text-danger' : 'bg-surface-2 text-muted'
+                      }`}
+                    >
+                      {m.diff > 0 ? `+${formatMoney(m.diff)}` : formatMoney(m.diff)}
+                    </span>
+                    <span className="text-[10.5px] text-muted">
+                      {m.percentChange === null ? t(lang, 'noPrevDataPercent') : `${m.percentChange > 0 ? '+' : ''}${m.percentChange}%`}
+                    </span>
                   </span>
-                  <span className="text-[10px] text-[#5C6863] dark:text-[#94A29C]">
-                    {m.percentChange === null
-                      ? t(lang, 'noPrevDataPercent')
-                      : `${m.percentChange > 0 ? '+' : ''}${m.percentChange}%`}
-                  </span>
-                </div>
-              </div>
-            ))}
+                </li>
+              ))}
+            </ul>
           </div>
-        </FintechCard>
+        </section>
       </div>
     </div>
   );

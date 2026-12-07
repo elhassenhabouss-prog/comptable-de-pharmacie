@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { CreditCard, FileSpreadsheet, FileText, Loader2, Share2 } from 'lucide-react';
-import { FintechCard, MoneyText } from '../components/FintechPrimitives';
+import { CreditCard, FileDown, FileSpreadsheet, FileText, Loader2, Share2 } from 'lucide-react';
+import { Button, FieldLabel, MoneyText, fieldClass } from '../components/FintechPrimitives';
 import { t } from '../i18n/translations';
 import {
   AppSettings,
@@ -197,223 +197,189 @@ export const ReportsScreen: React.FC<ReportsScreenProps> = ({
     }
   };
 
+  const categoryTile = (
+    id: 'financial' | 'banking',
+    Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>,
+    label: string,
+    tone: 'brand' | 'bank'
+  ) => {
+    const active = reportCategory === id;
+    return (
+      <button
+        type="button"
+        onClick={() => setReportCategory(id)}
+        aria-pressed={active}
+        className={`relative p-3.5 rounded-2xl border text-start transition-all flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3 min-h-[104px] sm:min-h-0 ${
+          active ? 'bg-night border-night text-white shadow-[0_10px_24px_-16px_rgba(22,24,27,0.8)]' : 'bg-surface-2 border-transparent text-ink hover:border-line-strong'
+        }`}
+      >
+        <span
+          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+            active ? (tone === 'brand' ? 'bg-[#3CC48E] text-[#04231A]' : 'bg-[#8C9BFF] text-[#10163A]') : tone === 'brand' ? 'bg-brand-soft text-brand' : 'bg-bank-soft text-bank'
+          }`}
+        >
+          <Icon className="w-5 h-5" strokeWidth={1.9} />
+        </span>
+        <span className="text-[13px] font-semibold leading-snug">{label}</span>
+      </button>
+    );
+  };
+
   return (
-    <div className="space-y-4">
-      <FintechCard className="p-4 sm:p-5 space-y-4">
-        <div className="space-y-2">
-          <span className="block text-xs font-bold text-[#5C6863] dark:text-[#94A29C]">
-            {t(lang, 'reportCategoryLabel')}
-          </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setReportCategory('financial')}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors ${
-                reportCategory === 'financial'
-                  ? 'bg-[#18221E] dark:bg-[#23312C] text-white border-[#18221E] dark:border-[#2E3F39]'
-                  : 'bg-[#F3F5F3] dark:bg-[#0F1513] text-[#131B18] dark:text-[#E5EBE8] border-[#E3E7E4] dark:border-[#26312E]'
-              }`}
-            >
-              <FileText className="w-4 h-4 text-[#10B981]" />
-              <span>{t(lang, 'reportCategoryFinancial')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setReportCategory('banking')}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors ${
-                reportCategory === 'banking'
-                  ? 'bg-[#059669] text-white border-[#059669]'
-                  : 'bg-[#F3F5F3] dark:bg-[#0F1513] text-[#131B18] dark:text-[#E5EBE8] border-[#E3E7E4] dark:border-[#26312E]'
-              }`}
-            >
-              <CreditCard className="w-4 h-4" />
-              <span>{t(lang, 'reportCategoryBanking')}</span>
-            </button>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start ph-enter">
+      {/* Configuration */}
+      <div className="lg:col-span-5 ph-card p-4 sm:p-5 space-y-5">
+        <div>
+          <div className="ph-eyebrow mb-2">{t(lang, 'reportCategoryLabel')}</div>
+          <div className="grid grid-cols-2 gap-2">
+            {categoryTile('financial', FileText, t(lang, 'reportCategoryFinancial'), 'brand')}
+            {categoryTile('banking', CreditCard, t(lang, 'reportCategoryBanking'), 'bank')}
           </div>
         </div>
 
-        <div className="space-y-2.5 pt-3 border-t border-[#EDF0ED] dark:border-[#222D2A]">
-          <span className="block text-xs font-bold text-[#5C6863] dark:text-[#94A29C]">
-            {t(lang, 'reportType')}
-          </span>
-          <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513] w-fit max-w-full">
-            {periods.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setPeriod(p.id)}
-                className={`min-h-[38px] px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
-                  period === p.id
-                    ? 'bg-[#059669] text-white'
-                    : 'text-[#5C6863] dark:text-[#94A29C] hover:text-[#131B18] dark:hover:text-white'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
+        <div>
+          <div className="ph-eyebrow mb-2">{t(lang, 'reportType')}</div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {periods.map((p) => {
+              const active = period === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPeriod(p.id)}
+                  aria-pressed={active}
+                  className={`min-h-10 px-2 py-1.5 rounded-xl text-[12px] font-semibold leading-tight transition-colors ${
+                    active ? 'bg-ink text-canvas' : 'bg-surface-2 text-muted hover:text-ink'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
           </div>
-
-          {period !== 'custom' ? (
-            <div className="flex items-center gap-2 pt-1">
-              <label className="text-xs font-semibold text-[#5C6863] dark:text-[#94A29C]">
-                {t(lang, 'date')}:
-              </label>
-              <input
-                type="date"
-                dir="ltr"
-                value={referenceDate}
-                onChange={(e) => setReferenceDate(e.target.value)}
-                className="h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-[#F3F5F3] dark:bg-[#0F1513] text-xs sm:text-sm font-num"
-              />
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <div className="flex items-center gap-1.5">
-                <label className="text-xs font-semibold">{t(lang, 'fromDate')}</label>
-                <input
-                  type="date"
-                  dir="ltr"
-                  value={customStart}
-                  onChange={(e) => setCustomStart(e.target.value)}
-                  className="h-[44px] px-2.5 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-[#F3F5F3] dark:bg-[#0F1513] text-xs font-num"
-                />
-              </div>
-              <div className="flex items-center gap-1.5">
-                <label className="text-xs font-semibold">{t(lang, 'toDate')}</label>
-                <input
-                  type="date"
-                  dir="ltr"
-                  value={customEnd}
-                  onChange={(e) => setCustomEnd(e.target.value)}
-                  className="h-[44px] px-2.5 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-[#F3F5F3] dark:bg-[#0F1513] text-xs font-num"
-                />
-              </div>
-            </div>
-          )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-          <button
-            type="button"
-            disabled={busyPdf}
-            onClick={() => void handleExportPdf(false)}
-            className="h-[44px] px-4 rounded-xl bg-[#18221E] hover:bg-[#23312C] dark:bg-[#23312C] dark:hover:bg-[#2D3E38] disabled:opacity-60 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.985] transition-all"
-          >
-            {busyPdf ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4 text-[#10B981]" />}
-            <span>{busyPdf ? t(lang, 'exportingWait') : t(lang, 'exportPdfBtn')}</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={busyPdf}
-            onClick={() => void handleExportPdf(true)}
-            className="h-[44px] px-4 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] disabled:opacity-60 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.985] transition-all"
-          >
-            <Share2 className="w-4 h-4" />
-            <span>{t(lang, 'sharePdfBtn')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void handleExportExcel()}
-            disabled={busyExcel}
-            className="h-[44px] px-4 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-60 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.985] transition-all"
-          >
-            <FileSpreadsheet className="w-4 h-4" />
-            <span>{t(lang, 'exportExcelBtn')}</span>
-          </button>
-        </div>
-      </FintechCard>
-
-      <FintechCard className="p-4 sm:p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF0ED] dark:border-[#222D2A] pb-2.5">
-          <h3 className="text-xs sm:text-sm font-bold text-[#131B18] dark:text-white">
-            {t(lang, 'reportPreviewTitle')}
-          </h3>
-          <span className="text-xs font-num text-[#5C6863] dark:text-[#94A29C]" dir="ltr">
-            {formatDateDisplay(range.startDate)} → {formatDateDisplay(range.endDate)}
-          </span>
-        </div>
-
-        {reportCategory === 'financial' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            <div className="p-3 rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513]">
-              <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C] leading-snug">
-                {t(lang, 'kpiCashSales')}
-              </div>
-              <MoneyText amount={summary.totalCashSales} currency={currency} className="text-sm sm:text-base font-bold mt-1" />
-            </div>
-            <div className="p-3 rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513]">
-              <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C] leading-snug">
-                {t(lang, 'kpiBankSales')}
-              </div>
-              <MoneyText amount={summary.totalBankSales} currency={currency} className="text-sm sm:text-base font-bold text-[#0D9488] dark:text-teal-300 mt-1" />
-            </div>
-            <div className="p-3 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15">
-              <div className="text-[11px] font-semibold text-[#047857] dark:text-emerald-300 leading-snug">
-                {t(lang, 'kpiTotalSales')}
-              </div>
-              <MoneyText amount={summary.totalOverallSales} currency={currency} className="text-sm sm:text-base font-bold text-[#059669] dark:text-emerald-400 mt-1" />
-            </div>
-            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30">
-              <div className="text-[11px] text-amber-700 dark:text-amber-300 leading-snug">
-                {t(lang, 'kpiExpenses')}
-              </div>
-              <MoneyText amount={summary.totalExpenses} currency={currency} className="text-sm sm:text-base font-bold text-amber-700 dark:text-amber-300 mt-1" />
-            </div>
+        {period !== 'custom' ? (
+          <div>
+            <FieldLabel htmlFor="rep-ref">{t(lang, 'date')}</FieldLabel>
+            <input id="rep-ref" type="date" dir="ltr" value={referenceDate} onChange={(e) => setReferenceDate(e.target.value)} className={fieldClass('font-num text-sm')} />
           </div>
         ) : (
-          <div className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div className="p-3 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15">
-                <div className="text-[11px] font-semibold text-[#047857] dark:text-emerald-300 leading-snug">
-                  {t(lang, 'kpiBankSales')}
-                </div>
-                <MoneyText
-                  amount={summary.totalBankSales}
-                  currency={currency}
-                  className="text-sm sm:text-base font-bold text-[#059669] dark:text-emerald-400 mt-1"
-                />
-              </div>
-              <div className="p-3 rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513]">
-                <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C] leading-snug">
-                  {t(lang, 'allRecentBankEntries')}
-                </div>
-                <div className="text-sm sm:text-base font-bold font-num mt-1">
-                  {periodBankEntries.length}
-                </div>
-              </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <FieldLabel htmlFor="rep-from">{t(lang, 'fromDate')}</FieldLabel>
+              <input id="rep-from" type="date" dir="ltr" value={customStart} onChange={(e) => setCustomStart(e.target.value)} className={fieldClass('font-num text-sm')} />
             </div>
-
-            {bankingBreakdown.length > 0 && (
-              <div className="divide-y divide-[#EDF0ED] dark:divide-[#222D2A] border border-[#E3E7E4] dark:border-[#26312E] rounded-xl overflow-hidden">
-                {bankingBreakdown.map(({ app, amount, count, share }) => (
-                  <div key={app.id} className="px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: app.color || '#059669' }}
-                      />
-                      <span className="font-bold text-[#131B18] dark:text-white truncate">
-                        {lang === 'ar' ? app.nameAr : app.nameFr}
-                      </span>
-                      <span className="text-[11px] font-num text-[#5C6863] dark:text-[#94A29C]">
-                        ({count})
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span dir="ltr" className="text-[11px] font-num text-[#5C6863] dark:text-[#94A29C]">
-                        {share}%
-                      </span>
-                      <MoneyText amount={amount} currency={currency} className="font-bold text-[#059669] dark:text-emerald-400" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+            <div>
+              <FieldLabel htmlFor="rep-to">{t(lang, 'toDate')}</FieldLabel>
+              <input id="rep-to" type="date" dir="ltr" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} className={fieldClass('font-num text-sm')} />
+            </div>
           </div>
         )}
-      </FintechCard>
+
+        <div className="space-y-2 pt-1">
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="night" size="lg" disabled={busyPdf} onClick={() => void handleExportPdf(false)}>
+              {busyPdf ? <Loader2 className="w-[18px] h-[18px] animate-spin" /> : <FileDown className="w-[18px] h-[18px] text-accent" />}
+              {busyPdf ? t(lang, 'exportingWait') : t(lang, 'exportPdfBtn')}
+            </Button>
+            <Button variant="bank" size="lg" icon={Share2} disabled={busyPdf} onClick={() => void handleExportPdf(true)}>
+              {t(lang, 'sharePdfBtn')}
+            </Button>
+          </div>
+          <Button variant="secondary" size="lg" block icon={FileSpreadsheet} disabled={busyExcel} onClick={() => void handleExportExcel()}>
+            {t(lang, 'exportExcelBtn')}
+          </Button>
+        </div>
+      </div>
+
+      {/* Preview — rendered like the PDF sheet */}
+      <section className="lg:col-span-7 lg:sticky lg:top-24">
+        <div className="ph-eyebrow mb-2 px-1">{t(lang, 'reportPreviewTitle')}</div>
+        <div className="rounded-[1.25rem] bg-surface border border-line overflow-hidden shadow-[0_24px_48px_-32px_rgba(23,24,26,0.45)]">
+          {/* sheet header */}
+          <div className="bg-night text-white px-5 py-4 flex items-center justify-between gap-3 relative">
+            <div className="min-w-0">
+              <div className="text-[15px] font-semibold truncate">{settings.pharmacyName}</div>
+              <div className="text-[11px] text-white/55 mt-0.5">
+                {reportCategory === 'financial' ? t(lang, 'reportCategoryFinancial') : t(lang, 'reportCategoryBanking')} ·{' '}
+                {periods.find((p) => p.id === period)?.label}
+              </div>
+            </div>
+            <span dir="ltr" className="font-num text-[11px] text-white/75 rounded-full bg-white/10 px-2.5 py-1 shrink-0">
+              {formatDateDisplay(range.startDate)} → {formatDateDisplay(range.endDate)}
+            </span>
+            <span className="absolute bottom-0 inset-x-0 h-[3px] bg-accent" aria-hidden="true" />
+          </div>
+
+          <div className="p-4 sm:p-5 space-y-4">
+            {reportCategory === 'financial' ? (
+              <>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[
+                    { label: t(lang, 'kpiCashSales'), amount: summary.totalCashSales, edge: 'bg-brand', cls: 'text-ink' },
+                    { label: t(lang, 'kpiBankSales'), amount: summary.totalBankSales, edge: 'bg-bank', cls: 'text-bank' },
+                    { label: t(lang, 'kpiExpenses'), amount: summary.totalExpenses, edge: 'bg-exp', cls: 'text-exp' },
+                    { label: t(lang, 'kpiTotalSales'), amount: summary.totalOverallSales, edge: 'bg-accent', cls: 'text-ink' },
+                  ].map((k) => (
+                    <div key={k.label} className="relative rounded-xl bg-surface-2 ps-4 pe-3 py-3 overflow-hidden">
+                      <span className={`absolute inset-y-0 start-0 w-1 ${k.edge}`} aria-hidden="true" />
+                      <div className="text-[11px] text-muted leading-snug">{k.label}</div>
+                      <MoneyText amount={k.amount} currency={currency} className={`block mt-1 text-[15px] sm:text-[16px] font-semibold ${k.cls}`} currencyClassName="text-[10px] text-faint ms-0.5" />
+                    </div>
+                  ))}
+                </div>
+                <div className="flex items-center justify-between rounded-xl bg-night text-white px-4 py-3">
+                  <span className="text-[12.5px] text-white/70">{t(lang, 'kpiTotalSales')}</span>
+                  <MoneyText amount={summary.totalOverallSales} currency={currency} className="text-[18px] font-semibold text-accent" currencyClassName="text-[10px] text-white/50 ms-1" />
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="relative rounded-xl bg-surface-2 ps-4 pe-3 py-3 overflow-hidden">
+                    <span className="absolute inset-y-0 start-0 w-1 bg-bank" aria-hidden="true" />
+                    <div className="text-[11px] text-muted leading-snug">{t(lang, 'kpiBankSales')}</div>
+                    <MoneyText amount={summary.totalBankSales} currency={currency} className="block mt-1 text-[16px] font-semibold text-bank" currencyClassName="text-[10px] text-faint ms-0.5" />
+                  </div>
+                  <div className="relative rounded-xl bg-surface-2 ps-4 pe-3 py-3 overflow-hidden">
+                    <span className="absolute inset-y-0 start-0 w-1 bg-line-strong" aria-hidden="true" />
+                    <div className="text-[11px] text-muted leading-snug">{t(lang, 'allRecentBankEntries')}</div>
+                    <div className="mt-1 text-[16px] font-semibold font-num text-ink">{periodBankEntries.length}</div>
+                  </div>
+                </div>
+
+                {bankingBreakdown.length > 0 && (
+                  <div className="rounded-xl border border-line overflow-hidden">
+                    <ul className="divide-y divide-line-soft">
+                      {bankingBreakdown.map(({ app, amount, count, share }) => (
+                        <li key={app.id} className="px-3.5 py-2.5 flex items-center gap-2.5 text-[12.5px]">
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: app.color || '#3D4FB5' }} />
+                          <span className="font-medium text-ink truncate flex-1 min-w-0">
+                            {lang === 'ar' ? app.nameAr : app.nameFr}{' '}
+                            <span className="font-num text-[11px] text-faint">({count})</span>
+                          </span>
+                          <span className="hidden sm:block w-20 h-1.5 rounded-full bg-surface-3 overflow-hidden" dir="ltr" aria-hidden="true">
+                            <span className="block h-full bg-bank" style={{ width: `${share}%` }} />
+                          </span>
+                          <span dir="ltr" className="font-num text-[11px] text-faint w-11 text-end">
+                            {share}%
+                          </span>
+                          <MoneyText amount={amount} className="font-semibold text-ink w-20 text-end" />
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="flex items-center justify-between px-3.5 py-2.5 bg-bank-soft">
+                      <span className="text-[12px] font-semibold text-bank-ink">{t(lang, 'kpiBankSales')}</span>
+                      <MoneyText amount={summary.totalBankSales} currency={currency} className="text-[14px] font-semibold text-bank-ink" currencyClassName="text-[10px] ms-0.5 opacity-70" />
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

@@ -85,70 +85,78 @@ export const LockScreen: React.FC<Props> = ({ lang, onUnlock }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#FAF9F6] dark:bg-[#0B0F0E] p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-night p-4 overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby="lock-title"
       dir={lang === 'ar' ? 'rtl' : 'ltr'}
     >
-      <form
-        onSubmit={(e) => void handleSubmit(e)}
-        className="w-full max-w-xs rounded-2xl bg-white dark:bg-[#131917] border border-[#E3E7E4] dark:border-[#26312E] p-5 shadow-xl space-y-4 text-center"
-      >
-        <div className="mx-auto w-12 h-12 rounded-2xl bg-[#ECFDF5] dark:bg-emerald-500/15 text-[#059669] dark:text-emerald-400 flex items-center justify-center">
-          <Lock className="w-5 h-5" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(70% 50% at 50% 0%, rgba(60,196,142,0.22), transparent 70%), radial-gradient(60% 40% at 50% 100%, rgba(242,190,95,0.12), transparent 70%)',
+        }}
+      />
+      <form onSubmit={(e) => void handleSubmit(e)} className="relative w-full max-w-[340px] text-center">
+        <div className="mx-auto w-16 h-16 rounded-[1.4rem] bg-white/8 border border-white/10 text-[#3CC48E] flex items-center justify-center">
+          <Lock className="w-7 h-7" strokeWidth={1.8} />
         </div>
-        <h2 id="lock-title" className="text-base font-bold text-[#131B18] dark:text-white">
+        <h2 id="lock-title" className="mt-5 text-[20px] font-semibold text-white">
           {t(lang, 'lockTitle')}
         </h2>
-        {recoveryMode ? (
-          <input
-            ref={inputRef}
-            type="text"
-            autoComplete="off"
-            dir="ltr"
-            value={recovery}
-            onChange={(e) => setRecovery(e.target.value.toUpperCase())}
-            placeholder="XXXX-XXXX-XXXX"
-            aria-label={t(lang, 'recoveryCodeLabel')}
-            className="w-full h-[48px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-center font-num tracking-widest"
-          />
-        ) : (
-          <input
-            ref={inputRef}
-            type="password"
-            inputMode="numeric"
-            autoComplete="current-password"
-            maxLength={PIN_MAX_LENGTH}
-            dir="ltr"
-            value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-            placeholder="••••"
-            aria-label={t(lang, 'pinCurrent')}
-            className="w-full h-[48px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-center text-lg font-num tracking-[0.5em]"
-          />
-        )}
-        {waitSeconds > 0 && (
-          <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">
-            {t(lang, 'pinThrottled')} <span className="font-num">{waitSeconds}</span>s
-          </p>
-        )}
-        {error && <p className="text-xs font-semibold text-red-600 dark:text-red-400">{error}</p>}
-        <button
-          type="submit"
-          disabled={busy || waitSeconds > 0}
-          className="w-full min-h-[46px] rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-60 text-white text-sm font-bold flex items-center justify-center gap-2"
-        >
-          {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-          {t(lang, 'unlockBtn')}
-        </button>
+
+        <div className="mt-6 rounded-[1.5rem] bg-white/[0.06] border border-white/10 p-4 space-y-3 backdrop-blur-sm">
+          {recoveryMode ? (
+            <input
+              ref={inputRef}
+              type="text"
+              autoComplete="off"
+              dir="ltr"
+              value={recovery}
+              onChange={(e) => setRecovery(e.target.value.toUpperCase())}
+              placeholder="XXXX-XXXX-XXXX"
+              aria-label={t(lang, 'recoveryCodeLabel')}
+              className="w-full h-14 px-3 rounded-2xl bg-black/25 border border-white/15 text-white placeholder:text-white/30 text-center font-num tracking-widest focus:outline-none focus:border-[#3CC48E]"
+            />
+          ) : (
+            <input
+              ref={inputRef}
+              type="password"
+              inputMode="numeric"
+              autoComplete="current-password"
+              maxLength={PIN_MAX_LENGTH}
+              dir="ltr"
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+              placeholder="••••"
+              aria-label={t(lang, 'pinCurrent')}
+              className="w-full h-14 px-3 rounded-2xl bg-black/25 border border-white/15 text-white placeholder:text-white/30 text-center text-[22px] font-num tracking-[0.6em] focus:outline-none focus:border-[#3CC48E]"
+            />
+          )}
+          {waitSeconds > 0 && (
+            <p className="text-xs font-semibold text-accent">
+              {t(lang, 'pinThrottled')} <span className="font-num">{waitSeconds}</span>s
+            </p>
+          )}
+          {error && <p className="text-xs font-semibold text-[#FF8A7E]">{error}</p>}
+          <button
+            type="submit"
+            disabled={busy || waitSeconds > 0}
+            className="w-full h-[52px] rounded-2xl bg-[#3CC48E] hover:bg-[#52D09E] disabled:opacity-60 text-[#04231A] text-[15px] font-semibold flex items-center justify-center gap-2 transition-colors"
+          >
+            {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+            {t(lang, 'unlockBtn')}
+          </button>
+        </div>
         <button
           type="button"
           onClick={() => {
             setRecoveryMode((m) => !m);
             setError(null);
           }}
-          className="text-[11px] font-semibold text-[#059669] dark:text-emerald-400 hover:underline"
+          className="mt-4 h-10 px-4 rounded-xl text-[12px] font-semibold text-white/70 hover:text-white hover:bg-white/5"
         >
           {recoveryMode ? t(lang, 'usePinInstead') : t(lang, 'forgotPin')}
         </button>

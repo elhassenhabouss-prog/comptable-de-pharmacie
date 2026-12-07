@@ -1,66 +1,225 @@
+@import "@fontsource-variable/readex-pro/wght.css";
 @import "@fontsource/ibm-plex-sans-arabic/400.css";
-@import "@fontsource/ibm-plex-sans-arabic/500.css";
 @import "@fontsource/ibm-plex-sans-arabic/600.css";
-@import "@fontsource/ibm-plex-sans-arabic/700.css";
-@import "@fontsource/cairo/400.css";
-@import "@fontsource/cairo/600.css";
-@import "@fontsource/cairo/700.css";
-@import "@fontsource/ibm-plex-mono/500.css";
-@import "@fontsource/ibm-plex-mono/600.css";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ==========================================================================
+   محاسب الصيدلية — Design system "Ledger"
+   --------------------------------------------------------------------------
+   Paper & ink neutrals, one pharmacy green, indigo for bank apps, terracotta
+   for expenses, saffron as the signature highlight. Every screen uses the
+   semantic tokens below; light / dark values switch in one place.
+
+   Money roles (never mixed):
+     cash      → green   (brand)
+     bank apps → indigo  (bank)
+     expenses  → terracotta (exp)
+     total     → ink / saffron highlight
+   ========================================================================== */
+
+@theme inline {
+  --font-sans: 'Readex Pro Variable', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  --font-display: 'Readex Pro Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-surface-3: var(--c-surface-3);
+  --color-field: var(--c-field);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-line-soft: var(--c-line-soft);
+  --color-ink: var(--c-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-muted: var(--c-muted);
+  --color-faint: var(--c-faint);
+
+  --color-brand: var(--c-brand);
+  --color-brand-hover: var(--c-brand-hover);
+  --color-brand-soft: var(--c-brand-soft);
+  --color-brand-ink: var(--c-brand-ink);
+  --color-on-brand: var(--c-on-brand);
+
+  --color-bank: var(--c-bank);
+  --color-bank-soft: var(--c-bank-soft);
+  --color-bank-ink: var(--c-bank-ink);
+
+  --color-exp: var(--c-exp);
+  --color-exp-soft: var(--c-exp-soft);
+
+  --color-danger: var(--c-danger);
+  --color-danger-soft: var(--c-danger-soft);
+
+  --color-accent: var(--c-accent);
+  --color-accent-soft: var(--c-accent-soft);
+
+  --color-night: var(--c-night);
+  --color-night-2: var(--c-night-2);
+
+  /* legacy names still used by a few shared components */
+  --color-inkbtn: var(--c-night);
+  --color-inkbtn-hover: var(--c-night-2);
+}
+
+/* Existing emerald / teal utilities render the new green / indigo scales. */
+@theme {
+  --color-emerald-50: #EAF4EF;
+  --color-emerald-100: #D2E9DE;
+  --color-emerald-200: #A8D3BF;
+  --color-emerald-300: #73BA9B;
+  --color-emerald-400: #3CC48E;
+  --color-emerald-500: #1E8A63;
+  --color-emerald-600: #0E6B4F;
+  --color-emerald-700: #0A5A42;
+  --color-emerald-800: #0A4A37;
+  --color-emerald-900: #083B2C;
+  --color-emerald-950: #04231A;
+
+  --color-teal-50: #EEF0FB;
+  --color-teal-100: #DCE0F7;
+  --color-teal-200: #BAC2EF;
+  --color-teal-300: #8C9BFF;
+  --color-teal-400: #6F80E6;
+  --color-teal-500: #4F61CF;
+  --color-teal-600: #3D4FB5;
+  --color-teal-700: #323F93;
+  --color-teal-800: #2A3577;
+  --color-teal-900: #232C60;
+  --color-teal-950: #151A3A;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 0 rgba(23, 24, 26, 0.03), 0 1px 2px rgba(23, 24, 26, 0.04), 0 8px 24px -16px rgba(23, 24, 26, 0.12);
+  --shadow-float: 0 12px 32px -12px rgba(23, 24, 26, 0.28);
+}
+
 @layer base {
   :root {
-    --fintech-bg: #FAF9F6;
-    --fintech-surface: #FFFFFF;
-    --fintech-surface-muted: #F3F5F3;
-    --fintech-border: #E3E7E4;
-    --fintech-border-subtle: #EDF0ED;
-    --fintech-primary: #059669;
-    --fintech-primary-hover: #047857;
-    --fintech-primary-soft: #ECFDF5;
-    --fintech-teal: #0D9488;
-    --fintech-teal-soft: #F0FDFA;
-    --fintech-ink: #131B18;
-    --fintech-muted: #5C6863;
+    --c-canvas: #F4F2ED;
+    --c-surface: #FFFFFF;
+    --c-surface-2: #F1EFE9;
+    --c-surface-3: #E8E5DD;
+    --c-field: #FAF9F6;
+    --c-line: #E5E1D8;
+    --c-line-strong: #D2CDC1;
+    --c-line-soft: #EFECE5;
+    --c-ink: #17181A;
+    --c-ink-2: #2D2F32;
+    --c-muted: #6A6862;
+    --c-faint: #9B988F;
+
+    --c-brand: #0E6B4F;
+    --c-brand-hover: #0A5A42;
+    --c-brand-soft: #E5F1EB;
+    --c-brand-ink: #0A4A37;
+    --c-on-brand: #FFFFFF;
+
+    --c-bank: #3D4FB5;
+    --c-bank-soft: #ECEEFA;
+    --c-bank-ink: #2A3577;
+
+    --c-exp: #B0531C;
+    --c-exp-soft: #FBEEE4;
+
+    --c-danger: #C2352B;
+    --c-danger-soft: #FCECEA;
+
+    --c-accent: #D8962C;
+    --c-accent-soft: #FBF1DE;
+
+    --c-night: #16181B;
+    --c-night-2: #24272B;
+
+    color-scheme: light;
   }
 
   .dark {
-    --fintech-bg: #0B0F0E;
-    --fintech-surface: #131917;
-    --fintech-surface-muted: #1A2220;
-    --fintech-border: #26312E;
-    --fintech-border-subtle: #1F2926;
-    --fintech-primary: #10B981;
-    --fintech-primary-hover: #059669;
-    --fintech-primary-soft: rgba(16, 185, 129, 0.14);
-    --fintech-teal: #2DD4BF;
-    --fintech-teal-soft: rgba(45, 212, 191, 0.12);
-    --fintech-ink: #F1F5F3;
-    --fintech-muted: #94A29C;
+    --c-canvas: #0E0F0E;
+    --c-surface: #171817;
+    --c-surface-2: #1E1F1D;
+    --c-surface-3: #272825;
+    --c-field: #131412;
+    --c-line: #292A27;
+    --c-line-strong: #383935;
+    --c-line-soft: #212220;
+    --c-ink: #F3F0E9;
+    --c-ink-2: #DAD6CD;
+    --c-muted: #A29E95;
+    --c-faint: #77746D;
+
+    --c-brand: #3CC48E;
+    --c-brand-hover: #52D09E;
+    --c-brand-soft: rgba(60, 196, 142, 0.13);
+    --c-brand-ink: #9FE4C5;
+    --c-on-brand: #04231A;
+
+    --c-bank: #8C9BFF;
+    --c-bank-soft: rgba(140, 155, 255, 0.13);
+    --c-bank-ink: #C4CBFF;
+
+    --c-exp: #F2A064;
+    --c-exp-soft: rgba(242, 160, 100, 0.13);
+
+    --c-danger: #FF8A7E;
+    --c-danger-soft: rgba(255, 138, 126, 0.12);
+
+    --c-accent: #F2BE5F;
+    --c-accent-soft: rgba(242, 190, 95, 0.13);
+
+    --c-night: #1F2321;
+    --c-night-2: #2A2F2C;
+
+    color-scheme: dark;
   }
 
   html {
-    font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
 
   body {
-    font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
-    background-color: var(--fintech-bg);
-    color: var(--fintech-ink);
+    font-family: var(--font-sans);
+    background-color: var(--c-canvas);
+    color: var(--c-ink);
     overflow-x: hidden;
-    transition: background-color 180ms ease, color 180ms ease;
+    font-size: 15px;
+    line-height: 1.55;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--c-brand) 24%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--c-brand) 75%, transparent);
+    outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--c-faint);
+  }
+
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
 }
 
+/* Financial figures: tabular Latin digits, always LTR. */
 .font-num {
-  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
   direction: ltr;
   unicode-bidi: isolate;
+  letter-spacing: -0.01em;
 }
 
 input[type="date"],
@@ -70,19 +229,124 @@ input[type="month"] {
   text-align: left;
 }
 
-@keyframes fintechViewEnter {
+@layer components {
+  /* Card surface */
+  .ph-card {
+    background-color: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+  .dark .ph-card {
+    box-shadow: none;
+  }
+
+  /* Signature "night" panel — the daily balance statement */
+  .ph-night {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #F3F0E9;
+    background-color: var(--c-night);
+    border-radius: 1.5rem;
+  }
+  .ph-night::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(90% 70% at 0% 0%, rgba(60, 196, 142, 0.22), transparent 60%),
+      radial-gradient(70% 60% at 100% 100%, rgba(242, 190, 95, 0.12), transparent 60%);
+  }
+  /* fine ledger rules */
+  .ph-night::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 22px);
+    mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
+  }
+
+  /* Numeric "calculator" input */
+  .ph-field {
+    width: 100%;
+    background-color: var(--c-field);
+    border: 1px solid var(--c-line-strong);
+    border-radius: 0.875rem;
+    color: var(--c-ink);
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+  .ph-field:hover {
+    border-color: color-mix(in srgb, var(--c-ink) 25%, var(--c-line-strong));
+  }
+  .ph-field:focus,
+  .ph-field:focus-within {
+    outline: none;
+    border-color: var(--c-brand);
+    background-color: var(--c-surface);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-brand) 14%, transparent);
+  }
+
+  /* Eyebrow label */
+  .ph-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--c-muted);
+  }
+
+  .ph-sheet-handle {
+    width: 2.5rem;
+    height: 0.3rem;
+    border-radius: 999px;
+    background: var(--c-line-strong);
+  }
+}
+
+/* Thin scrollbars on desktop. */
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-line-strong) transparent;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes phEnter {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
+@keyframes phSheetUp {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
 
-.fintech-view-enter {
-  animation: fintechViewEnter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+.fintech-view-enter,
+.ph-enter {
+  animation: phEnter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ph-sheet-enter {
+  animation: phSheetUp 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

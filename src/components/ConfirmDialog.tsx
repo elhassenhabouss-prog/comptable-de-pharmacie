@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { Button } from './FintechPrimitives';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -26,50 +27,35 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4"
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-[#0B0C0B]/55 backdrop-blur-[3px] p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="confirm-dialog-title"
       onClick={onCancel}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#131917] border border-[#E3E7E4] dark:border-[#26312E] p-5 shadow-2xl fintech-view-enter"
+        className="w-full max-w-sm rounded-[1.5rem] bg-surface border border-line p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] ph-sheet-enter sm:fintech-view-enter"
       >
-        <div className="flex items-start gap-3">
-          <div
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-              danger
-                ? 'bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400'
-                : 'bg-[#ECFDF5] text-[#059669] dark:bg-emerald-500/15 dark:text-emerald-400'
-            }`}
-          >
-            <AlertTriangle className="w-5 h-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-base font-bold text-[#131B18] dark:text-[#F1F5F3]">{title}</h3>
-            <p className="mt-1.5 text-sm text-[#5C6863] dark:text-[#94A29C] leading-relaxed">{message}</p>
-          </div>
+        <div
+          className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+            danger ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand'
+          }`}
+        >
+          <AlertTriangle className="w-6 h-6" strokeWidth={1.9} />
         </div>
+        <h3 id="confirm-dialog-title" className="mt-4 text-[17px] font-semibold text-ink">
+          {title}
+        </h3>
+        <p className="mt-1.5 text-[13.5px] text-muted leading-relaxed">{message}</p>
 
-        <div className="mt-5 flex items-center justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold text-[#131B18] dark:text-[#F1F5F3] bg-[#F3F5F3] dark:bg-[#1A2220] hover:bg-[#E7ECE9] dark:hover:bg-[#232D2A] active:scale-[0.985] transition-all"
-          >
+        <div className="mt-6 grid grid-cols-2 gap-2">
+          <Button variant="soft" size="lg" onClick={onCancel}>
             {cancelLabel}
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold text-white active:scale-[0.985] transition-all ${
-              danger
-                ? 'bg-red-600 hover:bg-red-700'
-                : 'bg-[#059669] hover:bg-[#047857]'
-            }`}
-          >
+          </Button>
+          <Button variant={danger ? 'danger' : 'primary'} size="lg" onClick={onConfirm}>
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

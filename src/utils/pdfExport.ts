@@ -103,34 +103,41 @@ const BOTTOM = 18;
 
 type RGB = [number, number, number];
 const C = {
-  ink: [15, 23, 42] as RGB,
-  dark: [19, 27, 24] as RGB,
-  muted: [71, 85, 105] as RGB,
-  faint: [100, 116, 139] as RGB,
-  border: [203, 213, 225] as RGB,
-  line: [226, 232, 240] as RGB,
-  headBg: [241, 245, 249] as RGB,
-  softBg: [248, 250, 252] as RGB,
-  emerald: [5, 150, 105] as RGB,
-  emeraldDark: [4, 120, 87] as RGB,
-  emeraldBg: [236, 253, 245] as RGB,
-  emeraldBorder: [167, 243, 208] as RGB,
-  teal: [15, 118, 110] as RGB,
-  tealBg: [240, 253, 250] as RGB,
-  tealBorder: [153, 246, 228] as RGB,
-  amber: [180, 83, 9] as RGB,
-  amberBg: [255, 251, 235] as RGB,
-  amberBorder: [253, 230, 138] as RGB,
-  mint: [94, 234, 212] as RGB,
+  // Ledger identity: night ink, pharmacy green (cash), indigo (bank apps),
+  // terracotta (expenses), saffron highlight.
+  ink: [23, 24, 26] as RGB,
+  dark: [22, 24, 27] as RGB, // night
+  darker: [10, 11, 12] as RGB,
+  muted: [106, 104, 98] as RGB,
+  faint: [155, 152, 143] as RGB,
+  border: [229, 225, 216] as RGB,
+  line: [236, 233, 226] as RGB,
+  headBg: [22, 24, 27] as RGB,
+  softBg: [247, 245, 240] as RGB,
+  zebra: [250, 249, 246] as RGB,
+  emerald: [14, 107, 79] as RGB, // cash
+  emeraldDark: [10, 74, 55] as RGB,
+  emeraldBg: [234, 244, 239] as RGB,
+  emeraldBorder: [168, 211, 191] as RGB,
+  teal: [61, 79, 181] as RGB, // bank apps (indigo)
+  tealBg: [236, 238, 250] as RGB,
+  tealBorder: [186, 194, 239] as RGB,
+  amber: [176, 83, 28] as RGB, // expenses (terracotta)
+  amberBg: [251, 238, 228] as RGB,
+  amberBorder: [236, 196, 170] as RGB,
+  gold: [216, 150, 44] as RGB, // saffron highlight
+  mint: [60, 196, 142] as RGB,
+  onDarkSoft: [218, 214, 205] as RGB,
+  onDarkFaint: [162, 158, 149] as RGB,
   white: [255, 255, 255] as RGB,
 };
 
 type Tone = 'neutral' | 'teal' | 'emerald' | 'amber';
-const TONES: Record<Tone, { bg: RGB; border: RGB; label: RGB; value: RGB }> = {
-  neutral: { bg: C.softBg, border: C.border, label: C.muted, value: C.ink },
-  teal: { bg: C.tealBg, border: C.tealBorder, label: C.teal, value: C.teal },
-  emerald: { bg: C.emeraldBg, border: C.emeraldBorder, label: C.emeraldDark, value: C.emeraldDark },
-  amber: { bg: C.amberBg, border: C.amberBorder, label: C.amber, value: C.amber },
+const TONES: Record<Tone, { bg: RGB; border: RGB; label: RGB; value: RGB; accent: RGB }> = {
+  neutral: { bg: C.white, border: C.border, label: C.muted, value: C.ink, accent: C.faint },
+  teal: { bg: C.tealBg, border: C.tealBorder, label: C.teal, value: C.teal, accent: C.teal },
+  emerald: { bg: C.emeraldBg, border: C.emeraldBorder, label: C.emeraldDark, value: C.emeraldDark, accent: C.emerald },
+  amber: { bg: C.amberBg, border: C.amberBorder, label: C.amber, value: C.amber, accent: C.amber },
 };
 
 const ARABIC_RE = /[؀-ۿݐ-ݿࢠ-ࣿ]/;
@@ -235,59 +242,73 @@ class PdfWriter {
     const doc = this.doc;
     const logo = await prepareLogo(settings.pharmacyLogo);
     const logoSize = 18;
-    let textStart = this.startX;
     const topY = this.y;
 
+    const nameAr = (settings.pharmacyName || '').trim() || 'محاسب الصيدلية';
+    const nameFr = (settings.pharmacyNameFr || '').trim();
+    const phone = (settings.pharmacyPhone || '').trim();
+    const address = (settings.pharmacyAddress || '').trim();
+    const contactItems = [phone, address].filter(Boolean);
+    const titleLines = this.vWrap(title, 72, 12.5);
+
+    // Measure first so the band can be drawn behind the text.
+    const leftH = 3.5 + 6.5 + (nameFr ? 5.5 : 0) + (contactItems.length ? 5 : 0);
+    const rightH = 4 + titleLines.length * 5.4 + 5.5;
+    const contentH = Math.max(leftH, rightH, logo ? logoSize : 0);
+    const bandBottom = topY + contentH + 6;
+
+    doc.setFillColor(...C.dark);
+    doc.rect(0, 0, PAGE_W, bandBottom, 'F');
+    doc.setFillColor(...C.darker);
+    doc.rect(0, bandBottom - 1.2, PAGE_W, 1.2, 'F');
+    doc.setFillColor(...C.gold);
+    const accentX = this.rtl ? PAGE_W - M - 36 : M;
+    doc.rect(accentX, bandBottom - 1.2, 36, 1.2, 'F');
+
+    let textStart = this.startX;
     if (logo) {
       const lx = this.rtl ? PAGE_W - M - logoSize : M;
-      doc.setDrawColor(...C.line);
-      doc.setLineWidth(0.3);
-      doc.roundedRect(lx, topY, logoSize, logoSize, 2.5, 2.5, 'S');
+      doc.setFillColor(...C.white);
+      doc.roundedRect(lx, topY, logoSize, logoSize, 3, 3, 'F');
       try {
         const props = doc.getImageProperties(logo.dataUrl);
-        const ratio = Math.min((logoSize - 2) / props.width, (logoSize - 2) / props.height);
+        const ratio = Math.min((logoSize - 3) / props.width, (logoSize - 3) / props.height);
         const w = props.width * ratio;
         const h = props.height * ratio;
         doc.addImage(logo.dataUrl, logo.format, lx + (logoSize - w) / 2, topY + (logoSize - h) / 2, w, h);
       } catch {
         // invalid image: header still renders without it
       }
-      textStart = this.rtl ? lx - 4 : lx + logoSize + 4;
+      textStart = this.rtl ? lx - 4.5 : lx + logoSize + 4.5;
     }
 
-    const nameAr = (settings.pharmacyName || '').trim() || 'محاسب الصيدلية';
-    const nameFr = (settings.pharmacyNameFr || '').trim();
-    const phone = (settings.pharmacyPhone || '').trim();
-    const address = (settings.pharmacyAddress || '').trim();
     const sa = this.startAlign;
-
     let ty = topY + 3.5;
     this.text(this.rtl ? 'محاسب الصيدلية | Comptable de Pharmacie' : 'Comptable de Pharmacie | محاسب الصيدلية', textStart, ty, {
-      size: 8,
+      size: 7.5,
       bold: true,
-      color: C.emerald,
+      color: C.gold,
       align: sa,
     });
-    ty += 6;
-    this.text(nameAr, textStart, ty, { size: 15, bold: true, color: C.dark, align: sa });
+    ty += 6.5;
+    this.text(nameAr, textStart, ty, { size: 15.5, bold: true, color: C.white, align: sa });
     if (nameFr) {
       ty += 5.5;
-      this.text(nameFr, textStart, ty, { size: 10, bold: true, color: C.muted, align: sa });
+      this.text(nameFr, textStart, ty, { size: 10, bold: true, color: C.onDarkSoft, align: sa });
     }
     // Each contact item is drawn on its own so a Latin phone number is never
     // reordered by the surrounding Arabic address (e.g. "+222…" → "…222+").
-    const contactItems = [phone, address].filter(Boolean);
     if (contactItems.length > 0) {
       ty += 5;
       let cx = textStart;
       contactItems.forEach((item, idx) => {
         const visual = this.v(item);
-        this.text([visual], cx, ty, { size: 8.5, color: C.muted, align: sa });
+        this.text([visual], cx, ty, { size: 8.5, color: C.onDarkFaint, align: sa });
         const wItem = this.doc.getTextWidth(visual);
         cx = this.rtl ? cx - wItem : cx + wItem;
         if (idx < contactItems.length - 1) {
           const sep = '  |  ';
-          this.text([sep], cx, ty, { size: 8.5, color: C.border, align: sa });
+          this.text([sep], cx, ty, { size: 8.5, color: C.onDarkFaint, align: sa });
           const wSep = this.doc.getTextWidth(sep);
           cx = this.rtl ? cx - wSep : cx + wSep;
         }
@@ -296,23 +317,13 @@ class PdfWriter {
 
     // Title block at the end side
     const ea = this.endAlign;
-    const titleLines = this.vWrap(title, 75, 12);
-    this.text(titleLines, this.endX, topY + 4, { size: 12, bold: true, color: C.dark, align: ea });
-    const subY = topY + 4 + titleLines.length * 5.2;
-    this.text(subtitle, this.endX, subY, { size: 9.5, bold: true, color: C.teal, align: ea });
+    this.text(titleLines, this.endX, topY + 4, { size: 12.5, bold: true, color: C.white, align: ea });
+    const subY = topY + 4 + titleLines.length * 5.4;
+    this.text(subtitle, this.endX, subY, { size: 9.5, bold: true, color: C.mint, align: ea });
     const issued = `${this.lang === 'ar' ? 'تاريخ الإصدار:' : 'Édité le :'} ${formatDateDisplay(getTodayISO())}`;
-    this.text(issued, this.endX, subY + 5, { size: 8, color: C.faint, align: ea });
+    this.text(issued, this.endX, subY + 5.5, { size: 8, color: C.onDarkFaint, align: ea });
 
-    this.y = Math.max(ty, subY + 5, logo ? topY + logoSize : 0) + 5;
-    // Accent line
-    doc.setDrawColor(...C.border);
-    doc.setLineWidth(0.25);
-    doc.line(M, this.y, PAGE_W - M, this.y);
-    doc.setDrawColor(...C.emerald);
-    doc.setLineWidth(1);
-    const accentStart = this.rtl ? PAGE_W - M - 32 : M;
-    doc.line(accentStart, this.y, accentStart + 32, this.y);
-    this.y += 6;
+    this.y = bandBottom + 7;
   }
 
   // ---------------- KPI cards ----------------
@@ -333,7 +344,9 @@ class PdfWriter {
       this.doc.setDrawColor(...tone.border);
       this.doc.setLineWidth(0.3);
       this.doc.roundedRect(x, y, cardW, cardH, 2, 2, 'FD');
-      const tx = this.rtl ? x + cardW - 3 : x + 3;
+      this.doc.setFillColor(...tone.accent);
+      this.doc.rect(this.rtl ? x + cardW - 1.4 : x, y + 2.5, 1.4, cardH - 5, 'F');
+      const tx = this.rtl ? x + cardW - 4.5 : x + 4.5;
       this.text(item.label, tx, y + 5.5, { size: 8, bold: true, color: tone.label, align: this.startAlign });
       this.text(item.value, tx, y + 12.2, { size: 12, bold: true, color: tone.value, align: this.startAlign });
     });
@@ -342,8 +355,11 @@ class PdfWriter {
 
   sectionTitle(text: string): void {
     this.ensureSpace(14);
-    this.text(text, this.startX, this.y + 3, { size: 11, bold: true, color: C.dark, align: this.startAlign });
-    this.y += 6;
+    this.doc.setFillColor(...C.gold);
+    this.doc.rect(this.rtl ? PAGE_W - M - 1.2 : M, this.y - 0.6, 1.2, 4.6, 'F');
+    const tx = this.rtl ? PAGE_W - M - 3.2 : M + 3.2;
+    this.text(text, tx, this.y + 3, { size: 11, bold: true, color: C.dark, align: this.startAlign });
+    this.y += 6.5;
   }
 
   paragraph(text: string, opts: { size?: number; color?: RGB; box?: boolean } = {}): void {
@@ -374,8 +390,8 @@ class PdfWriter {
     const sx = this.rtl ? PAGE_W - M - 4 : M + 4;
     const ex = this.rtl ? M + 4 : PAGE_W - M - 4;
     this.text(label, sx, this.y + 6.5, { size: 10, bold: true, color: C.white, align: this.startAlign });
-    this.text(equation, sx, this.y + 12, { size: 8.5, color: [148, 163, 184], align: this.startAlign });
-    this.text(value, ex, this.y + 10, { size: 14, bold: true, color: C.mint, align: this.endAlign });
+    this.text(equation, sx, this.y + 12, { size: 8.5, color: C.onDarkFaint, align: this.startAlign });
+    this.text(value, ex, this.y + 10, { size: 14, bold: true, color: C.gold, align: this.endAlign });
     this.y += h + 4;
   }
 
@@ -442,15 +458,15 @@ class PdfWriter {
         fontStyle: 'normal',
         fontSize,
         cellPadding: padding,
-        lineColor: C.border,
+        lineColor: C.line,
         lineWidth: 0.15,
         textColor: C.ink,
         overflow: 'linebreak',
         valign: 'middle',
       },
-      headStyles: { fillColor: C.headBg, textColor: C.dark, fontStyle: 'bold' },
-      footStyles: { fillColor: C.softBg, textColor: C.dark, fontStyle: 'bold' },
-      alternateRowStyles: { fillColor: [252, 253, 253] },
+      headStyles: { fillColor: C.headBg, textColor: C.white, fontStyle: 'bold', lineColor: C.headBg },
+      footStyles: { fillColor: C.emeraldBg, textColor: C.dark, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: C.zebra },
     });
     this.y = ((this.doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? this.y) + 6;
   }

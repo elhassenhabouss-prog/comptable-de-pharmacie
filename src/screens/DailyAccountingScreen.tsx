@@ -9,20 +9,28 @@ import {
   Calculator,
   Calendar,
   Check,
-  CreditCard,
   Edit3,
   FileSpreadsheet,
   Info,
   Plus,
-  Receipt,
   RotateCcw,
   Save,
   Trash2,
-  Wallet,
   Link2,
   X,
 } from 'lucide-react';
-import { DateText, FintechCard, MoneyText } from '../components/FintechPrimitives';
+import {
+  AmountField,
+  Badge,
+  Button,
+  DateText,
+  FieldLabel,
+  IconButton,
+  MoneyText,
+  Notice,
+  SectionHeader,
+  fieldClass,
+} from '../components/FintechPrimitives';
 import { errorMessage, t } from '../i18n/translations';
 import { BankAppEntry, BankAppMeta, DailyRecord, ExpenseItem, Lang } from '../types/accounting';
 import {
@@ -421,79 +429,78 @@ export const DailyAccountingScreen: React.FC<DailyAccountingScreenProps> = ({
     }
   };
 
-  const inputClasses =
-    'w-full h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm text-[#131B18] dark:text-[#F1F5F3] placeholder:text-[#8E9B95] focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-[#059669] transition-colors';
+  const operatorBadge = (op: '+' | '−' | '=') => (
+    <span
+      aria-hidden="true"
+      className={`w-6 h-6 rounded-lg flex items-center justify-center text-[13px] font-semibold font-num shrink-0 ${
+        op === '=' ? 'bg-night text-white' : 'bg-surface-2 text-muted'
+      }`}
+    >
+      {op}
+    </span>
+  );
+
+  const receiptLine = (
+    op: '+' | '−' | '=' | null,
+    label: React.ReactNode,
+    amount: number,
+    valueClass: string,
+    sub?: React.ReactNode
+  ) => (
+    <div className="flex items-center justify-between gap-3 py-2.5">
+      <div className="flex items-center gap-2.5 min-w-0">
+        {op ? operatorBadge(op) : <span className="w-6 shrink-0" aria-hidden="true" />}
+        <div className="min-w-0">
+          <div className="text-[13px] text-ink-2 leading-snug">{label}</div>
+          {sub ? <div className="text-[11px] text-faint leading-snug mt-0.5">{sub}</div> : null}
+        </div>
+      </div>
+      <MoneyText amount={amount} currency={currency} className={`text-[15px] ${valueClass}`} />
+    </div>
+  );
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      {/* Top Pharmacy Identity Strip + Primary Action Triggers */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-base sm:text-lg font-bold text-[#131B18] dark:text-[#F1F5F3] truncate">
-            {pharmacyName}
+    <div className="space-y-4 lg:space-y-6">
+      {/* ============ Daily statement (signature panel) ============ */}
+      <section className="ph-night p-5 sm:p-7 shadow-[0_24px_48px_-28px_rgba(22,24,27,0.85)]">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-[12px] font-medium text-white/55 truncate">{pharmacyName}</div>
+            <div className="mt-1 flex items-center gap-2 text-[12.5px] text-white/80">
+              <Calendar className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span>{t(lang, 'todaySummaryTitle')}</span>
+              <span aria-hidden="true" className="text-white/30">·</span>
+              <DateText isoDate={date} className="font-semibold text-white" />
+            </div>
           </div>
-          <div className="mt-0.5 flex items-center gap-2 text-xs text-[#5C6863] dark:text-[#94A29C]">
-            <Calendar className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400 shrink-0" />
-            <span>{t(lang, 'todaySummaryTitle')}</span>
-            <span aria-hidden="true">·</span>
-            <DateText isoDate={date} className="font-semibold text-[#131B18] dark:text-[#E5EBE8]" />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleQuickFocusEntry}
-            className="flex-1 sm:flex-initial min-h-[44px] px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-[0.985] transition-all whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4 shrink-0" />
-            <span>{t(lang, 'quickEntryAction')}</span>
-          </button>
           <button
             type="button"
             onClick={onGoToReports}
-            className="min-h-[44px] px-3.5 rounded-xl bg-white dark:bg-[#131917] border border-[#E3E7E4] dark:border-[#26312E] hover:border-[#059669] text-[#131B18] dark:text-[#F1F5F3] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 active:scale-[0.985] transition-all whitespace-nowrap"
+            className="h-9 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-white/90 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0"
           >
-            <FileSpreadsheet className="w-4 h-4 text-[#059669] dark:text-emerald-400 shrink-0" />
+            <FileSpreadsheet className="w-4 h-4" />
             <span>{t(lang, 'viewReportsAction')}</span>
           </button>
         </div>
-      </div>
 
-      {/* Hero Financial Overview + 3 Core KPI Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-        {/* Hero Card: Cash Sales + Total Daily Sales + Real Previous Day Comparison */}
-        <FintechCard className="lg:col-span-5 p-4 sm:p-5 bg-gradient-to-br from-[#ECFDF5]/85 via-white to-[#F0FDFA]/70 dark:from-emerald-950/30 dark:via-[#131917] dark:to-teal-950/20 border-emerald-200/80 dark:border-emerald-800/40 flex flex-col justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#047857] dark:text-emerald-300">
-                {t(lang, 'totalDailySales')}
-              </span>
-              <span className="text-[11px] font-num text-[#5C6863] dark:text-[#94A29C]">
-                {formatDateDisplay(date)}
-              </span>
-            </div>
-            <div className="pt-0.5">
-              <MoneyText
-                amount={totalDailySales}
-                currency={currency}
-                className="text-2xl sm:text-3xl font-bold text-[#131B18] dark:text-white tracking-tight"
-                currencyClassName="text-sm font-semibold text-[#059669] dark:text-emerald-400"
-              />
-            </div>
-          </div>
-
-          <div className="pt-3 border-t border-emerald-200/60 dark:border-emerald-800/35 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-[#5C6863] dark:text-[#94A29C]">{t(lang, 'vsPrevRecordedDay')}</span>
+        <div className="mt-6 sm:mt-8">
+          <div className="text-[12.5px] font-medium text-white/60">{t(lang, 'totalDailySales')}</div>
+          <MoneyText
+            amount={totalDailySales}
+            currency={currency}
+            className="mt-1.5 text-[40px] sm:text-[52px] leading-none font-semibold tracking-tight text-white"
+            currencyClassName="text-[15px] font-medium text-[#F2BE5F] tracking-normal"
+          />
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
             {comparisonVsPrev ? (
-              <div className="flex items-center gap-1.5 flex-wrap">
+              <>
                 <span
-                  className={`inline-flex items-center gap-0.5 font-bold font-num ${
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold font-num ${
                     comparisonVsPrev.diff > 0
-                      ? 'text-[#059669] dark:text-emerald-400'
+                      ? 'bg-emerald-400/15 text-emerald-300'
                       : comparisonVsPrev.diff < 0
-                        ? 'text-red-600 dark:text-red-400'
-                        : 'text-[#5C6863] dark:text-[#94A29C]'
+                        ? 'bg-[#FF8A7E]/15 text-[#FFB3A9]'
+                        : 'bg-white/10 text-white/70'
                   }`}
                 >
                   {comparisonVsPrev.diff > 0 ? (
@@ -501,280 +508,196 @@ export const DailyAccountingScreen: React.FC<DailyAccountingScreenProps> = ({
                   ) : comparisonVsPrev.diff < 0 ? (
                     <ArrowDownRight className="w-3.5 h-3.5" />
                   ) : null}
-                  <span>
-                    {comparisonVsPrev.diff > 0
-                      ? `+${formatMoney(comparisonVsPrev.diff)}`
-                      : formatMoney(comparisonVsPrev.diff)}
+                  <span dir="ltr">
+                    {comparisonVsPrev.diff > 0 ? `+${formatMoney(comparisonVsPrev.diff)}` : formatMoney(comparisonVsPrev.diff)}
+                    {comparisonVsPrev.pct !== null && (
+                      <span className="opacity-80">
+                        {' '}
+                        ({comparisonVsPrev.pct > 0 ? '+' : ''}
+                        {comparisonVsPrev.pct}%)
+                      </span>
+                    )}
                   </span>
-                  {comparisonVsPrev.pct !== null && (
-                    <span className="opacity-85">
-                      ({comparisonVsPrev.pct > 0 ? '+' : ''}
-                      {comparisonVsPrev.pct}%)
-                    </span>
-                  )}
                 </span>
-                <span className="text-[11px] text-[#5C6863] dark:text-[#94A29C] font-num">
-                  · {formatDateDisplay(comparisonVsPrev.prevDate)}
+                <span className="text-white/50">
+                  {t(lang, 'vsPrevRecordedDay')} · <span className="font-num">{formatDateDisplay(comparisonVsPrev.prevDate)}</span>
                 </span>
-              </div>
+              </>
             ) : (
-              <span className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                {t(lang, 'noPrevDayComparison')}
-              </span>
+              <span className="text-white/50">{t(lang, 'noPrevDayComparison')}</span>
             )}
           </div>
-        </FintechCard>
-
-        {/* 3 Independent Metric Cards (Non-Truncated Financial Values) */}
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <FintechCard className="p-4 flex flex-col justify-between gap-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#5C6863] dark:text-[#94A29C]">
-                {t(lang, 'cashSalesResult')}
-              </span>
-              <span className="w-8 h-8 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 text-[#059669] dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <Wallet className="w-4 h-4" />
-              </span>
-            </div>
-            <div>
-              <MoneyText
-                amount={cashSalesResult}
-                currency={currency}
-                className={`text-lg sm:text-xl font-bold ${
-                  cashSalesResult >= 0
-                    ? 'text-[#131B18] dark:text-white'
-                    : 'text-red-600 dark:text-red-400'
-                }`}
-              />
-              <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C] mt-1 leading-snug">
-                {t(lang, 'cashFormulaHint')}
-              </div>
-            </div>
-          </FintechCard>
-
-          <FintechCard className="p-4 flex flex-col justify-between gap-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#5C6863] dark:text-[#94A29C]">
-                {t(lang, 'bankAppsTotalLabel')}
-              </span>
-              <span className="w-8 h-8 rounded-xl bg-[#F0FDFA] dark:bg-teal-500/15 text-[#0D9488] dark:text-teal-400 flex items-center justify-center shrink-0">
-                <CreditCard className="w-4 h-4" />
-              </span>
-            </div>
-            <div>
-              <MoneyText
-                amount={bankAppsTotal}
-                currency={currency}
-                className="text-lg sm:text-xl font-bold text-[#0D9488] dark:text-teal-300"
-              />
-              <button
-                type="button"
-                onClick={onGoToBanking}
-                className="mt-1 text-[11px] font-semibold text-[#059669] dark:text-emerald-400 hover:underline"
-              >
-                {t(lang, 'navBanking')} →
-              </button>
-            </div>
-          </FintechCard>
-
-          <FintechCard className="p-4 flex flex-col justify-between gap-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#5C6863] dark:text-[#94A29C]">
-                {t(lang, 'totalExpenses')}
-              </span>
-              <span className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                <Receipt className="w-4 h-4" />
-              </span>
-            </div>
-            <div>
-              <MoneyText
-                amount={totalExpenses}
-                currency={currency}
-                className="text-lg sm:text-xl font-bold text-amber-700 dark:text-amber-300"
-              />
-              <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C] mt-1 font-num">
-                {expenses.length + linkedLines.length} {t(lang, 'dailyExpenses')}
-              </div>
-            </div>
-          </FintechCard>
         </div>
-      </div>
 
-      {/* Real-Data Interactive Mini Sales Trend Chart */}
-      <FintechCard className="p-4 sm:p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-bold text-[#131B18] dark:text-[#F1F5F3]">
-              {t(lang, 'recentTrendTitle')}
-            </h2>
-            <p className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-              {t(lang, 'recordedDaysWindow')} ·{' '}
-              <span className="font-num font-semibold">{consolidatedDays.length}</span>
-            </p>
+        {/* Composition: cash · bank · expenses */}
+        <div className="mt-6 grid grid-cols-3 gap-px rounded-2xl overflow-hidden bg-white/[0.08]">
+          <div className="bg-night/60 p-3 sm:p-4">
+            <div className="flex items-center gap-1.5 text-[11px] text-white/55 leading-tight">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+              <span className="truncate">{t(lang, 'cashSalesResult')}</span>
+            </div>
+            <MoneyText
+              amount={cashSalesResult}
+              className={`mt-1.5 text-[15px] sm:text-[18px] font-semibold ${cashSalesResult >= 0 ? 'text-white' : 'text-[#FFB3A9]'}`}
+            />
           </div>
           <button
             type="button"
-            onClick={onGoToAnalytics}
-            className="min-h-[36px] px-3 rounded-lg bg-[#F3F5F3] dark:bg-[#1A2220] hover:bg-[#E7ECE9] dark:hover:bg-[#232D2A] text-xs font-semibold text-[#059669] dark:text-emerald-400 flex items-center gap-1.5 transition-colors"
+            onClick={onGoToBanking}
+            title={t(lang, 'navBanking')}
+            className="bg-night/60 p-3 sm:p-4 text-start hover:bg-white/[0.04] transition-colors"
           >
-            <BarChart3 className="w-3.5 h-3.5" />
-            <span>{t(lang, 'viewAnalyticsAction')}</span>
+            <div className="flex items-center gap-1.5 text-[11px] text-white/55 leading-tight">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#8C9BFF] shrink-0" />
+              <span className="truncate">{t(lang, 'bankAppsTotalLabel')}</span>
+            </div>
+            <MoneyText amount={bankAppsTotal} className="mt-1.5 text-[15px] sm:text-[18px] font-semibold text-[#C4CBFF]" />
           </button>
+          <div className="bg-night/60 p-3 sm:p-4">
+            <div className="flex items-center gap-1.5 text-[11px] text-white/55 leading-tight">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#F2A064] shrink-0" />
+              <span className="truncate">{t(lang, 'totalExpenses')}</span>
+            </div>
+            <MoneyText amount={totalExpenses} className="mt-1.5 text-[15px] sm:text-[18px] font-semibold text-[#F8C79F]" />
+            <div className="text-[10.5px] text-white/40 mt-0.5 font-num">
+              {expenses.length + linkedLines.length} {t(lang, 'dailyExpenses')}
+            </div>
+          </div>
         </div>
 
-        {homeTrendData.length === 0 ? (
-          <div className="py-8 px-4 rounded-xl border border-dashed border-[#DCE2DE] dark:border-[#26312E] text-center text-xs text-[#5C6863] dark:text-[#94A29C]">
-            {t(lang, 'noTrendDataYet')}
-          </div>
-        ) : (
-          <div className="w-full h-44 sm:h-48" dir="ltr">
-            <Suspense fallback={<div className="w-full h-full rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513] animate-pulse" />}>
-              <HomeTrendChart
-                data={homeTrendData}
-                currency={currency}
-                totalLabel={t(lang, 'totalDailySales')}
-                cashLabel={t(lang, 'cashSalesResult')}
-              />
-            </Suspense>
-          </div>
-        )}
-      </FintechCard>
+        <button
+          type="button"
+          onClick={handleQuickFocusEntry}
+          className="mt-4 w-full h-[52px] rounded-2xl bg-emerald-400 hover:bg-[#52D09E] text-[#04231A] text-[15px] font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-all"
+        >
+          <Plus className="w-5 h-5" strokeWidth={2.4} />
+          <span>{t(lang, 'quickEntryAction')}</span>
+        </button>
+      </section>
 
-      {/* Main 2-Column Operations Grid: Cash Box Input Form + Live Accounting Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <form ref={cashFormRef} onSubmit={handleSubmit} className="lg:col-span-7 scroll-mt-16">
-          <FintechCard className="p-4 sm:p-5 space-y-4">
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EDF0ED] dark:border-[#222D2A]">
-              <h2 className="text-base font-bold text-[#131B18] dark:text-[#F1F5F3]">
-                {t(lang, 'cashBoxTitle')}
-              </h2>
-              {existingRecord && (
-                <span className="text-[11px] font-semibold text-[#059669] dark:text-emerald-400">
+      {/* ============ Cash box form + receipt ============ */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+        <form ref={cashFormRef} onSubmit={handleSubmit} className="lg:col-span-7 scroll-mt-20">
+          <div className="ph-card p-4 sm:p-6 space-y-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-[17px] font-semibold text-ink">{t(lang, 'cashBoxTitle')}</h2>
+                <p className="text-[12px] text-muted mt-1">{t(lang, 'cashFormulaHint')}</p>
+              </div>
+              {existingRecord ? (
+                <Badge tone="brand">
+                  <Edit3 className="w-3 h-3" />
                   {lang === 'ar' ? 'تعديل سجل محفوظ' : 'Modification'}
-                </span>
-              )}
+                </Badge>
+              ) : null}
             </div>
 
             {existingRecord && (
-              <div className="rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-700/40 px-3 py-2 text-xs font-semibold text-[#065F46] dark:text-emerald-300 flex items-center gap-2">
-                <Info className="w-4 h-4 shrink-0 text-[#059669] dark:text-emerald-400" />
-                <span>{t(lang, 'existingRecordNotice')}</span>
-              </div>
+              <Notice tone="success" icon={Info}>
+                {t(lang, 'existingRecordNotice')}
+              </Notice>
             )}
 
             {draftRestored && isDirty && (
-              <div className="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-300 flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-2">
-                  <Info className="w-4 h-4 shrink-0" />
-                  {t(lang, 'draftRestored')}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleDiscardDraft}
-                  className="min-h-[32px] px-2.5 rounded-lg bg-white/80 dark:bg-[#131917] border border-amber-200 dark:border-amber-800 hover:border-amber-400 text-[11px] font-bold"
-                >
-                  {t(lang, 'discardDraft')}
-                </button>
-              </div>
+              <Notice
+                tone="warn"
+                icon={Info}
+                action={
+                  <button
+                    type="button"
+                    onClick={handleDiscardDraft}
+                    className="h-8 px-3 rounded-lg bg-surface border border-amber-300 dark:border-amber-500/30 text-[11.5px] font-semibold"
+                  >
+                    {t(lang, 'discardDraft')}
+                  </button>
+                }
+              >
+                {t(lang, 'draftRestored')}
+              </Notice>
             )}
 
-            {/* Cash Box Primary Inputs */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label
-                  htmlFor="daily-date"
-                  className="block text-xs font-semibold text-[#131B18] dark:text-[#E5EBE8] mb-1.5"
-                >
-                  {t(lang, 'date')}
-                </label>
-                <input
-                  id="daily-date"
-                  type="date"
-                  dir="ltr"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="w-full h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-[#F3F5F3] dark:bg-[#0F1513] text-sm font-num text-[#131B18] dark:text-[#F1F5F3] focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-[#059669] transition-colors"
-                />
-              </div>
+            {/* Date */}
+            <div>
+              <FieldLabel htmlFor="daily-date">{t(lang, 'date')}</FieldLabel>
+              <input
+                id="daily-date"
+                type="date"
+                dir="ltr"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className={fieldClass('font-num')}
+              />
+            </div>
 
+            {/* Balances */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <div className="flex items-center justify-between gap-1 mb-1.5">
-                  <label
-                    htmlFor="yesterday-balance"
-                    className="text-xs font-semibold text-[#131B18] dark:text-[#E5EBE8] truncate"
-                  >
-                    {t(lang, 'yesterdayBalance')}
-                  </label>
-                  {previousDaySuggestion && yesterdayStr.trim() !== String(previousDaySuggestion.currentBalance) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setYesterdayStr(String(previousDaySuggestion.currentBalance));
-                        setAutoFilledFrom(previousDaySuggestion.date);
-                      }}
-                      className="text-[11px] font-semibold text-[#059669] dark:text-emerald-400 hover:underline flex items-center gap-0.5 shrink-0"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>{lang === 'ar' ? 'جلب' : 'Auto'}</span>
-                    </button>
-                  )}
-                </div>
-                <input
+                <FieldLabel
+                  htmlFor="yesterday-balance"
+                  hint={
+                    previousDaySuggestion && yesterdayStr.trim() !== String(previousDaySuggestion.currentBalance) ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setYesterdayStr(String(previousDaySuggestion.currentBalance));
+                          setAutoFilledFrom(previousDaySuggestion.date);
+                        }}
+                        className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>{lang === 'ar' ? 'جلب' : 'Auto'}</span>
+                      </button>
+                    ) : undefined
+                  }
+                >
+                  {t(lang, 'yesterdayBalance')}
+                </FieldLabel>
+                <AmountField
                   ref={yesterdayInputRef}
                   id="yesterday-balance"
-                  type="text"
-                  inputMode="numeric"
-                  dir="ltr"
+                  big
+                  currency={currency}
                   value={yesterdayStr}
                   onChange={(e) => {
                     setYesterdayStr(e.target.value);
                     setAutoFilledFrom(null);
                   }}
                   placeholder="230640"
-                  className={`${inputClasses} font-num`}
                 />
                 {autoFilledFrom && !existingRecord && (
-                  <p className="mt-1 text-[10.5px] text-[#5C6863] dark:text-[#94A29C] leading-snug">
+                  <p className="mt-1.5 text-[11px] text-muted leading-snug">
                     {t(lang, 'autoFilledFrom')}{' '}
-                    <span dir="ltr" className="font-num font-semibold">{formatDateDisplay(autoFilledFrom)}</span>
+                    <span dir="ltr" className="font-num font-semibold text-ink-2">
+                      {formatDateDisplay(autoFilledFrom)}
+                    </span>
                   </p>
                 )}
               </div>
 
               <div>
-                <label
-                  htmlFor="current-balance"
-                  className="block text-xs font-semibold text-[#131B18] dark:text-[#E5EBE8] mb-1.5"
-                >
-                  {t(lang, 'currentBalance')}
-                </label>
-                <input
+                <FieldLabel htmlFor="current-balance">{t(lang, 'currentBalance')}</FieldLabel>
+                <AmountField
                   id="current-balance"
-                  type="text"
-                  inputMode="numeric"
-                  dir="ltr"
+                  big
+                  currency={currency}
                   value={currentStr}
                   onChange={(e) => setCurrentStr(e.target.value)}
                   placeholder="235600"
-                  className={`${inputClasses} font-num`}
                 />
               </div>
             </div>
 
             {continuityIssue && (
-              <div
-                role="alert"
-                className="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 px-3 py-2.5 text-xs text-amber-900 dark:text-amber-200 space-y-1.5"
-              >
-                <div className="font-bold flex items-center gap-1.5">
-                  <Info className="w-4 h-4 shrink-0" />
-                  {t(lang, 'continuityWarnTitle')}
-                </div>
-                <p className="leading-relaxed">
+              <Notice tone="warn" icon={Info} role="alert">
+                <div className="font-semibold">{t(lang, 'continuityWarnTitle')}</div>
+                <p className="mt-1">
                   {t(lang, 'continuityWarnBody')} (
-                  <span dir="ltr" className="font-num">{formatDateDisplay(continuityIssue.previousDate)}</span>).
+                  <span dir="ltr" className="font-num">
+                    {formatDateDisplay(continuityIssue.previousDate)}
+                  </span>
+                  ).
                 </p>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 font-semibold">
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-medium">
                   <span>
                     {t(lang, 'continuityExpected')}: <MoneyText amount={continuityIssue.expectedYesterday} currency={currency} />
                   </span>
@@ -782,7 +705,8 @@ export const DailyAccountingScreen: React.FC<DailyAccountingScreenProps> = ({
                     {t(lang, 'continuityEntered')}: <MoneyText amount={continuityIssue.actualYesterday} currency={currency} />
                   </span>
                   <span>
-                    {t(lang, 'continuityDifference')}: <MoneyText amount={continuityIssue.difference} currency={currency} sign="auto" />
+                    {t(lang, 'continuityDifference')}:{' '}
+                    <MoneyText amount={continuityIssue.difference} currency={currency} sign="auto" />
                   </span>
                 </div>
                 <button
@@ -791,25 +715,27 @@ export const DailyAccountingScreen: React.FC<DailyAccountingScreenProps> = ({
                     setYesterdayStr(String(continuityIssue.expectedYesterday));
                     setAutoFilledFrom(continuityIssue.previousDate);
                   }}
-                  className="min-h-[32px] px-2.5 rounded-lg bg-white/80 dark:bg-[#131917] border border-amber-300 dark:border-amber-800 hover:border-amber-500 text-[11px] font-bold"
+                  className="mt-2.5 h-8 px-3 rounded-lg bg-surface border border-amber-300 dark:border-amber-500/30 text-[11.5px] font-semibold"
                 >
                   {t(lang, 'continuityUseExpected')}
                 </button>
-              </div>
+              </Notice>
             )}
 
-            {/* Daily Expenses Sub-section */}
-            <div className="pt-3 border-t border-[#EDF0ED] dark:border-[#222D2A] space-y-2.5">
+            {/* Expenses */}
+            <div className="rounded-2xl border border-line bg-surface-2/50 dark:bg-field p-3 sm:p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xs font-bold text-[#131B18] dark:text-[#F1F5F3]">
+                <h3 className="text-[14px] font-semibold text-ink flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-exp" />
                   {t(lang, 'dailyExpenses')}
                 </h3>
-                <span className="text-xs font-bold text-[#059669] dark:text-emerald-400">
-                  {t(lang, 'totalExpenses')}: <MoneyText amount={totalExpenses} currency={currency} />
+                <span className="text-[12px] text-muted">
+                  {t(lang, 'totalExpenses')}:{' '}
+                  <MoneyText amount={totalExpenses} currency={currency} className="font-semibold text-exp" />
                 </span>
               </div>
 
-              <div className="grid grid-cols-12 gap-2">
+              <div className="flex gap-2">
                 <input
                   type="text"
                   value={expTitle}
@@ -823,7 +749,7 @@ export const DailyAccountingScreen: React.FC<DailyAccountingScreenProps> = ({
                   }}
                   enterKeyHint="next"
                   placeholder={t(lang, 'expenseTitle')}
-                  className="col-span-6 sm:col-span-6 h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-xs sm:text-sm text-[#131B18] dark:text-[#F1F5F3] placeholder:text-[#8E9B95] focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-[#059669]"
+                  className={fieldClass('flex-1 min-w-0 bg-surface text-[14px]')}
                 />
                 <input
                   type="text"
@@ -840,52 +766,39 @@ export const DailyAccountingScreen: React.FC<DailyAccountingScreenProps> = ({
                   enterKeyHint="done"
                   aria-label={t(lang, 'amount')}
                   placeholder="5000"
-                  className="col-span-4 sm:col-span-3 h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-xs sm:text-sm font-num text-[#131B18] dark:text-[#F1F5F3] placeholder:text-[#8E9B95] focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-[#059669]"
+                  className={fieldClass('w-[104px] sm:w-[140px] shrink-0 bg-surface font-num text-[14px]')}
                 />
                 <button
                   type="button"
                   onClick={handleAddExpense}
-                  className="col-span-2 sm:col-span-3 h-[44px] px-2.5 rounded-xl bg-[#18221E] dark:bg-[#23312C] hover:bg-[#25332E] dark:hover:bg-[#2D3E38] text-white text-xs font-bold flex items-center justify-center gap-1 active:scale-[0.985] transition-all"
+                  className="h-12 w-12 sm:w-auto sm:px-4 shrink-0 rounded-[14px] bg-night text-white text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.97] transition-transform"
                   aria-label={t(lang, 'addExpense')}
                 >
-                  <Plus className="w-4 h-4 shrink-0" />
+                  <Plus className="w-5 h-5" strokeWidth={2.2} />
                   <span className="hidden sm:inline">{t(lang, 'add')}</span>
                 </button>
               </div>
 
-              {expError && (
-                <p className="text-xs font-semibold text-red-600 dark:text-red-400">{expError}</p>
-              )}
+              {expError && <p className="text-[12px] font-medium text-danger">{expError}</p>}
 
               {expenses.length === 0 && linkedLines.length === 0 ? (
-                <p className="text-xs text-[#5C6863] dark:text-[#94A29C] py-3 text-center border border-dashed border-[#DCE2DE] dark:border-[#26312E] rounded-xl">
-                  {t(lang, 'noExpenses')}
-                </p>
+                <p className="text-[12px] text-muted py-4 text-center">{t(lang, 'noExpenses')}</p>
               ) : (
-                <div className="divide-y divide-[#EDF0ED] dark:divide-[#222D2A] border border-[#E3E7E4] dark:border-[#26312E] rounded-xl overflow-hidden">
+                <ul className="divide-y divide-line-soft rounded-xl bg-surface border border-line-soft overflow-hidden">
                   {linkedLines.map((item) => (
-                    <div
-                      key={item.id}
-                      className="px-3 py-2 bg-teal-50/60 dark:bg-teal-950/20 flex items-center justify-between gap-2"
-                      title={t(lang, 'linkedExpenseHint')}
-                    >
-                      <span className="flex items-center gap-1.5 min-w-0">
-                        <Link2 className="w-3.5 h-3.5 shrink-0 text-[#0D9488] dark:text-teal-400" />
-                        <span className="text-xs sm:text-sm font-medium text-[#131B18] dark:text-[#E5EBE8] truncate">{item.title}</span>
-                        <span className="shrink-0 rounded-md bg-white/80 dark:bg-[#131917] border border-teal-200 dark:border-teal-800 px-1.5 text-[10px] font-bold text-[#0F766E] dark:text-teal-300">
-                          {t(lang, 'linkedExpenseBadge')}
-                        </span>
+                    <li key={item.id} className="px-3 py-2.5 flex items-center justify-between gap-2" title={t(lang, 'linkedExpenseHint')}>
+                      <span className="flex items-center gap-2 min-w-0">
+                        <Link2 className="w-4 h-4 shrink-0 text-bank" />
+                        <span className="text-[13.5px] text-ink truncate">{item.title}</span>
+                        <Badge tone="bank">{t(lang, 'linkedExpenseBadge')}</Badge>
                       </span>
-                      <MoneyText amount={item.amount} currency={currency} className="text-xs sm:text-sm font-bold text-[#131B18] dark:text-white" />
-                    </div>
+                      <MoneyText amount={item.amount} currency={currency} className="text-[14px] font-semibold text-ink" />
+                    </li>
                   ))}
                   {expenses.map((item) => (
-                    <div
-                      key={item.id}
-                      className="px-3 py-2 bg-[#FAF9F6] dark:bg-[#0F1513] flex items-center justify-between gap-2"
-                    >
+                    <li key={item.id} className="px-3 py-2 flex items-center justify-between gap-2 min-h-[52px]">
                       {editingExpId === item.id ? (
-                        <div className="flex-1 flex flex-wrap items-center gap-2">
+                        <div className="flex-1 flex flex-wrap items-center gap-2 py-1">
                           <input
                             type="text"
                             value={editExpTitle}
@@ -896,7 +809,7 @@ export const DailyAccountingScreen: React.FC<DailyAccountingScreenProps> = ({
                                 handleConfirmEditExpense();
                               }
                             }}
-                            className="flex-1 min-w-[110px] h-[40px] px-2.5 rounded-lg border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#131917] text-xs"
+                            className="ph-field flex-1 min-w-[120px] h-10 px-3 text-[13.5px]"
                           />
                           <input
                             type="text"
@@ -910,12 +823,12 @@ export const DailyAccountingScreen: React.FC<DailyAccountingScreenProps> = ({
                                 handleConfirmEditExpense();
                               }
                             }}
-                            className="w-24 h-[40px] px-2.5 rounded-lg border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#131917] text-xs font-num"
+                            className="ph-field w-28 h-10 px-3 text-[13.5px] font-num"
                           />
                           <button
                             type="button"
                             onClick={handleConfirmEditExpense}
-                            className="h-[40px] w-[40px] flex items-center justify-center rounded-lg bg-[#059669] text-white"
+                            className="h-10 w-10 flex items-center justify-center rounded-xl bg-brand text-on-brand"
                             aria-label={t(lang, 'save')}
                           >
                             <Check className="w-4 h-4" />
@@ -923,7 +836,7 @@ export const DailyAccountingScreen: React.FC<DailyAccountingScreenProps> = ({
                           <button
                             type="button"
                             onClick={() => setEditingExpId(null)}
-                            className="h-[40px] w-[40px] flex items-center justify-center rounded-lg bg-[#E3E7E4] dark:bg-[#232D2A] text-[#131B18] dark:text-[#F1F5F3]"
+                            className="h-10 w-10 flex items-center justify-center rounded-xl bg-surface-2 text-ink"
                             aria-label={t(lang, 'cancel')}
                           >
                             <X className="w-4 h-4" />
@@ -931,149 +844,115 @@ export const DailyAccountingScreen: React.FC<DailyAccountingScreenProps> = ({
                         </div>
                       ) : (
                         <>
-                          <span className="text-xs sm:text-sm font-medium text-[#131B18] dark:text-[#E5EBE8] truncate">
-                            {item.title}
-                          </span>
-                          <div className="flex items-center gap-1 shrink-0">
-                            <MoneyText
-                              amount={item.amount}
-                              currency={currency}
-                              className="text-xs sm:text-sm font-bold text-[#131B18] dark:text-white"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => handleStartEditExpense(item)}
-                              className="h-[38px] w-[38px] flex items-center justify-center rounded-lg text-[#5C6863] dark:text-[#94A29C] hover:text-[#059669] hover:bg-[#ECFDF5] dark:hover:bg-emerald-500/15 transition-colors"
-                              aria-label={t(lang, 'edit')}
-                            >
-                              <Edit3 className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteExpense(item.id)}
-                              className="h-[38px] w-[38px] flex items-center justify-center rounded-lg text-[#5C6863] dark:text-[#94A29C] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
-                              aria-label={t(lang, 'delete')}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                          <span className="text-[13.5px] text-ink truncate">{item.title}</span>
+                          <div className="flex items-center gap-0.5 shrink-0">
+                            <MoneyText amount={item.amount} currency={currency} className="text-[14px] font-semibold text-ink me-1.5" />
+                            <IconButton icon={Edit3} label={t(lang, 'edit')} tone="brand" size="sm" onClick={() => handleStartEditExpense(item)} />
+                            <IconButton icon={Trash2} label={t(lang, 'delete')} tone="danger" size="sm" onClick={() => handleDeleteExpense(item.id)} />
                           </div>
                         </>
                       )}
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
             </div>
 
             {formError && (
-              <div className="rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 px-3 py-2.5 text-xs font-semibold text-red-700 dark:text-red-300">
+              <Notice tone="danger" role="alert">
                 {formError}
-              </div>
+              </Notice>
             )}
 
-            <div className="pt-1 flex justify-end">
-              <button
-                type="submit"
-                disabled={saving}
-                className="w-full sm:w-auto sm:min-w-[200px] h-[44px] px-6 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-60 text-white text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.985] transition-all"
-              >
-                <Save className="w-4 h-4" />
-                <span>{existingRecord ? t(lang, 'update') : t(lang, 'save')}</span>
-              </button>
-            </div>
-          </FintechCard>
+            <Button type="submit" size="lg" block disabled={saving} icon={Save}>
+              {existingRecord ? t(lang, 'update') : t(lang, 'save')}
+            </Button>
+          </div>
         </form>
 
-        {/* Live Equation Breakdown Card */}
-        <div className="lg:col-span-5 space-y-3">
-          <FintechCard className="p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EDF0ED] dark:border-[#222D2A]">
-              <div className="flex items-center gap-2">
-                <Calculator className="w-4 h-4 text-[#059669] dark:text-emerald-400" />
-                <h3 className="text-sm font-bold text-[#131B18] dark:text-[#F1F5F3]">
-                  {t(lang, 'dailyResultCard')}
-                </h3>
-              </div>
-              <DateText isoDate={date} className="text-xs font-semibold text-[#5C6863] dark:text-[#94A29C]" />
+        {/* Receipt: the formula, line by line */}
+        <aside className="lg:col-span-5 lg:sticky lg:top-24 space-y-3">
+          <div className="ph-card p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-dashed border-line-strong">
+              <h3 className="text-[15px] font-semibold text-ink flex items-center gap-2">
+                <Calculator className="w-4 h-4 text-muted" />
+                {t(lang, 'dailyResultCard')}
+              </h3>
+              <DateText isoDate={date} className="text-[12px] font-medium text-muted" />
             </div>
 
-            <div className="divide-y divide-[#EDF0ED] dark:divide-[#222D2A] text-sm">
-              <div className="py-3 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#5C6863] dark:text-[#94A29C]">{t(lang, 'yesterdayBalance')}</span>
-                  <MoneyText amount={yesterdayNum} currency={currency} className="font-semibold text-[#131B18] dark:text-[#E5EBE8]" />
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#5C6863] dark:text-[#94A29C]">{t(lang, 'currentBalance')}</span>
-                  <MoneyText amount={currentNum} currency={currency} className="font-semibold text-[#131B18] dark:text-[#E5EBE8]" />
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#5C6863] dark:text-[#94A29C]">{t(lang, 'totalExpenses')}</span>
-                  <MoneyText amount={totalExpenses} currency={currency} className="font-semibold text-amber-600 dark:text-amber-400" />
-                </div>
-              </div>
-
-              <div className="py-3 flex items-center justify-between gap-2">
-                <div>
-                  <div className="text-xs font-bold text-[#131B18] dark:text-[#F1F5F3]">
-                    {t(lang, 'cashSalesResult')}
-                  </div>
-                  <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                    {t(lang, 'cashFormulaHint')}
-                  </div>
-                </div>
-                <MoneyText
-                  amount={cashSalesResult}
-                  currency={currency}
-                  className={`text-base font-bold ${
-                    cashSalesResult >= 0
-                      ? 'text-[#131B18] dark:text-white'
-                      : 'text-red-600 dark:text-red-400'
-                  }`}
-                />
-              </div>
-
-              <div className="py-3 flex items-center justify-between gap-2">
-                <div>
-                  <div className="text-xs font-semibold text-[#5C6863] dark:text-[#D5DDD9]">
-                    {t(lang, 'bankAppsTotalLabel')}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onGoToBanking}
-                    className="text-[11px] font-semibold text-[#0D9488] dark:text-teal-400 hover:underline"
-                  >
-                    {t(lang, 'navBanking')}
-                  </button>
-                </div>
-                <MoneyText
-                  amount={bankAppsTotal}
-                  currency={currency}
-                  className="text-sm font-bold text-[#0D9488] dark:text-teal-300"
-                />
-              </div>
-
-              <div className="pt-3">
-                <div className="rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 px-3.5 py-3 flex items-center justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-bold text-[#065F46] dark:text-emerald-200">
-                    {t(lang, 'totalDailySales')}
-                  </span>
-                  <MoneyText
-                    amount={totalDailySales}
-                    currency={currency}
-                    className="text-lg sm:text-xl font-bold text-[#059669] dark:text-emerald-400"
-                  />
-                </div>
-              </div>
+            <div className="pt-1">
+              {receiptLine(null, t(lang, 'currentBalance'), currentNum, 'font-medium text-ink')}
+              {receiptLine('+', t(lang, 'totalExpenses'), totalExpenses, 'font-medium text-exp')}
+              {receiptLine('−', t(lang, 'yesterdayBalance'), yesterdayNum, 'font-medium text-ink')}
             </div>
-          </FintechCard>
+            <div className="border-t border-line-soft">
+              {receiptLine(
+                '=',
+                <span className="font-semibold text-ink">{t(lang, 'cashSalesResult')}</span>,
+                cashSalesResult,
+                `font-semibold ${cashSalesResult >= 0 ? 'text-brand' : 'text-danger'}`,
+                t(lang, 'cashFormulaHint')
+              )}
+              {receiptLine(
+                '+',
+                <button type="button" onClick={onGoToBanking} className="hover:underline text-start">
+                  {t(lang, 'bankAppsTotalLabel')}
+                </button>,
+                bankAppsTotal,
+                'font-medium text-bank'
+              )}
+            </div>
 
-          <FintechCard className="p-3.5 text-[11px] text-[#5C6863] dark:text-[#94A29C] leading-relaxed flex items-start gap-2">
-            <Info className="w-4 h-4 text-[#059669] dark:text-emerald-400 shrink-0 mt-0.5" />
-            <span>{t(lang, 'accountingSeparationNote')}</span>
-          </FintechCard>
-        </div>
+            <div className="mt-2 rounded-2xl bg-night text-white px-4 py-3.5 flex items-center justify-between gap-3">
+              <span className="text-[13px] font-medium text-white/75">{t(lang, 'totalDailySales')}</span>
+              <MoneyText
+                amount={totalDailySales}
+                currency={currency}
+                className="text-[22px] font-semibold tracking-tight"
+                currencyClassName="text-[12px] font-medium text-[#F2BE5F]"
+              />
+            </div>
+          </div>
+
+          <Notice tone="info" icon={Info}>
+            {t(lang, 'accountingSeparationNote')}
+          </Notice>
+        </aside>
       </div>
+
+      {/* ============ Recent trend ============ */}
+      <section className="ph-card p-4 sm:p-6">
+        <SectionHeader
+          title={t(lang, 'recentTrendTitle')}
+          subtitle={
+            <>
+              {t(lang, 'recordedDaysWindow')} · <span className="font-num font-semibold">{consolidatedDays.length}</span>
+            </>
+          }
+          action={
+            <Button variant="soft" size="sm" icon={BarChart3} onClick={onGoToAnalytics}>
+              {t(lang, 'viewAnalyticsAction')}
+            </Button>
+          }
+        />
+        {homeTrendData.length === 0 ? (
+          <div className="mt-4 py-10 px-4 rounded-2xl border border-dashed border-line-strong text-center text-[12.5px] text-muted">
+            {t(lang, 'noTrendDataYet')}
+          </div>
+        ) : (
+          <div className="mt-4 w-full h-48 sm:h-56" dir="ltr">
+            <Suspense fallback={<div className="w-full h-full rounded-2xl bg-surface-2 animate-pulse" />}>
+              <HomeTrendChart
+                data={homeTrendData}
+                currency={currency}
+                totalLabel={t(lang, 'totalDailySales')}
+                cashLabel={t(lang, 'cashSalesResult')}
+              />
+            </Suspense>
+          </div>
+        )}
+      </section>
     </div>
   );
 };

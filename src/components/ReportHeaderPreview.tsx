@@ -61,154 +61,114 @@ export const ReportHeaderPreview: React.FC<ReportHeaderPreviewProps> = ({
   );
 
   return (
-    <div
-      className={
-        embedded
-          ? 'space-y-2.5 pt-4 border-t border-[#EDF0ED] dark:border-[#222D2A]'
-          : 'space-y-3'
-      }
-    >
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div>
-          <h4 className="text-xs sm:text-sm font-bold text-[#131B18] dark:text-white">
-            {t(lang, 'reportHeaderPreviewTitle')}
-          </h4>
-          <p className="text-[11px] text-[#5C6863] dark:text-[#94A29C] leading-snug mt-0.5">
-            {t(lang, 'reportHeaderPreviewDesc')}
-          </p>
+    <div className={embedded ? 'space-y-3 pt-4 border-t border-line-soft' : 'space-y-3.5'}>
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div className="min-w-0">
+          <h4 className="text-[14px] font-semibold text-ink">{t(lang, 'reportHeaderPreviewTitle')}</h4>
+          <p className="text-[11.5px] text-muted leading-snug mt-0.5">{t(lang, 'reportHeaderPreviewDesc')}</p>
         </div>
-
-        <div className="inline-flex items-center p-0.5 rounded-lg bg-[#F3F5F3] dark:bg-[#0F1513] border border-[#E3E7E4] dark:border-[#26312E] shrink-0">
-          <button
-            type="button"
-            onClick={() => setPreviewLang('ar')}
-            className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors ${
-              previewLang === 'ar'
-                ? 'bg-[#059669] text-white'
-                : 'text-[#5C6863] dark:text-[#94A29C] hover:text-[#131B18] dark:hover:text-white'
-            }`}
-          >
-            العربية
-          </button>
-          <button
-            type="button"
-            onClick={() => setPreviewLang('fr')}
-            className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors ${
-              previewLang === 'fr'
-                ? 'bg-[#059669] text-white'
-                : 'text-[#5C6863] dark:text-[#94A29C] hover:text-[#131B18] dark:hover:text-white'
-            }`}
-          >
-            FR
-          </button>
+        <div className="inline-flex items-center p-1 rounded-xl bg-surface-2 border border-line-soft shrink-0">
+          {(['ar', 'fr'] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              onClick={() => setPreviewLang(l)}
+              aria-pressed={previewLang === l}
+              className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold transition-colors ${
+                previewLang === l ? 'bg-surface text-ink shadow-[0_1px_3px_rgba(23,24,26,0.12)] dark:bg-surface-3' : 'text-muted hover:text-ink'
+              }`}
+            >
+              {l === 'ar' ? 'العربية' : 'FR'}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* White A4 paper simulation surface so PDF colors & logos preview accurately in both light & dark app themes */}
-      <div
-        dir={isAr ? 'rtl' : 'ltr'}
-        lang={previewLang}
-        className="rounded-xl bg-white text-[#131B18] border border-[#DCE2DE] dark:border-[#2E3C37] p-4 shadow-xs overflow-hidden"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            {safeLogo && (
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl border border-slate-200 bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
-                <img
-                  src={safeLogo}
-                  alt={displayNameAr}
-                  className="max-w-full max-h-full w-auto h-auto object-contain block"
-                />
-              </div>
-            )}
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-[#059669] tracking-normal mb-0.5">
-                {isAr ? (
-                  <>
-                    {arabicTitleSpan}
-                    <span aria-hidden="true" className="text-slate-400 font-medium">|</span>
-                    {frenchTitleSpan}
-                  </>
-                ) : (
-                  <>
-                    {frenchTitleSpan}
-                    <span aria-hidden="true" className="text-slate-400 font-medium">|</span>
-                    {arabicTitleSpan}
-                  </>
+      {/* A4 sheet simulation — mirrors the exported PDF header (same colours in light & dark app themes) */}
+      <div dir={isAr ? 'rtl' : 'ltr'} lang={previewLang} className="rounded-2xl bg-white border border-line overflow-hidden shadow-[0_18px_40px_-28px_rgba(23,24,26,0.5)]">
+        <div className="relative bg-[#16181B] px-4 pt-4 pb-5 text-white">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              {safeLogo && (
+                <div className="w-14 h-14 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                  <img src={safeLogo} alt={displayNameAr} className="max-w-full max-h-full w-auto h-auto object-contain block" />
+                </div>
+              )}
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold text-[#D8962C] mb-1">
+                  {isAr ? (
+                    <>
+                      {arabicTitleSpan}
+                      <span aria-hidden="true" className="opacity-60">|</span>
+                      {frenchTitleSpan}
+                    </>
+                  ) : (
+                    <>
+                      {frenchTitleSpan}
+                      <span aria-hidden="true" className="opacity-60">|</span>
+                      {arabicTitleSpan}
+                    </>
+                  )}
+                </div>
+                <div dir="auto" className="text-[17px] font-semibold leading-tight break-words">
+                  {displayNameAr}
+                </div>
+                {displayNameFr && (
+                  <div dir="ltr" className={`text-[12px] font-medium text-[#DAD6CD] mt-0.5 leading-snug break-words ${isAr ? 'text-right' : 'text-left'}`}>
+                    {displayNameFr}
+                  </div>
+                )}
+                {(displayPhone || displayAddress) && (
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10.5px] text-[#A29E95] mt-1.5">
+                    {displayPhone && (
+                      <span dir="ltr" className="inline-flex items-center gap-1 font-num">
+                        <Phone className="w-3 h-3 shrink-0" />
+                        <span>{displayPhone}</span>
+                      </span>
+                    )}
+                    {displayPhone && displayAddress && (
+                      <span aria-hidden="true" className="opacity-60">
+                        |
+                      </span>
+                    )}
+                    {displayAddress && (
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="w-3 h-3 shrink-0" />
+                        <span className="break-words">{displayAddress}</span>
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
-              <div dir="auto" className="text-base sm:text-lg font-bold text-[#131B18] leading-tight break-words">
-                {displayNameAr}
+            </div>
+
+            <div className={`shrink-0 ${isAr ? 'sm:text-left' : 'sm:text-right'} border-t sm:border-t-0 border-white/10 pt-2 sm:pt-0`}>
+              <div className="text-[13px] font-semibold">{reportTitle}</div>
+              <div dir="ltr" className="text-[11px] font-semibold font-num text-[#3CC48E] mt-0.5">
+                {periodLabel}
               </div>
-              {displayNameFr && (
-                <div
-                  dir="ltr"
-                  className={`text-xs font-semibold text-slate-600 mt-0.5 leading-snug break-words ${
-                    isAr ? 'text-right' : 'text-left'
-                  }`}
-                >
-                  {displayNameFr}
-                </div>
-              )}
-              {(displayPhone || displayAddress) && (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 mt-1.5">
-                  {displayPhone && (
-                    <span dir="ltr" className="inline-flex items-center gap-1 font-num">
-                      <Phone className="w-3 h-3 text-[#059669] shrink-0" />
-                      <span>{displayPhone}</span>
-                    </span>
-                  )}
-                  {displayPhone && displayAddress && (
-                    <span aria-hidden="true" className="text-slate-300">
-                      |
-                    </span>
-                  )}
-                  {displayAddress && (
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#0D9488] shrink-0" />
-                      <span className="break-words">{displayAddress}</span>
-                    </span>
-                  )}
-                </div>
-              )}
+              <div dir={isAr ? 'rtl' : 'ltr'} className="text-[10px] text-[#A29E95] mt-0.5 inline-flex items-center gap-1">
+                <span lang={previewLang}>{isAr ? 'تاريخ الإصدار:' : 'Édité le :'}</span>
+                <span dir="ltr" className="font-num">
+                  {issuedDate}
+                </span>
+              </div>
             </div>
           </div>
-
-          <div
-            className={`shrink-0 ${
-              isAr ? 'sm:text-left' : 'sm:text-right'
-            } border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100`}
-          >
-            <div className="text-xs sm:text-sm font-bold text-[#131B18]">{reportTitle}</div>
-            <div
-              dir="ltr"
-              className="text-[11px] font-semibold font-num text-[#0D9488] mt-0.5"
-            >
-              {periodLabel}
-            </div>
-            <div
-              dir={isAr ? 'rtl' : 'ltr'}
-              className="text-[10px] text-slate-500 mt-0.5 inline-flex items-center gap-1"
-            >
-              <span lang={previewLang}>{isAr ? 'تاريخ الإصدار:' : 'Édité le :'}</span>
-              <span dir="ltr" className="font-num">
-                {issuedDate}
-              </span>
-            </div>
-          </div>
+          <span className="absolute bottom-0 inset-x-0 h-[3px] bg-[#0A0B0C]" aria-hidden="true" />
+          <span className="absolute bottom-0 start-4 w-24 h-[3px] bg-[#D8962C]" aria-hidden="true" />
         </div>
 
-        {/* Elegant divider matching actual PDF report */}
-        <div className="mt-3 flex items-center">
-          <div className="h-[3px] w-20 bg-[#059669] rounded-full" />
-          <div className="h-px flex-1 bg-slate-200" />
-        </div>
-
-        {/* Subtle placeholder rows representing accounting body below the divider */}
-        <div className="mt-3 grid grid-cols-3 gap-2 opacity-60" aria-hidden="true">
-          <div className="h-7 rounded-md bg-slate-100 border border-slate-200/80" />
-          <div className="h-7 rounded-md bg-teal-50/70 border border-teal-200/60" />
-          <div className="h-7 rounded-md bg-emerald-50/80 border border-emerald-200/70" />
+        {/* body placeholders: KPI cards with coloured edge, as in the PDF */}
+        <div className="p-4 grid grid-cols-3 gap-2" aria-hidden="true">
+          {['#0E6B4F', '#3D4FB5', '#B0531C'].map((c) => (
+            <div key={c} className="relative h-9 rounded-md bg-[#F7F5F0] border border-[#E5E1D8] overflow-hidden">
+              <span className="absolute inset-y-1.5 start-0 w-1 rounded-e" style={{ backgroundColor: c }} />
+            </div>
+          ))}
+          <div className="col-span-3 h-6 rounded-md bg-[#16181B]" />
+          <div className="col-span-3 h-3 rounded bg-[#F7F5F0]" />
+          <div className="col-span-3 h-3 rounded bg-[#FAF9F6]" />
         </div>
       </div>
     </div>

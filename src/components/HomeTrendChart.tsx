@@ -24,19 +24,19 @@ const HomeTrendChart: React.FC<Props> = ({ data, currency, totalLabel, cashLabel
     <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
       <defs>
         <linearGradient id="emeraldSalesFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="5%" stopColor="#059669" stopOpacity={0.28} />
-          <stop offset="95%" stopColor="#059669" stopOpacity={0.02} />
+          <stop offset="5%" stopColor="#D8962C" stopOpacity={0.28} />
+          <stop offset="95%" stopColor="#D8962C" stopOpacity={0.02} />
         </linearGradient>
       </defs>
-      <CartesianGrid strokeDasharray="3 3" stroke="#94A3B8" opacity={0.2} />
-      <XAxis dataKey="shortDate" tick={{ fontSize: 10, fill: '#5C6863' }} axisLine={false} tickLine={false} />
-      <YAxis tick={{ fontSize: 10, fill: '#5C6863' }} width={48} axisLine={false} tickLine={false} />
+      <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#9B988F" opacity={0.2} />
+      <XAxis dataKey="shortDate" tick={{ fontSize: 10, fill: '#9B988F' }} axisLine={false} tickLine={false} />
+      <YAxis tick={{ fontSize: 10, fill: '#9B988F' }} width={48} axisLine={false} tickLine={false} />
       <Tooltip
         contentStyle={{
-          backgroundColor: '#131917',
-          border: '1px solid #26312E',
-          borderRadius: '10px',
-          color: '#F1F5F3',
+          backgroundColor: '#16181B',
+          border: '1px solid #2A2B28',
+          borderRadius: '12px',
+          color: '#F3F0E9',
           fontSize: '12px',
         }}
         labelFormatter={(_label, payload) => {
@@ -49,16 +49,16 @@ const HomeTrendChart: React.FC<Props> = ({ data, currency, totalLabel, cashLabel
         type="monotone"
         dataKey="totalSales"
         name={totalLabel}
-        stroke="#059669"
+        stroke="#D8962C"
         strokeWidth={2.25}
         fill="url(#emeraldSalesFill)"
-        dot={{ r: 3, fill: '#059669' }}
+        dot={{ r: 3, fill: '#D8962C' }}
       />
       <Area
         type="monotone"
         dataKey="cashSales"
         name={cashLabel}
-        stroke="#0D9488"
+        stroke="#1E8A63"
         strokeWidth={1.75}
         strokeDasharray="4 3"
         fill="transparent"

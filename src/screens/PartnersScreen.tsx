@@ -1,21 +1,30 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowDownLeft,
+  ArrowUpRight,
   BookOpen,
   Edit3,
   FileText,
   Info,
   Plus,
+  Save,
   Search,
   Trash2,
   UserPlus,
 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import {
+  AmountField,
+  Badge,
+  Button,
   DateText,
   EmptyState,
-  FintechCard,
+  FieldLabel,
+  IconButton,
   ModalShell,
   MoneyText,
+  Notice,
+  fieldClass,
 } from '../components/FintechPrimitives';
 import { errorMessage, t } from '../i18n/translations';
 import type { LinkSyncResult } from '../db/indexedDb';
@@ -256,51 +265,50 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
     }
   };
 
+  const initials = (name: string) =>
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w.charAt(0))
+      .join('')
+      .toUpperCase() || '·';
+
   return (
-    <div className="space-y-4">
-      <FintechCard className="p-3.5 sm:p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="relative flex-1 min-w-[180px]">
-            <Search className="w-4 h-4 text-[#5C6863] dark:text-[#94A29C] absolute top-1/2 -translate-y-1/2 start-3.5" />
+    <div className="space-y-4 ph-enter">
+      {/* Toolbar */}
+      <div className="ph-card p-3.5 sm:p-4 space-y-3">
+        <div className="flex items-center gap-2.5">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-[18px] h-[18px] text-faint absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t(lang, 'searchPartner')}
-              className="w-full h-[44px] ps-10 pe-3.5 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-[#F3F5F3] dark:bg-[#0F1513] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-[#059669]"
+              className={fieldClass('ps-11 text-sm')}
             />
           </div>
-
-          <button
-            type="button"
-            onClick={openNewPartnerModal}
-            className="h-[44px] px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 active:scale-[0.985] transition-all whitespace-nowrap"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>{t(lang, 'addPartner')}</span>
-          </button>
+          <Button icon={UserPlus} onClick={openNewPartnerModal} className="!h-12 shrink-0">
+            {t(lang, 'addPartner')}
+          </Button>
         </div>
-
-        <div className="rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513] px-3 py-2 text-[11px] text-[#5C6863] dark:text-[#94A29C] flex items-center gap-2">
-          <Info className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400 shrink-0" />
+        <p className="flex items-start gap-2 text-[11.5px] text-muted leading-relaxed px-0.5">
+          <Info className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" />
           <span>{t(lang, 'netFormulaHint')}</span>
-        </div>
-      </FintechCard>
+        </p>
+      </div>
 
       {partnerSummaries.length === 0 ? (
-        <EmptyState
-          icon={BookOpen}
-          title={t(lang, 'noData')}
-          subtitle={t(lang, 'partnersSubtitle')}
-        />
+        <EmptyState icon={BookOpen} title={t(lang, 'noData')} subtitle={t(lang, 'partnersSubtitle')} />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          {/* Partners List */}
-          <div className="lg:col-span-5 space-y-2.5">
+          {/* Partners list */}
+          <ul className="lg:col-span-5 ph-card overflow-hidden divide-y divide-line-soft">
             {partnerSummaries.map((summary) => {
               const isSelected = activeSummary?.partner.id === summary.partner.id;
               return (
-                <div
+                <li
                   key={summary.partner.id}
                   onClick={() => {
                     setSelectedPartnerId(summary.partner.id);
@@ -308,173 +316,156 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
                   }}
                   role="button"
                   tabIndex={0}
+                  aria-pressed={isSelected}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') setSelectedPartnerId(summary.partner.id);
                   }}
-                  className={`cursor-pointer rounded-2xl border p-3.5 transition-colors ${
-                    isSelected
-                      ? 'bg-[#ECFDF5] dark:bg-emerald-500/15 border-[#059669] text-[#131B18] dark:text-white'
-                      : 'bg-white dark:bg-[#131917] border-[#E3E7E4] dark:border-[#26312E] hover:border-[#059669]/50'
-                  }`}
+                  className={`relative cursor-pointer px-4 py-3.5 transition-colors ${isSelected ? 'bg-accent-soft' : 'hover:bg-surface-2/70'}`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold truncate">{summary.partner.name}</div>
-                      {summary.partner.note && (
-                        <div className="text-xs text-[#5C6863] dark:text-[#94A29C] truncate">
-                          {summary.partner.note}
-                        </div>
-                      )}
+                  {isSelected && <span className="absolute inset-y-3 start-0 w-1 rounded-e-full bg-accent" aria-hidden="true" />}
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`w-11 h-11 rounded-2xl flex items-center justify-center text-[14px] font-semibold shrink-0 ${
+                        isSelected ? 'bg-night text-accent' : 'bg-surface-2 text-ink-2'
+                      }`}
+                    >
+                      {initials(summary.partner.name)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[14px] font-semibold text-ink truncate">{summary.partner.name}</div>
+                      {summary.partner.note && <div className="text-[11.5px] text-muted truncate">{summary.partner.note}</div>}
                     </div>
-                    <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        type="button"
-                        onClick={() => openEditPartnerModal(summary.partner)}
-                        className="h-[36px] w-[36px] flex items-center justify-center rounded-lg text-[#5C6863] hover:text-[#059669]"
-                        aria-label={t(lang, 'edit')}
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletePartnerTarget(summary.partner)}
-                        className="h-[36px] w-[36px] flex items-center justify-center rounded-lg text-[#5C6863] hover:text-red-600"
-                        aria-label={t(lang, 'delete')}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                    <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <IconButton size="sm" tone="brand" icon={Edit3} label={t(lang, 'edit')} onClick={() => openEditPartnerModal(summary.partner)} />
+                      <IconButton size="sm" tone="danger" icon={Trash2} label={t(lang, 'delete')} onClick={() => setDeletePartnerTarget(summary.partner)} />
                     </div>
                   </div>
-
-                  <div className="mt-2.5 pt-2.5 border-t border-[#E3E7E4]/70 dark:border-[#222D2A] grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-2 text-xs">
-                    <div className="flex sm:block items-center justify-between gap-2">
-                      <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                        {t(lang, 'totalDeposits')}
-                      </div>
-                      <MoneyText amount={summary.totalDeposits} className="font-bold text-emerald-600 dark:text-emerald-400 sm:mt-0.5" />
+                  <div className="mt-3 grid grid-cols-3 gap-2 text-[11px]">
+                    <div>
+                      <div className="text-faint">{t(lang, 'totalDeposits')}</div>
+                      <MoneyText amount={summary.totalDeposits} className="block text-[12.5px] font-semibold text-brand mt-0.5" />
                     </div>
-                    <div className="flex sm:block items-center justify-between gap-2">
-                      <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                        {t(lang, 'totalWithdrawals')}
-                      </div>
-                      <MoneyText amount={summary.totalWithdrawals} className="font-bold text-amber-600 dark:text-amber-400 sm:mt-0.5" />
+                    <div>
+                      <div className="text-faint">{t(lang, 'totalWithdrawals')}</div>
+                      <MoneyText amount={summary.totalWithdrawals} className="block text-[12.5px] font-semibold text-exp mt-0.5" />
                     </div>
-                    <div className="flex sm:block items-center justify-between gap-2">
-                      <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                        {t(lang, 'netMovements')}
-                      </div>
-                      <MoneyText amount={summary.netBalance} className="font-bold sm:mt-0.5" />
+                    <div className="text-end">
+                      <div className="text-faint">{t(lang, 'netMovements')}</div>
+                      <MoneyText amount={summary.netBalance} className="block text-[12.5px] font-semibold text-ink mt-0.5" />
                     </div>
                   </div>
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
 
-          {/* Active Partner Detail */}
+          {/* Active partner */}
           {activeSummary && (
-            <FintechCard className="lg:col-span-7 p-4 sm:p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EDF0ED] dark:border-[#222D2A]">
-                <div>
-                  <h3 className="text-base font-bold text-[#131B18] dark:text-white">
-                    {activeSummary.partner.name}
-                  </h3>
-                  <p className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                    {t(lang, 'partnerMovementsList')}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  disabled={exportingPdf}
-                  onClick={() => void handleExportPartnerPdf()}
-                  className="h-[42px] px-3.5 rounded-xl bg-[#18221E] dark:bg-[#23312C] text-white text-xs font-bold flex items-center gap-1.5 hover:bg-[#23312C] dark:hover:bg-[#2D3E38] transition-colors"
-                >
-                  <FileText className="w-4 h-4 text-[#10B981]" />
-                  <span>{exportingPdf ? t(lang, 'exportingWait') : t(lang, 'exportPartnerPdf')}</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 flex sm:block items-center justify-between gap-2">
-                  <div className="text-[11px] text-emerald-700 dark:text-emerald-300">{t(lang, 'totalDeposits')}</div>
-                  <MoneyText amount={activeSummary.totalDeposits} currency={currency} className="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-300 sm:mt-0.5" />
-                </div>
-                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 flex sm:block items-center justify-between gap-2">
-                  <div className="text-[11px] text-amber-700 dark:text-amber-300">{t(lang, 'totalWithdrawals')}</div>
-                  <MoneyText amount={activeSummary.totalWithdrawals} currency={currency} className="text-sm sm:text-base font-bold text-amber-700 dark:text-amber-300 sm:mt-0.5" />
-                </div>
-                <div className="p-3 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 flex sm:block items-center justify-between gap-2">
-                  <div className="text-[11px] text-[#047857] dark:text-emerald-300">{t(lang, 'netMovements')}</div>
-                  <MoneyText
-                    amount={activeSummary.netBalance}
-                    currency={currency}
-                    className={`text-sm sm:text-base font-bold sm:mt-0.5 ${
-                      activeSummary.netBalance >= 0
-                        ? 'text-[#059669] dark:text-emerald-400'
-                        : 'text-red-600 dark:text-red-400'
-                    }`}
-                  />
-                </div>
-              </div>
-
-              <form onSubmit={handleSaveTxSubmit} className="pt-2 border-t border-[#EDF0ED] dark:border-[#222D2A] space-y-2.5">
-                <h4 className="text-xs font-bold text-[#131B18] dark:text-white">
-                  {editingTx ? t(lang, 'edit') : t(lang, 'recordMovement')}
-                </h4>
-
-                <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513]">
+            <div className="lg:col-span-7 space-y-4">
+              <section className="ph-night p-5 sm:p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 text-accent flex items-center justify-center text-[15px] font-semibold shrink-0">
+                      {initials(activeSummary.partner.name)}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-[17px] font-semibold text-white truncate">{activeSummary.partner.name}</h3>
+                      <p className="text-[11.5px] text-white/55 mt-0.5">{t(lang, 'partnerMovementsList')}</p>
+                    </div>
+                  </div>
                   <button
                     type="button"
+                    disabled={exportingPdf}
+                    onClick={() => void handleExportPartnerPdf()}
+                    className="h-10 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-[12px] font-semibold flex items-center gap-1.5 shrink-0 transition-colors disabled:opacity-60"
+                  >
+                    <FileText className="w-4 h-4 text-accent" />
+                    <span className="hidden sm:inline">{exportingPdf ? t(lang, 'exportingWait') : t(lang, 'exportPartnerPdf')}</span>
+                    <span className="sm:hidden">{exportingPdf ? '…' : 'PDF'}</span>
+                  </button>
+                </div>
+
+                <div className="mt-5 text-[12px] text-white/55">{t(lang, 'netMovements')}</div>
+                <MoneyText
+                  amount={activeSummary.netBalance}
+                  currency={currency}
+                  className={`block mt-1 text-[32px] font-semibold tracking-tight leading-none ${activeSummary.netBalance >= 0 ? 'text-white' : 'text-[#FF8A7E]'}`}
+                  currencyClassName="text-[12px] text-accent ms-1.5 font-medium"
+                />
+
+                <div className="mt-5 grid grid-cols-2 gap-px rounded-2xl overflow-hidden bg-white/10">
+                  <div className="bg-night px-3.5 py-3">
+                    <div className="text-[11px] text-white/55 flex items-center gap-1.5">
+                      <ArrowDownLeft className="w-3.5 h-3.5 text-[#3CC48E]" />
+                      {t(lang, 'totalDeposits')}
+                    </div>
+                    <MoneyText amount={activeSummary.totalDeposits} className="block mt-1 text-[15px] font-semibold text-white" />
+                  </div>
+                  <div className="bg-night px-3.5 py-3">
+                    <div className="text-[11px] text-white/55 flex items-center gap-1.5">
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#F2A064]" />
+                      {t(lang, 'totalWithdrawals')}
+                    </div>
+                    <MoneyText amount={activeSummary.totalWithdrawals} className="block mt-1 text-[15px] font-semibold text-white" />
+                  </div>
+                </div>
+              </section>
+
+              {/* Movement form */}
+              <form onSubmit={handleSaveTxSubmit} className="ph-card p-4 sm:p-5 space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-[14px] font-semibold text-ink">{editingTx ? t(lang, 'edit') : t(lang, 'recordMovement')}</h4>
+                  {editingTx && <Badge tone="accent">{t(lang, 'edit')}</Badge>}
+                </div>
+
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-surface-2" role="radiogroup">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={txType === 'withdrawal'}
                     onClick={() => setTxType('withdrawal')}
-                    className={`h-[42px] rounded-lg text-xs sm:text-sm font-bold transition-colors ${
-                      txType === 'withdrawal'
-                        ? 'bg-amber-600 text-white'
-                        : 'text-[#5C6863] dark:text-[#94A29C]'
+                    className={`h-11 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                      txType === 'withdrawal' ? 'bg-surface text-exp shadow-[0_1px_3px_rgba(23,24,26,0.12)] dark:bg-surface-3' : 'text-muted hover:text-ink'
                     }`}
                   >
+                    <ArrowUpRight className="w-4 h-4" />
                     {t(lang, 'withdrawal')}
                   </button>
                   <button
                     type="button"
+                    role="radio"
+                    aria-checked={txType === 'deposit'}
                     onClick={() => setTxType('deposit')}
-                    className={`h-[42px] rounded-lg text-xs sm:text-sm font-bold transition-colors ${
-                      txType === 'deposit'
-                        ? 'bg-[#059669] text-white'
-                        : 'text-[#5C6863] dark:text-[#94A29C]'
+                    className={`h-11 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                      txType === 'deposit' ? 'bg-surface text-brand shadow-[0_1px_3px_rgba(23,24,26,0.12)] dark:bg-surface-3' : 'text-muted hover:text-ink'
                     }`}
                   >
+                    <ArrowDownLeft className="w-4 h-4" />
                     {t(lang, 'deposit')}
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    dir="ltr"
-                    value={txAmountStr}
-                    onChange={(e) => setTxAmountStr(e.target.value)}
-                    placeholder={t(lang, 'amount')}
-                    className="h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm font-num"
-                  />
-                  <input
-                    type="date"
-                    dir="ltr"
-                    value={txDate}
-                    onChange={(e) => setTxDate(e.target.value)}
-                    className="h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm font-num"
-                  />
-                  <input
-                    type="text"
-                    value={txNote}
-                    onChange={(e) => setTxNote(e.target.value)}
-                    placeholder={t(lang, 'notes')}
-                    className="h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="sm:col-span-2">
+                    <FieldLabel htmlFor="tx-amount">{t(lang, 'amount')}</FieldLabel>
+                    <AmountField id="tx-amount" big value={txAmountStr} onChange={(e) => setTxAmountStr(e.target.value)} placeholder="0" currency={currency} />
+                  </div>
+                  <div>
+                    <FieldLabel htmlFor="tx-date">{t(lang, 'date')}</FieldLabel>
+                    <input id="tx-date" type="date" dir="ltr" value={txDate} onChange={(e) => setTxDate(e.target.value)} className={fieldClass('font-num text-sm')} />
+                  </div>
+                  <div>
+                    <FieldLabel htmlFor="tx-note">{t(lang, 'notes')}</FieldLabel>
+                    <input id="tx-note" type="text" value={txNote} onChange={(e) => setTxNote(e.target.value)} className={fieldClass('text-sm')} />
+                  </div>
                 </div>
 
                 {txType === 'withdrawal' && (
-                  <label className="flex items-start gap-2 text-xs cursor-pointer">
+                  <label
+                    className={`flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-colors ${
+                      txFromCash ? 'border-bank bg-bank-soft' : 'border-line bg-surface-2/60 hover:border-line-strong'
+                    }`}
+                  >
                     <input
                       type="checkbox"
                       checked={txFromCash}
@@ -482,112 +473,95 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
                         setTxFromCash(e.target.checked);
                         setDupConfirmKey(null);
                       }}
-                      className="mt-0.5 shrink-0"
+                      className="mt-0.5 w-[18px] h-[18px] shrink-0 accent-[var(--c-bank)]"
                     />
                     <span>
-                      <span className="font-semibold text-[#131B18] dark:text-[#E5EBE8]">{t(lang, 'withdrawnFromCashLabel')}</span>
-                      <span className="block text-[11px] text-[#5C6863] dark:text-[#94A29C] leading-snug">{t(lang, 'paidFromCashHint')}</span>
+                      <span className="block text-[13px] font-semibold text-ink">{t(lang, 'withdrawnFromCashLabel')}</span>
+                      <span className="block text-[11.5px] text-muted leading-snug mt-0.5">{t(lang, 'paidFromCashHint')}</span>
                     </span>
                   </label>
                 )}
 
                 {txError && (
-                  <p className="text-xs font-semibold text-red-600 dark:text-red-400">{txError}</p>
+                  <Notice tone="danger" role="alert">
+                    {txError}
+                  </Notice>
                 )}
 
                 <div className="flex items-center gap-2">
-                  <button
-                    type="submit"
-                    disabled={savingTx}
-                    className="h-[44px] px-5 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-60 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 active:scale-[0.985] transition-all"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>{editingTx ? t(lang, 'update') : t(lang, 'recordMovement')}</span>
-                  </button>
+                  <Button type="submit" size="lg" block icon={editingTx ? Save : Plus} disabled={savingTx}>
+                    {editingTx ? t(lang, 'update') : t(lang, 'recordMovement')}
+                  </Button>
                   {editingTx && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="soft"
+                      size="lg"
                       onClick={() => {
                         setEditingTx(null);
                         setTxAmountStr('');
                         setTxNote('');
                       }}
-                      className="h-[44px] px-4 rounded-xl bg-[#F3F5F3] dark:bg-[#1A2220] text-xs font-semibold"
                     >
                       {t(lang, 'cancel')}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </form>
 
-              <div className="space-y-2">
+              {/* Movements */}
+              <section className="ph-card overflow-hidden">
+                <div className="px-4 pt-4 pb-3 flex items-center justify-between gap-2">
+                  <h4 className="text-[14px] font-semibold text-ink">{t(lang, 'partnerMovementsList')}</h4>
+                  <Badge>
+                    <span className="font-num">{activeSummary.transactions.length}</span>
+                  </Badge>
+                </div>
                 {activeSummary.transactions.length === 0 ? (
-                  <p className="text-xs text-[#5C6863] dark:text-[#94A29C] py-3 text-center border border-dashed border-[#DCE2DE] dark:border-[#26312E] rounded-xl">
-                    {t(lang, 'noPartnerMovements')}
-                  </p>
+                  <p className="mx-4 mb-4 text-xs text-muted rounded-2xl bg-surface-2 px-3.5 py-4 text-center">{t(lang, 'noPartnerMovements')}</p>
                 ) : (
-                  <div className="divide-y divide-[#EDF0ED] dark:divide-[#222D2A] border border-[#E3E7E4] dark:border-[#26312E] rounded-xl overflow-hidden">
-                    {activeSummary.transactions.map((tx) => (
-                      <div key={tx.id} className="px-3 py-2.5 flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 text-xs">
-                            <span
-                              className={`font-bold ${
-                                tx.type === 'deposit'
-                                  ? 'text-[#059669] dark:text-emerald-400'
-                                  : 'text-amber-600 dark:text-amber-400'
-                              }`}
-                            >
-                              {tx.type === 'deposit' ? t(lang, 'deposit') : t(lang, 'withdrawal')}
-                            </span>
-                            <span aria-hidden="true" className="text-[#94A29C]">·</span>
-                            <DateText isoDate={tx.date} className="text-[#5C6863] dark:text-[#94A29C]" />
-                            {tx.paidFromCash && (
-                              <span className="rounded-md bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 px-1.5 text-[10px] font-bold text-[#0F766E] dark:text-teal-300">
-                                {t(lang, 'fromCashBadge')}
-                              </span>
-                            )}
-                          </div>
-                          {tx.note && (
-                            <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C] truncate mt-0.5">
-                              {tx.note}
+                  <ul className="divide-y divide-line-soft border-t border-line-soft">
+                    {activeSummary.transactions.map((tx) => {
+                      const isDeposit = tx.type === 'deposit';
+                      return (
+                        <li key={tx.id} className={`flex items-center gap-3 ps-4 pe-1.5 py-2.5 ${editingTx?.id === tx.id ? 'bg-accent-soft' : ''}`}>
+                          <span
+                            className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+                              isDeposit ? 'bg-brand-soft text-brand' : 'bg-exp-soft text-exp'
+                            }`}
+                          >
+                            {isDeposit ? <ArrowDownLeft className="w-[18px] h-[18px]" /> : <ArrowUpRight className="w-[18px] h-[18px]" />}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[13px] font-semibold text-ink">{isDeposit ? t(lang, 'deposit') : t(lang, 'withdrawal')}</span>
+                              {tx.paidFromCash && <Badge tone="bank">{t(lang, 'fromCashBadge')}</Badge>}
                             </div>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
+                            <div className="text-[11.5px] text-muted flex items-center gap-1.5 min-w-0">
+                              <DateText isoDate={tx.date} />
+                              {tx.note && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span className="truncate">{tx.note}</span>
+                                </>
+                              )}
+                            </div>
+                          </div>
                           <MoneyText
                             amount={tx.amount}
-                            currency={currency}
-                            sign={tx.type === 'deposit' ? '+' : '-'}
-                            className={`text-xs sm:text-sm font-bold ${
-                              tx.type === 'deposit'
-                                ? 'text-[#059669] dark:text-emerald-400'
-                                : 'text-amber-600 dark:text-amber-400'
-                            }`}
+                            sign={isDeposit ? '+' : '-'}
+                            className={`text-[14px] font-semibold shrink-0 ${isDeposit ? 'text-brand' : 'text-exp'}`}
                           />
-                          <button
-                            type="button"
-                            onClick={() => handleStartEditTx(tx)}
-                            className="h-[36px] w-[36px] flex items-center justify-center rounded-lg text-[#5C6863] hover:text-[#059669]"
-                            aria-label={t(lang, 'edit')}
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTxTarget(tx)}
-                            className="h-[36px] w-[36px] flex items-center justify-center rounded-lg text-[#5C6863] hover:text-red-600"
-                            aria-label={t(lang, 'delete')}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                          <div className="flex items-center shrink-0">
+                            <IconButton size="sm" tone="brand" icon={Edit3} label={t(lang, 'edit')} onClick={() => handleStartEditTx(tx)} />
+                            <IconButton size="sm" tone="danger" icon={Trash2} label={t(lang, 'delete')} onClick={() => setDeleteTxTarget(tx)} />
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 )}
-              </div>
-            </FintechCard>
+              </section>
+            </div>
           )}
         </div>
       )}
@@ -599,44 +573,29 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
         closeLabel={t(lang, 'close')}
         maxWidthClass="max-w-md"
       >
-        <form onSubmit={handleSavePartnerSubmit} className="space-y-3.5">
+        <form onSubmit={handleSavePartnerSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold mb-1">{t(lang, 'partnerName')}</label>
-            <input
-              type="text"
-              value={partnerName}
-              onChange={(e) => setPartnerName(e.target.value)}
-              className="w-full h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm"
-            />
+            <FieldLabel htmlFor="partner-name">{t(lang, 'partnerName')}</FieldLabel>
+            <input id="partner-name" type="text" value={partnerName} onChange={(e) => setPartnerName(e.target.value)} className={fieldClass('text-sm')} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="partner-note">{t(lang, 'notes')}</FieldLabel>
+            <input id="partner-note" type="text" value={partnerNote} onChange={(e) => setPartnerNote(e.target.value)} className={fieldClass('text-sm')} />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold mb-1">{t(lang, 'notes')}</label>
-            <input
-              type="text"
-              value={partnerNote}
-              onChange={(e) => setPartnerNote(e.target.value)}
-              className="w-full h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm"
-            />
-          </div>
+          {partnerError && (
+            <Notice tone="danger" role="alert">
+              {partnerError}
+            </Notice>
+          )}
 
-          {partnerError && <p className="text-xs font-semibold text-red-600">{partnerError}</p>}
-
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setPartnerModalOpen(false)}
-              className="min-h-[44px] px-4 rounded-xl bg-[#F3F5F3] dark:bg-[#1A2220] text-sm font-semibold"
-            >
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <Button variant="soft" size="lg" onClick={() => setPartnerModalOpen(false)}>
               {t(lang, 'cancel')}
-            </button>
-            <button
-              type="submit"
-              disabled={savingPartner}
-              className="min-h-[44px] px-5 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-60 text-white text-sm font-bold"
-            >
+            </Button>
+            <Button type="submit" size="lg" disabled={savingPartner}>
               {t(lang, 'save')}
-            </button>
+            </Button>
           </div>
         </form>
       </ModalShell>

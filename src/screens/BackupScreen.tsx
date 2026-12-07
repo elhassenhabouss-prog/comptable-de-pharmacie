@@ -14,7 +14,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { FintechCard } from '../components/FintechPrimitives';
+import { Button, Notice, SectionHeader, fieldClass } from '../components/FintechPrimitives';
 import { StorageStatusCard } from '../components/StorageStatusCard';
 import {
   FullDataset,
@@ -423,7 +423,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
   const renderChecksumIndicator = (status?: 'valid' | 'mismatch' | 'absent') => {
     if (status === 'valid') {
       return (
-        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#059669] dark:text-emerald-400">
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand">
           <ShieldCheck className="w-3.5 h-3.5" />
           <span>{t(lang, 'checksumVerifiedBadge')}</span>
         </span>
@@ -431,14 +431,14 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
     }
     if (status === 'mismatch') {
       return (
-        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 dark:text-red-400">
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-danger">
           <AlertTriangle className="w-3.5 h-3.5" />
           <span>{t(lang, 'checksumMismatchBadge')}</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-exp">
         <span>{t(lang, 'checksumAbsentBadge')}</span>
       </span>
     );
@@ -447,8 +447,8 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
   const renderRejectedList = (rejected: BackupRejectedRecord[]) => {
     if (rejected.length === 0) return null;
     return (
-      <div className="rounded-xl bg-red-50 dark:bg-red-950/35 border border-red-200 dark:border-red-800 p-3 space-y-2">
-        <div className="flex items-center gap-2 text-xs font-bold text-red-700 dark:text-red-300">
+      <div className="rounded-2xl bg-danger-soft p-3.5 space-y-2">
+        <div className="flex items-center gap-2 text-[12.5px] font-semibold text-danger">
           <FileWarning className="w-4 h-4 shrink-0" />
           <span>
             {t(lang, 'previewErrorsTitle')} ({rejected.length})
@@ -458,9 +458,9 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
           {rejected.map((item, idx) => (
             <div
               key={`${item.section}-${item.index}-${idx}`}
-              className="rounded-lg bg-white/85 dark:bg-[#131917] border border-red-200/70 dark:border-red-900 px-2.5 py-1.5 text-red-800 dark:text-red-200"
+              className="rounded-xl bg-surface px-3 py-2 text-ink-2"
             >
-              <div className="font-bold flex items-center justify-between gap-2">
+              <div className="font-semibold text-danger flex items-center justify-between gap-2">
                 <span>{t(lang, SECTION_LABEL_KEYS[item.section])}</span>
                 <span dir="ltr" className="font-num text-[10px] opacity-85">
                   {item.identifier}
@@ -482,137 +482,138 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-4 flex items-start gap-3">
-        <ShieldAlert className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200">
-            {t(lang, 'backupWarningTitle')}
-          </h3>
-          <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-            {t(lang, 'backupWarningDesc')}
-          </p>
-          <p className="text-xs font-semibold text-amber-900 dark:text-amber-200 pt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>
-              {t(lang, 'lastBackupLabel')}:{' '}
-              <span dir="ltr" className="font-num">
+    <div className="space-y-4 ph-enter">
+      {/* Status statement */}
+      <section className="ph-night p-5 sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <span
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border border-white/10 ${
+              dataset.settings.lastBackupAt ? 'bg-[#3CC48E]/15 text-[#3CC48E]' : 'bg-[#F2BE5F]/15 text-[#F2BE5F]'
+            }`}
+          >
+            {dataset.settings.lastBackupAt ? <ShieldCheck className="w-6 h-6" strokeWidth={1.8} /> : <ShieldAlert className="w-6 h-6" strokeWidth={1.8} />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[16px] font-semibold text-white">{t(lang, 'backupWarningTitle')}</h3>
+            <p className="text-[12.5px] text-white/60 leading-relaxed mt-1">{t(lang, 'backupWarningDesc')}</p>
+          </div>
+        </div>
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-px rounded-2xl overflow-hidden bg-white/10">
+          <div className="bg-night px-4 py-3">
+            <div className="text-[11px] text-white/55">{t(lang, 'lastBackupLabel')}</div>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <span dir="ltr" className="font-num text-[15px] font-semibold text-white">
                 {lastBackupDisplay}
               </span>
-            </span>
-            {dataset.settings.lastBackupAt && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-white/70 dark:bg-[#131917] border border-emerald-200 dark:border-emerald-800 px-1.5 py-0.5 text-[10.5px] text-[#047857] dark:text-emerald-300">
-                <ShieldCheck className="w-3 h-3" />
-                {t(lang, 'backupStatusConfirmed')}
-              </span>
-            )}
-          </p>
-          {lastAttemptIsNewer && (
-            <p className="text-[11px] text-amber-800 dark:text-amber-300">
-              {t(lang, 'lastAttemptLabel')}:{' '}
-              <span dir="ltr" className="font-num">{formatLocalDateTime(dataset.settings.lastBackupAttemptAt)}</span>{' '}
-              ({t(lang, 'backupStatusUnconfirmed')})
-            </p>
-          )}
-        </div>
-      </div>
-
-      <StorageStatusCard lang={lang} status={storageStatus} onRetryPersist={onRetryPersist} />
-
-      {rollbackStatus && (
-        <FintechCard className="p-4 border-emerald-200 dark:border-emerald-700/40 bg-[#ECFDF5]/60 dark:bg-emerald-500/10 space-y-3">
-          <div className="flex items-start gap-3">
-            <RotateCcw className="w-5 h-5 text-[#059669] dark:text-emerald-400 shrink-0 mt-0.5" />
-            <div className="flex-1 min-w-0 space-y-1">
-              <h3 className="text-xs sm:text-sm font-bold text-[#131B18] dark:text-white">
-                {t(lang, 'rollbackSectionTitle')}
-              </h3>
-              <p className="text-xs text-[#131B18] dark:text-[#D5DDD9] leading-relaxed">
-                {t(lang, 'rollbackSectionDesc')}{' '}
-                <span dir="ltr" className="font-num font-semibold">
-                  ({formatLocalDateTime(rollbackStatus.record.createdAt)})
+              {dataset.settings.lastBackupAt && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#3CC48E]/15 text-[#3CC48E] px-2 py-0.5 text-[10.5px] font-semibold">
+                  <ShieldCheck className="w-3 h-3" />
+                  {t(lang, 'backupStatusConfirmed')}
                 </span>
-              </p>
-              {rollbackStatus.record.expiresAt && !rollbackStatus.expired && (
-                <p className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                  {t(lang, 'rollbackExpiresLabel')}:{' '}
-                  <span dir="ltr" className="font-num">{formatLocalDateTime(rollbackStatus.record.expiresAt)}</span>
-                </p>
               )}
             </div>
           </div>
+          <div className="bg-night px-4 py-3">
+            <div className="text-[11px] text-white/55">{t(lang, 'lastAttemptLabel')}</div>
+            {lastAttemptIsNewer ? (
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <span dir="ltr" className="font-num text-[15px] font-semibold text-white">
+                  {formatLocalDateTime(dataset.settings.lastBackupAttemptAt)}
+                </span>
+                <span className="rounded-full bg-[#F2BE5F]/15 text-[#F2BE5F] px-2 py-0.5 text-[10.5px] font-semibold">{t(lang, 'backupStatusUnconfirmed')}</span>
+              </div>
+            ) : (
+              <div className="mt-1 text-[15px] font-semibold text-white/35">—</div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {rollbackStatus && (
+        <section className="ph-card p-4 sm:p-5 space-y-3.5 border-brand/30">
+          <SectionHeader
+            icon={RotateCcw}
+            title={t(lang, 'rollbackSectionTitle')}
+            subtitle={
+              <>
+                {t(lang, 'rollbackSectionDesc')}{' '}
+                <span dir="ltr" className="font-num font-semibold text-ink-2">
+                  ({formatLocalDateTime(rollbackStatus.record.createdAt)})
+                </span>
+                {rollbackStatus.record.expiresAt && !rollbackStatus.expired && (
+                  <span className="block mt-1">
+                    {t(lang, 'rollbackExpiresLabel')}:{' '}
+                    <span dir="ltr" className="font-num">
+                      {formatLocalDateTime(rollbackStatus.record.expiresAt)}
+                    </span>
+                  </span>
+                )}
+              </>
+            }
+          />
 
           {rollbackStatus.expired ? (
-            <div className="rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-2.5 py-2 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
-              {t(lang, 'rollbackExpired')}
-            </div>
+            <Notice tone="warn">{t(lang, 'rollbackExpired')}</Notice>
           ) : rollbackStatus.changedSinceImport ? (
-            <div className="rounded-lg bg-red-50 dark:bg-red-950/35 border border-red-200 dark:border-red-800 px-2.5 py-2 text-[11px] text-red-800 dark:text-red-200 space-y-2">
+            <div className="rounded-2xl bg-danger-soft p-3.5 space-y-2.5 text-[12.5px] text-danger">
               <p className="font-semibold">
                 {t(lang, 'rollbackChangedWarn')}{' '}
-                {rollbackStatus.changesCountEstimate > 0 && (
-                  <span className="font-num">(≈ {rollbackStatus.changesCountEstimate})</span>
-                )}
+                {rollbackStatus.changesCountEstimate > 0 && <span className="font-num">(≈ {rollbackStatus.changesCountEstimate})</span>}
               </p>
-              <label className="flex items-start gap-2 cursor-pointer">
+              <label className="flex items-start gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={rollbackConsent}
                   onChange={(e) => setRollbackConsent(e.target.checked)}
-                  className="mt-0.5 shrink-0"
+                  className="mt-0.5 w-[18px] h-[18px] shrink-0 accent-[var(--c-danger)]"
                 />
-                <span className="font-bold leading-snug">{t(lang, 'rollbackChangedConsent')}</span>
+                <span className="font-semibold leading-snug text-ink">{t(lang, 'rollbackChangedConsent')}</span>
               </label>
             </div>
           ) : (
-            <p className="text-[11px] text-[#047857] dark:text-emerald-300">{t(lang, 'rollbackNoChanges')}</p>
+            <Notice tone="success">{t(lang, 'rollbackNoChanges')}</Notice>
           )}
 
           <div className="flex flex-wrap gap-2">
             {!rollbackStatus.expired && (
-              <button
-                type="button"
+              <Button
+                variant="night"
                 disabled={rollingBack || (rollbackStatus.changedSinceImport && !rollbackConsent)}
                 onClick={() => setConfirmRollbackOpen(true)}
-                className="h-[44px] px-4 rounded-xl bg-[#18221E] hover:bg-[#23312C] dark:bg-[#23312C] dark:hover:bg-[#2D3E38] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2 transition-colors"
               >
-                {rollingBack ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <RotateCcw className="w-4 h-4 text-[#10B981]" />
-                )}
-                <span>{t(lang, 'rollbackBtn')}</span>
-              </button>
+                {rollingBack ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4 text-accent" />}
+                {t(lang, 'rollbackBtn')}
+              </Button>
             )}
             {rollbackStatus.expired && (
-              <button
-                type="button"
-                onClick={() => void handleDiscardRollback()}
-                className="h-[44px] px-3.5 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#131917] text-xs font-semibold hover:border-red-400"
-              >
+              <Button variant="secondary" onClick={() => void handleDiscardRollback()}>
                 {t(lang, 'rollbackDiscardBtn')}
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              icon={Download}
               onClick={() =>
-                void saveJson(
-                  rollbackStatus.record.snapshot,
-                  `pharmacy-pre-import-${rollbackStatus.record.createdAt.slice(0, 10)}.json`
-                )
+                void saveJson(rollbackStatus.record.snapshot, `pharmacy-pre-import-${rollbackStatus.record.createdAt.slice(0, 10)}.json`)
               }
-              className="h-[44px] px-3.5 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#131917] text-xs font-semibold text-[#131B18] dark:text-[#E5EBE8] hover:border-[#059669] flex items-center gap-2 transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-[#059669]" />
-              <span>{t(lang, 'downloadPreImportBtn')}</span>
-            </button>
+              {t(lang, 'downloadPreImportBtn')}
+            </Button>
           </div>
-        </FintechCard>
+        </section>
       )}
 
-      <div className="max-w-3xl mx-auto w-full">
-        <FintechCard className="p-4 sm:p-5 space-y-4">
-          <div className="space-y-2.5">
-            <label className="flex items-start gap-2 text-xs cursor-pointer">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* ---------- Export ---------- */}
+        <div className="lg:col-span-5 space-y-4">
+          <section className="ph-card p-4 sm:p-5 space-y-4">
+            <SectionHeader icon={Download} title={t(lang, 'exportJsonBtn')} />
+
+            <label
+              className={`flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-colors ${
+                encryptExport ? 'border-brand bg-brand-soft' : 'border-line bg-surface-2/60 hover:border-line-strong'
+              }`}
+            >
               <input
                 type="checkbox"
                 checked={encryptExport}
@@ -620,15 +621,16 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                   setEncryptExport(e.target.checked);
                   setExportError(null);
                 }}
-                className="mt-0.5 shrink-0"
+                className="mt-0.5 w-[18px] h-[18px] shrink-0 accent-[var(--c-brand)]"
               />
-              <span className="font-semibold text-[#131B18] dark:text-[#E5EBE8] flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#059669]" />
+              <span className="text-[13px] font-semibold text-ink flex items-center gap-1.5">
+                <Lock className="w-4 h-4 text-brand" />
                 {t(lang, 'backupEncryptOption')}
               </span>
             </label>
+
             {encryptExport && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="space-y-2.5">
                 <input
                   type="password"
                   autoComplete="new-password"
@@ -636,7 +638,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                   onChange={(e) => setExportPassword(e.target.value)}
                   placeholder={t(lang, 'backupPassword')}
                   aria-label={t(lang, 'backupPassword')}
-                  className="h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm"
+                  className={fieldClass('text-sm')}
                 />
                 <input
                   type="password"
@@ -645,175 +647,145 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                   onChange={(e) => setExportPassword2(e.target.value)}
                   placeholder={t(lang, 'backupPasswordConfirm')}
                   aria-label={t(lang, 'backupPasswordConfirm')}
-                  className="h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#0F1513] text-sm"
+                  className={fieldClass('text-sm')}
                 />
-                <p className="sm:col-span-2 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
-                  {t(lang, 'backupPasswordHint')}
-                </p>
+                <p className="text-[11.5px] text-exp leading-relaxed">{t(lang, 'backupPasswordHint')}</p>
               </div>
             )}
             {exportError && (
-              <p className="text-xs font-semibold text-red-600 dark:text-red-400">{exportError}</p>
+              <Notice tone="danger" role="alert">
+                {exportError}
+              </Notice>
             )}
-          </div>
 
-          <button
-            type="button"
-            disabled={exporting}
-            onClick={() => void handleExportBackup()}
-            className="w-full h-[46px] px-4 rounded-xl bg-[#18221E] hover:bg-[#23312C] dark:bg-[#23312C] dark:hover:bg-[#2D3E38] disabled:opacity-60 text-white text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.985] transition-all"
-          >
-            {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4 text-[#10B981]" />}
-            <span>{t(lang, 'exportJsonBtn')}</span>
-          </button>
-          {!supportsConfirmedSave() && (
-            <p className="text-[11px] text-[#5C6863] dark:text-[#94A29C] leading-relaxed">{t(lang, 'backupDownloadLimitNote')}</p>
+            <Button variant="night" size="lg" block disabled={exporting} onClick={() => void handleExportBackup()}>
+              {exporting ? <Loader2 className="w-[18px] h-[18px] animate-spin" /> : <Download className="w-[18px] h-[18px] text-accent" />}
+              {t(lang, 'exportJsonBtn')}
+            </Button>
+            {!supportsConfirmedSave() && <p className="text-[11.5px] text-muted leading-relaxed">{t(lang, 'backupDownloadLimitNote')}</p>}
+
+            {pendingConfirmAt && (
+              <div className="rounded-2xl bg-accent-soft p-3.5 space-y-2.5 text-[12.5px] text-ink-2">
+                <p className="font-semibold text-ink">{t(lang, 'backupSaveUnconfirmedTitle')}</p>
+                <p className="leading-relaxed">{t(lang, 'backupSaveUnconfirmedBody')}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" onClick={() => void handleUserConfirmsFile()}>
+                    {t(lang, 'backupIFoundFile')}
+                  </Button>
+                  <Button size="sm" variant="secondary" onClick={() => setPendingConfirmAt(null)}>
+                    {t(lang, 'cancel')}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </section>
+
+          <StorageStatusCard lang={lang} status={storageStatus} onRetryPersist={onRetryPersist} />
+        </div>
+
+        {/* ---------- Import ---------- */}
+        <section className="lg:col-span-7 ph-card p-4 sm:p-5 space-y-3.5">
+          <SectionHeader icon={Upload} title={t(lang, 'importJsonTitle')} />
+
+          <label className="group w-full min-h-[120px] px-4 py-6 rounded-2xl border-2 border-dashed border-line-strong hover:border-brand hover:bg-brand-soft/40 cursor-pointer flex flex-col items-center justify-center gap-2.5 text-center transition-colors">
+            <span className="w-11 h-11 rounded-2xl bg-surface-2 group-hover:bg-surface text-brand flex items-center justify-center transition-colors">
+              <Upload className="w-5 h-5" />
+            </span>
+            <span className="text-[13.5px] font-semibold text-ink">{t(lang, 'selectJsonFile')}</span>
+            <input ref={fileInputRef} type="file" accept=".json,application/json" onChange={(e) => void handleFileChange(e)} className="sr-only" />
+          </label>
+
+          {importError && (
+            <Notice tone="danger" role="alert">
+              {importError}
+            </Notice>
           )}
 
-          {pendingConfirmAt && (
-            <div className="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 p-3 space-y-2 text-xs text-amber-900 dark:text-amber-200">
-              <p className="font-bold">{t(lang, 'backupSaveUnconfirmedTitle')}</p>
-              <p className="leading-relaxed">{t(lang, 'backupSaveUnconfirmedBody')}</p>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => void handleUserConfirmsFile()}
-                  className="min-h-[40px] px-3.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold"
-                >
-                  {t(lang, 'backupIFoundFile')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPendingConfirmAt(null)}
-                  className="min-h-[40px] px-3.5 rounded-xl bg-white/80 dark:bg-[#131917] border border-amber-300 dark:border-amber-800 font-semibold"
-                >
-                  {t(lang, 'cancel')}
-                </button>
+          {encryptedFile && (
+            <form
+              className="rounded-2xl bg-surface-2 p-3.5 space-y-2.5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleDecrypt();
+              }}
+            >
+              <p className="text-[13px] font-semibold text-ink flex items-center gap-1.5">
+                <Lock className="w-4 h-4 text-brand" />
+                {t(lang, 'encryptedFileDetected')}
+              </p>
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={importPassword}
+                onChange={(e) => setImportPassword(e.target.value)}
+                placeholder={t(lang, 'backupPassword')}
+                aria-label={t(lang, 'backupPassword')}
+                className={fieldClass('text-sm bg-surface')}
+              />
+              <Button type="submit" block disabled={decrypting || !importPassword}>
+                {decrypting && <Loader2 className="w-4 h-4 animate-spin" />}
+                {t(lang, 'decryptBtn')}
+              </Button>
+            </form>
+          )}
+
+          {preview && !preview.valid && (
+            <div className="space-y-2.5">
+              <div className="rounded-2xl bg-danger-soft p-3.5 text-[12.5px] font-semibold text-danger flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <div>{t(lang, (preview.errorKey as TranslationKey) || 'backupInvalidJson')}</div>
+                  {preview.checksumStatus === 'mismatch' && <div>{renderChecksumIndicator('mismatch')}</div>}
+                </div>
               </div>
+              {renderRejectedList(preview.rejectedRecords)}
             </div>
           )}
 
-          <div className="pt-3 border-t border-[#EDF0ED] dark:border-[#222D2A] space-y-3">
-            <h3 className="text-xs sm:text-sm font-bold text-[#131B18] dark:text-white">
-              {t(lang, 'importJsonTitle')}
-            </h3>
-
-            <label className="w-full h-[46px] px-4 rounded-xl border-2 border-dashed border-[#DCE2DE] dark:border-[#26312E] hover:border-[#059669] cursor-pointer flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-[#131B18] dark:text-[#E5EBE8] transition-colors">
-              <Upload className="w-4 h-4 text-[#059669]" />
-              <span>{t(lang, 'selectJsonFile')}</span>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".json,application/json"
-                onChange={(e) => void handleFileChange(e)}
-                className="sr-only"
-              />
-            </label>
-
-            {importError && (
-              <div role="alert" className="rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
-                {importError}
+          {preview && preview.valid && (
+            <div className="rounded-2xl border border-line overflow-hidden">
+              <div className="px-4 py-3 bg-surface-2/70 border-b border-line-soft flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2 text-[13.5px] font-semibold text-ink">
+                  <CheckCircle2 className="w-[18px] h-[18px] shrink-0 text-brand" />
+                  <span>{t(lang, 'previewBackupTitle')}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span className="font-semibold text-ink-2">{getSourceFormatLabel(preview)}</span>
+                  <span aria-hidden="true" className="text-faint">
+                    ·
+                  </span>
+                  {renderChecksumIndicator(preview.checksumStatus)}
+                </div>
               </div>
-            )}
 
-            {encryptedFile && (
-              <form
-                className="rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513] border border-[#E3E7E4] dark:border-[#26312E] p-3.5 space-y-2.5"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void handleDecrypt();
-                }}
-              >
-                <p className="text-xs font-semibold text-[#131B18] dark:text-[#E5EBE8] flex items-center gap-1.5">
-                  <Lock className="w-4 h-4 text-[#059669]" />
-                  {t(lang, 'encryptedFileDetected')}
-                </p>
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  value={importPassword}
-                  onChange={(e) => setImportPassword(e.target.value)}
-                  placeholder={t(lang, 'backupPassword')}
-                  aria-label={t(lang, 'backupPassword')}
-                  className="w-full h-[44px] px-3 rounded-xl border border-[#DCE2DE] dark:border-[#26312E] bg-white dark:bg-[#131917] text-sm"
-                />
-                <button
-                  type="submit"
-                  disabled={decrypting || !importPassword}
-                  className="w-full h-[44px] rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center gap-2"
-                >
-                  {decrypting && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {t(lang, 'decryptBtn')}
-                </button>
-              </form>
-            )}
+              <div className="p-4 space-y-3.5">
+                <div className="space-y-1">
+                  {preview.checksumStatus === 'valid' && <p className="text-[11.5px] text-muted">{t(lang, 'checksumNote')}</p>}
+                  <p className="text-[11.5px] text-muted leading-relaxed">{t(lang, 'checksumLimitNote')}</p>
+                </div>
 
-            {preview && !preview.valid && (
-              <div className="space-y-2.5">
-                <div className="rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 p-3 text-xs font-semibold text-red-700 dark:text-red-300 flex items-start gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <div className="space-y-1">
-                    <div>
-                      {t(
-                        lang,
-                        (preview.errorKey as TranslationKey) || 'backupInvalidJson'
-                      )}
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { label: t(lang, 'importSummaryAccepted'), value: totalValidInPreview, cls: 'bg-brand-soft text-brand' },
+                    { label: t(lang, 'importSummaryRejected'), value: preview.rejectedRecords.length, cls: 'bg-danger-soft text-danger' },
+                    { label: t(lang, 'importSummaryConflicts'), value: preview.conflicts.length, cls: 'bg-exp-soft text-exp' },
+                  ].map((s) => (
+                    <div key={s.label} className={`rounded-xl px-3 py-2.5 ${s.cls}`}>
+                      <div className="text-[10.5px] font-semibold opacity-80 leading-tight">{s.label}</div>
+                      <div className="font-num text-[18px] font-semibold mt-0.5">{s.value}</div>
                     </div>
-                    {preview.checksumStatus === 'mismatch' && (
-                      <div>{renderChecksumIndicator('mismatch')}</div>
-                    )}
-                  </div>
-                </div>
-                {renderRejectedList(preview.rejectedRecords)}
-              </div>
-            )}
-
-            {preview && preview.valid && (
-              <div className="rounded-xl bg-[#F3F5F3] dark:bg-[#0F1513] border border-[#E3E7E4] dark:border-[#26312E] p-3.5 space-y-3">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#059669] dark:text-emerald-400">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>{t(lang, 'previewBackupTitle')}</span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span className="font-bold text-[#131B18] dark:text-[#E5EBE8]">
-                      {getSourceFormatLabel(preview)}
-                    </span>
-                    <span aria-hidden="true" className="text-[#94A29C]">·</span>
-                    {renderChecksumIndicator(preview.checksumStatus)}
-                  </div>
-                </div>
-
-                {preview.checksumStatus === 'valid' && (
-                  <p className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                    {t(lang, 'checksumNote')}
-                  </p>
-                )}
-                <p className="text-[11px] text-[#5C6863] dark:text-[#94A29C] leading-relaxed">
-                  {t(lang, 'checksumLimitNote')}
-                </p>
-
-                <div className="flex flex-wrap gap-2 text-[11px] font-bold">
-                  <span className="rounded-md bg-[#ECFDF5] dark:bg-emerald-500/15 text-[#047857] dark:text-emerald-300 px-2 py-1">
-                    {t(lang, 'importSummaryAccepted')}: <span className="font-num">{totalValidInPreview}</span>
-                  </span>
-                  <span className="rounded-md bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 px-2 py-1">
-                    {t(lang, 'importSummaryRejected')}: <span className="font-num">{preview.rejectedRecords.length}</span>
-                  </span>
-                  <span className="rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 px-2 py-1">
-                    {t(lang, 'importSummaryConflicts')}: <span className="font-num">{preview.conflicts.length}</span>
-                  </span>
+                  ))}
                 </div>
 
                 {isValidLogoDataUrl(preview.payload?.data.settings?.pharmacyLogo) && (
-                  <div className="flex items-center gap-2 text-[11px] font-semibold text-[#059669] dark:text-emerald-400">
-                    <ImageIcon className="w-3.5 h-3.5 shrink-0" />
+                  <div className="flex items-center gap-2 text-[12px] font-semibold text-brand">
+                    <ImageIcon className="w-4 h-4 shrink-0" />
                     <span>{t(lang, 'backupIncludesLogoNotice')}</span>
                   </div>
                 )}
 
                 {preview.detectedKeys && preview.detectedKeys.length > 0 && (
-                  <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
+                  <div className="text-[11.5px] text-muted">
                     <span className="font-semibold">{t(lang, 'detectedKeysLabel')}: </span>
                     <span dir="ltr" className="font-num break-all">
                       {preview.detectedKeys.join(', ')}
@@ -822,27 +794,22 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                 )}
 
                 {preview.unrecognizedKeys && preview.unrecognizedKeys.length > 0 && (
-                  <div className="rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-2.5 py-1.5 text-[11px] text-amber-800 dark:text-amber-300">
+                  <Notice tone="warn">
                     <span className="font-semibold">{t(lang, 'unrecognizedKeysWarn')}: </span>
                     <span dir="ltr" className="font-num">
                       {preview.unrecognizedKeys.join(', ')}
                     </span>
-                  </div>
+                  </Notice>
                 )}
 
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {DISPLAY_SECTION_ORDER.map((key) => (
-                    <div
-                      key={key}
-                      className="p-2.5 rounded-lg bg-white dark:bg-[#131917] border border-[#E3E7E4] dark:border-[#26312E]"
-                    >
-                      <div className="text-[#5C6863] dark:text-[#94A29C]">
-                        {t(lang, SECTION_LABEL_KEYS[key])}
-                      </div>
-                      <div className="font-bold font-num mt-0.5 flex items-center justify-between gap-1">
-                        <span>{preview.counts[key]}</span>
+                    <div key={key} className="px-3 py-2.5 rounded-xl bg-surface-2">
+                      <div className="text-[11px] text-muted leading-tight">{t(lang, SECTION_LABEL_KEYS[key])}</div>
+                      <div className="mt-1 flex items-center justify-between gap-1">
+                        <span className="font-num text-[16px] font-semibold text-ink">{preview.counts[key]}</span>
                         {preview.duplicates[key] > 0 && (
-                          <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                          <span className="text-[10px] font-semibold text-exp">
                             {preview.duplicates[key]} {t(lang, 'duplicateBadge')}
                           </span>
                         )}
@@ -851,49 +818,28 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                   ))}
                 </div>
 
-                <div className="rounded-lg bg-white dark:bg-[#131917] border border-[#E3E7E4] dark:border-[#26312E] p-2.5 space-y-1.5 text-xs">
-                  <div className="font-bold text-[#131B18] dark:text-white text-[11px]">
-                    {t(lang, 'previewTotalsTitle')}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
-                    <div className="flex justify-between gap-1">
-                      <span className="text-[#5C6863] dark:text-[#94A29C]">
-                        {t(lang, 'cashSalesResult')}:
-                      </span>
-                      <span dir="ltr" className="font-bold font-num text-[#059669] dark:text-emerald-400">
-                        {formatMoney(preview.totals.cashSales)} {cur}
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-1">
-                      <span className="text-[#5C6863] dark:text-[#94A29C]">
-                        {t(lang, 'totalExpenses')}:
-                      </span>
-                      <span dir="ltr" className="font-bold font-num">
-                        {formatMoney(preview.totals.expenses)} {cur}
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-1">
-                      <span className="text-[#5C6863] dark:text-[#94A29C]">
-                        {t(lang, 'bankAppsTotalLabel')}:
-                      </span>
-                      <span dir="ltr" className="font-bold font-num">
-                        {formatMoney(preview.totals.bankApps)} {cur}
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-1">
-                      <span className="text-[#5C6863] dark:text-[#94A29C]">
-                        {t(lang, 'sectionEmployeePayments')}:
-                      </span>
-                      <span dir="ltr" className="font-bold font-num">
-                        {formatMoney(preview.totals.employeePayments)} {cur}
-                      </span>
-                    </div>
+                <div className="rounded-xl border border-line-soft">
+                  <div className="px-3.5 py-2 text-[11.5px] font-semibold text-ink border-b border-line-soft">{t(lang, 'previewTotalsTitle')}</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 divide-line-soft">
+                    {[
+                      { label: t(lang, 'cashSalesResult'), value: preview.totals.cashSales, cls: 'text-brand' },
+                      { label: t(lang, 'totalExpenses'), value: preview.totals.expenses, cls: 'text-exp' },
+                      { label: t(lang, 'bankAppsTotalLabel'), value: preview.totals.bankApps, cls: 'text-bank' },
+                      { label: t(lang, 'sectionEmployeePayments'), value: preview.totals.employeePayments, cls: 'text-ink' },
+                    ].map((row) => (
+                      <div key={row.label} className="flex justify-between items-center gap-2 px-3.5 py-2 text-[12px]">
+                        <span className="text-muted">{row.label}</span>
+                        <span dir="ltr" className={`font-num font-semibold ${row.cls}`}>
+                          {formatMoney(row.value)} {cur}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
                 {preview.nameCollisionWarnings && preview.nameCollisionWarnings.length > 0 && (
-                  <div className="rounded-lg bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 p-2.5 text-[11px] text-teal-900 dark:text-teal-200 space-y-1">
-                    <div className="font-bold">{t(lang, 'nameCollisionWarn')}</div>
+                  <div className="rounded-xl bg-bank-soft p-3 text-[12px] text-bank-ink space-y-1">
+                    <div className="font-semibold">{t(lang, 'nameCollisionWarn')}</div>
                     <ul className="list-disc ps-4">
                       {preview.nameCollisionWarnings.map((name, i) => (
                         <li key={`${name}-${i}`}>{name}</li>
@@ -903,36 +849,35 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                 )}
 
                 {preview.conflicts.length > 0 && (
-                  <div className="rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-800 p-3 space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-300">
+                  <div className="rounded-2xl bg-exp-soft p-3.5 space-y-2.5">
+                    <div className="flex items-center gap-2 text-[12.5px] font-semibold text-exp">
                       <AlertTriangle className="w-4 h-4 shrink-0" />
                       <span>
-                        {t(lang, 'conflictsTitle')} ({preview.conflicts.length})
+                        {t(lang, 'conflictsTitle')} (<span className="font-num">{preview.conflicts.length}</span>)
                       </span>
                     </div>
-                    <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
-                      {t(lang, 'conflictsDesc')}
-                    </p>
-                    <div className="max-h-36 overflow-y-auto space-y-1.5 text-[11px]">
+                    <p className="text-[11.5px] text-ink-2 leading-relaxed">{t(lang, 'conflictsDesc')}</p>
+                    <div className="max-h-40 overflow-y-auto space-y-1.5 text-[11.5px]">
                       {preview.conflicts.map((c, idx) => (
-                        <div
-                          key={`${c.section}-${c.identifier}-${idx}`}
-                          className="rounded-lg bg-white/85 dark:bg-[#131917] border border-amber-200 dark:border-amber-900 px-2.5 py-1.5 space-y-0.5"
-                        >
-                          <div className="font-bold flex items-center justify-between gap-2 text-amber-900 dark:text-amber-200">
+                        <div key={`${c.section}-${c.identifier}-${idx}`} className="rounded-xl bg-surface px-3 py-2 space-y-0.5">
+                          <div className="font-semibold flex items-center justify-between gap-2 text-ink">
                             <span>{t(lang, SECTION_LABEL_KEYS[c.section])}</span>
-                            <span dir="ltr" className="font-num">
+                            <span dir="ltr" className="font-num text-muted">
                               {formatDateDisplay(c.date)}
                               {c.appId ? ` · ${c.appId}` : ''}
                             </span>
                           </div>
-                          <div className="text-[#131B18] dark:text-[#D5DDD9]">
+                          <div className="text-ink-2">
                             <span className="font-semibold">{t(lang, 'existingValueLabel')}: </span>
-                            <span dir="ltr" className="font-num">{c.existingSummary}</span>
+                            <span dir="ltr" className="font-num">
+                              {c.existingSummary}
+                            </span>
                           </div>
-                          <div className="text-[#131B18] dark:text-[#D5DDD9]">
+                          <div className="text-ink-2">
                             <span className="font-semibold">{t(lang, 'incomingValueLabel')}: </span>
-                            <span dir="ltr" className="font-num">{c.incomingSummary}</span>
+                            <span dir="ltr" className="font-num">
+                              {c.incomingSummary}
+                            </span>
                           </div>
                         </div>
                       ))}
@@ -943,171 +888,141 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                 {renderRejectedList(preview.rejectedRecords)}
 
                 {hasRejectedInPreview && restoreMode !== 'inspect' && (
-                  <label className="flex items-start gap-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-2.5 text-xs cursor-pointer">
+                  <label className="flex items-start gap-2.5 rounded-2xl bg-exp-soft p-3.5 text-[12.5px] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={partialConsent}
                       onChange={(e) => setPartialConsent(e.target.checked)}
-                      className="mt-0.5 shrink-0"
+                      className="mt-0.5 w-[18px] h-[18px] shrink-0 accent-[var(--c-exp)]"
                     />
-                    <span className="font-semibold text-amber-900 dark:text-amber-200 leading-snug">
-                      {t(lang, 'partialImportConsent')}
-                    </span>
+                    <span className="font-semibold text-ink leading-snug">{t(lang, 'partialImportConsent')}</span>
                   </label>
                 )}
 
-                {totalValidInPreview === 0 && (
-                  <div className="rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-2.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
-                    {t(lang, 'noRecordsToImport')}
-                  </div>
-                )}
+                {totalValidInPreview === 0 && <Notice tone="warn">{t(lang, 'noRecordsToImport')}</Notice>}
 
-                <div className="space-y-2 pt-1 text-xs">
-                  <label className="flex items-start gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="restoreMode"
-                      checked={restoreMode === 'inspect'}
-                      onChange={() => setRestoreMode('inspect')}
-                      className="mt-0.5 shrink-0"
-                    />
-                    <span className="font-semibold text-[#131B18] dark:text-[#E5EBE8] leading-snug">
-                      {t(lang, 'restoreModeInspect')}
-                    </span>
-                  </label>
-                  <label className="flex items-start gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="restoreMode"
-                      checked={restoreMode === 'merge'}
-                      onChange={() => setRestoreMode('merge')}
-                      className="mt-0.5 shrink-0"
-                    />
-                    <span className="font-semibold leading-snug">{t(lang, 'restoreModeMerge')}</span>
-                  </label>
-                  <label className="flex items-start gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="restoreMode"
-                      checked={restoreMode === 'replace'}
-                      onChange={() => setRestoreMode('replace')}
-                      className="mt-0.5 shrink-0"
-                    />
-                    <span className="font-semibold text-amber-700 dark:text-amber-400 leading-snug">
-                      {t(lang, 'restoreModeReplace')}
-                    </span>
-                  </label>
+                <div role="radiogroup" className="grid grid-cols-1 gap-2">
+                  {(
+                    [
+                      { mode: 'inspect', label: t(lang, 'restoreModeInspect'), Icon: Eye, tone: 'ink' },
+                      { mode: 'merge', label: t(lang, 'restoreModeMerge'), Icon: CheckCircle2, tone: 'brand' },
+                      { mode: 'replace', label: t(lang, 'restoreModeReplace'), Icon: AlertTriangle, tone: 'exp' },
+                    ] as const
+                  ).map(({ mode, label, Icon, tone }) => {
+                    const active = restoreMode === mode;
+                    const activeCls =
+                      tone === 'exp' ? 'border-exp bg-exp-soft' : tone === 'brand' ? 'border-brand bg-brand-soft' : 'border-ink bg-surface-2';
+                    const iconCls = tone === 'exp' ? 'text-exp' : tone === 'brand' ? 'text-brand' : 'text-ink';
+                    return (
+                      <label
+                        key={mode}
+                        className={`flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-colors ${
+                          active ? activeCls : 'border-line hover:border-line-strong'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="restoreMode"
+                          checked={active}
+                          onChange={() => setRestoreMode(mode)}
+                          className="mt-0.5 w-[18px] h-[18px] shrink-0 accent-[var(--c-ink)]"
+                        />
+                        <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${iconCls}`} />
+                        <span className={`text-[12.5px] font-semibold leading-snug ${mode === 'replace' ? 'text-exp' : 'text-ink'}`}>{label}</span>
+                      </label>
+                    );
+                  })}
                 </div>
 
                 {restoreMode === 'inspect' ? (
-                  <button
-                    type="button"
-                    onClick={() => setInspectReport(preview)}
-                    className="w-full h-[44px] rounded-xl bg-[#18221E] hover:bg-[#23312C] dark:bg-[#23312C] dark:hover:bg-[#2D3E38] text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors"
-                  >
-                    <Eye className="w-4 h-4 text-[#10B981]" />
-                    <span>{t(lang, 'runInspectBtn')}</span>
-                  </button>
+                  <Button variant="night" size="lg" block onClick={() => setInspectReport(preview)}>
+                    <Eye className="w-[18px] h-[18px] text-accent" />
+                    {t(lang, 'runInspectBtn')}
+                  </Button>
                 ) : (
-                  <button
-                    type="button"
-                    disabled={restoring || !canConfirmRestore}
-                    onClick={() => setConfirmRestoreOpen(true)}
-                    className="w-full h-[44px] rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors"
-                  >
-                    {restoring && <Loader2 className="w-4 h-4 animate-spin" />}
-                    <span>{t(lang, 'confirmRestoreBtn')}</span>
-                  </button>
+                  <Button size="lg" block disabled={restoring || !canConfirmRestore} onClick={() => setConfirmRestoreOpen(true)}>
+                    {restoring && <Loader2 className="w-[18px] h-[18px] animate-spin" />}
+                    {t(lang, 'confirmRestoreBtn')}
+                  </Button>
                 )}
 
                 {inspectReport && restoreMode === 'inspect' && (
-                  <div className="rounded-xl bg-white dark:bg-[#131917] border border-emerald-200 dark:border-emerald-700/40 p-3 space-y-1.5 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-[#059669] dark:text-emerald-400">{t(lang, 'inspectReportTitle')}</span>
+                  <div className="rounded-2xl bg-surface-2 p-3.5 space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-[13px] font-semibold text-ink">{t(lang, 'inspectReportTitle')}</span>
                       {renderChecksumIndicator(inspectReport.checksumStatus)}
                     </div>
-                    <p className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                      {t(lang, 'inspectNoWritesNotice')}
-                    </p>
-                    <div className="flex flex-wrap gap-3 text-[11px] font-num pt-1">
-                      <span>
-                        {t(lang, 'recordsCountLabel')}:{' '}
-                        {Object.values(inspectReport.counts).reduce((a, b) => a + b, 0)}
-                      </span>
-                      <span>
-                        {t(lang, 'duplicateBadge')}:{' '}
-                        {Object.values(inspectReport.duplicates).reduce((a, b) => a + b, 0)}
-                      </span>
-                      <span>
-                        {t(lang, 'skippedConflictsLabel')}: {inspectReport.conflicts.length}
-                      </span>
-                      <span>
-                        {t(lang, 'rejectedCountLabel')}: {inspectReport.rejectedRecords.length}
-                      </span>
+                    <p className="text-[11.5px] text-muted">{t(lang, 'inspectNoWritesNotice')}</p>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                      {[
+                        { label: t(lang, 'recordsCountLabel'), value: Object.values(inspectReport.counts).reduce((a, b) => a + b, 0) },
+                        { label: t(lang, 'duplicateBadge'), value: Object.values(inspectReport.duplicates).reduce((a, b) => a + b, 0) },
+                        { label: t(lang, 'skippedConflictsLabel'), value: inspectReport.conflicts.length },
+                        { label: t(lang, 'rejectedCountLabel'), value: inspectReport.rejectedRecords.length },
+                      ].map((s) => (
+                        <div key={s.label} className="rounded-xl bg-surface px-3 py-2">
+                          <div className="text-[10.5px] text-muted leading-tight">{s.label}</div>
+                          <div className="font-num text-[15px] font-semibold text-ink mt-0.5">{s.value}</div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
               </div>
-            )}
+            </div>
+          )}
 
-            {importReport && (
-              <div className="rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-700/40 p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#047857] dark:text-emerald-300">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>{t(lang, 'importReportTitle')}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-[11px]">
-                    <span className="font-semibold text-[#5C6863] dark:text-[#94A29C]">
-                      {getSourceFormatLabel(importReport)}
-                    </span>
-                    <span aria-hidden="true" className="text-[#94A29C]">·</span>
-                    {renderChecksumIndicator(importReport.checksumStatus)}
-                  </div>
+          {importReport && (
+            <div className="rounded-2xl bg-brand-soft p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2 text-[13.5px] font-semibold text-brand">
+                  <CheckCircle2 className="w-[18px] h-[18px] shrink-0" />
+                  <span>{t(lang, 'importReportTitle')}</span>
                 </div>
+                <div className="flex items-center gap-2 text-[11px]">
+                  <span className="font-semibold text-muted">{getSourceFormatLabel(importReport)}</span>
+                  <span aria-hidden="true" className="text-faint">
+                    ·
+                  </span>
+                  {renderChecksumIndicator(importReport.checksumStatus)}
+                </div>
+              </div>
 
-                {importReport.skippedConflicts > 0 && (
-                  <div className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
-                    {t(lang, 'skippedConflictsLabel')}:{' '}
-                    <span className="font-num">{importReport.skippedConflicts}</span>
-                  </div>
-                )}
+              {importReport.skippedConflicts > 0 && (
+                <div className="text-[12px] font-semibold text-exp">
+                  {t(lang, 'skippedConflictsLabel')}: <span className="font-num">{importReport.skippedConflicts}</span>
+                </div>
+              )}
 
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  {DISPLAY_SECTION_ORDER.map((key) => (
-                    <div
-                      key={key}
-                      className="p-2 rounded-lg bg-white dark:bg-[#131917] border border-[#E3E7E4] dark:border-[#26312E]"
-                    >
-                      <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C]">
-                        {t(lang, SECTION_LABEL_KEYS[key])}
-                      </div>
-                      <div className="font-bold font-num mt-0.5 text-[11px] flex items-center justify-between">
-                        <span className="text-[#059669] dark:text-emerald-400">
-                          {t(lang, 'transferredLabel')}: {importReport.imported[key]}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {DISPLAY_SECTION_ORDER.map((key) => (
+                  <div key={key} className="px-3 py-2.5 rounded-xl bg-surface">
+                    <div className="text-[11px] text-muted leading-tight">{t(lang, SECTION_LABEL_KEYS[key])}</div>
+                    <div className="mt-1 text-[11.5px] font-semibold font-num flex flex-col gap-0.5">
+                      <span className="text-brand">
+                        {t(lang, 'transferredLabel')}: {importReport.imported[key]}
+                      </span>
+                      {importReport.skippedDuplicates[key] > 0 && (
+                        <span className="text-exp">
+                          {t(lang, 'skippedDuplicatesLabel')}: {importReport.skippedDuplicates[key]}
                         </span>
-                        {importReport.skippedDuplicates[key] > 0 && (
-                          <span className="text-amber-600 dark:text-amber-400">
-                            {t(lang, 'skippedDuplicatesLabel')}: {importReport.skippedDuplicates[key]}
-                          </span>
-                        )}
-                      </div>
+                      )}
                     </div>
-                  ))}
-                </div>
-
-                {importReport.rejected.length > 0 && (
-                  <div className="pt-1">
-                    <div className="text-xs font-bold text-red-700 dark:text-red-300 mb-1.5">
-                      {t(lang, 'rejectedCountLabel')}: {importReport.rejected.length}
-                    </div>
-                    {renderRejectedList(importReport.rejected)}
                   </div>
-                )}
+                ))}
               </div>
-            )}
-          </div>
-        </FintechCard>
+
+              {importReport.rejected.length > 0 && (
+                <div className="pt-1">
+                  <div className="text-[12px] font-semibold text-danger mb-1.5">
+                    {t(lang, 'rejectedCountLabel')}: {importReport.rejected.length}
+                  </div>
+                  {renderRejectedList(importReport.rejected)}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
       </div>
 
       <ConfirmDialog

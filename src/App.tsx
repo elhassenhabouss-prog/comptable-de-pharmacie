@@ -101,18 +101,22 @@ function guessInitialLang(): Lang {
 
 const LoadingSkeleton: React.FC = () => (
   <div className="space-y-4 py-6" aria-busy="true">
-    <div className="h-36 rounded-2xl bg-[#EAECE9] dark:bg-[#19211E] animate-pulse" />
+    <div className="h-36 rounded-2xl bg-surface-3 dark:bg-surface-2 animate-pulse" />
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <div className="h-24 rounded-2xl bg-[#EAECE9] dark:bg-[#19211E] animate-pulse" />
-      <div className="h-24 rounded-2xl bg-[#EAECE9] dark:bg-[#19211E] animate-pulse" />
-      <div className="h-24 rounded-2xl bg-[#EAECE9] dark:bg-[#19211E] animate-pulse" />
+      <div className="h-24 rounded-2xl bg-surface-3 dark:bg-surface-2 animate-pulse" />
+      <div className="h-24 rounded-2xl bg-surface-3 dark:bg-surface-2 animate-pulse" />
+      <div className="h-24 rounded-2xl bg-surface-3 dark:bg-surface-2 animate-pulse" />
     </div>
-    <div className="h-56 rounded-2xl bg-[#EAECE9] dark:bg-[#19211E] animate-pulse" />
+    <div className="h-56 rounded-2xl bg-surface-3 dark:bg-surface-2 animate-pulse" />
   </div>
 );
 
 export default function App() {
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('daily');
+  // Each section opens at its top (navigation keeps no stale scroll offset).
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [activeScreen]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [dataset, setDataset] = useState<FullDataset>(EMPTY_DATASET);

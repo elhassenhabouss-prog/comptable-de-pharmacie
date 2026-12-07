@@ -5,13 +5,13 @@ import {
   CalendarDays,
   CreditCard,
   Download,
-  FileSpreadsheet,
+  FileText,
   Globe,
   HardDriveDownload,
-  Home,
-  Menu,
+  House,
+  LayoutGrid,
   Moon,
-  Settings,
+  Settings2,
   ShieldAlert,
   Sun,
   Users,
@@ -40,71 +40,22 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-const PharmacyBrandLogo: React.FC<{ size?: number }> = ({ size = 32 }) => {
-  const uid = React.useId().replace(/:/g, '');
-  const bgId = `phBg-${uid}`;
-  const glowId = `phGlow-${uid}`;
-  const ivoryId = `phIvory-${uid}`;
-  const mintId = `phMint-${uid}`;
-  const goldId = `phGold-${uid}`;
+type IconType = React.ComponentType<{ className?: string; strokeWidth?: number }>;
 
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 512 512"
-      className="shrink-0"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={bgId} x1="0.06" y1="0.04" x2="0.94" y2="0.96">
-          <stop offset="0%" stopColor="#0E4D4B" />
-          <stop offset="50%" stopColor="#072D30" />
-          <stop offset="100%" stopColor="#03161A" />
-        </linearGradient>
-        <radialGradient id={glowId} cx="0.28" cy="0.2" r="0.72">
-          <stop offset="0%" stopColor="#2DD4BF" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#2DD4BF" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={ivoryId} x1="0" y1="0" x2="0.35" y2="1">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#E2F7F0" />
-        </linearGradient>
-        <linearGradient id={mintId} x1="0.1" y1="0.9" x2="0.9" y2="0.1">
-          <stop offset="0%" stopColor="#059669" />
-          <stop offset="55%" stopColor="#10B981" />
-          <stop offset="100%" stopColor="#5EEAD4" />
-        </linearGradient>
-        <linearGradient id={goldId} x1="0" y1="1" x2="0.2" y2="0">
-          <stop offset="0%" stopColor="#D97706" />
-          <stop offset="52%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#FDE68A" />
-        </linearGradient>
-      </defs>
-      <rect width="512" height="512" rx="116" fill={`url(#${bgId})`} />
-      <rect width="512" height="512" rx="116" fill={`url(#${glowId})`} />
-      <path
-        d="M204 108 A26 26 0 0 1 230 82 L282 82 A26 26 0 0 1 308 108 L308 176 A14 14 0 0 1 294 190 L218 190 A14 14 0 0 1 204 176 Z"
-        fill={`url(#${ivoryId})`}
-      />
-      <path
-        d="M108 204 L176 204 A14 14 0 0 1 190 218 L190 294 A14 14 0 0 1 176 308 L108 308 A26 26 0 0 1 82 282 L82 230 A26 26 0 0 1 108 204 Z"
-        fill={`url(#${ivoryId})`}
-      />
-      <path
-        d="M218 322 L294 322 A14 14 0 0 1 308 336 L308 404 A26 26 0 0 1 282 430 L230 430 A26 26 0 0 1 204 404 L204 336 A14 14 0 0 1 218 322 Z"
-        fill={`url(#${mintId})`}
-      />
-      <path
-        d="M336 204 L404 204 A26 26 0 0 1 430 230 L430 282 A26 26 0 0 1 404 308 L336 308 A14 14 0 0 1 322 294 L322 218 A14 14 0 0 1 336 204 Z"
-        fill={`url(#${mintId})`}
-      />
-      <rect x="208" y="266" width="24" height="40" rx="8" fill={`url(#${goldId})`} />
-      <rect x="244" y="238" width="24" height="68" rx="8" fill={`url(#${goldId})`} />
-      <rect x="280" y="206" width="24" height="100" rx="8" fill={`url(#${goldId})`} />
-    </svg>
-  );
-};
+/** Brand mark: a pharmacy cross whose lower arm becomes rising ledger bars. */
+export const BrandMark: React.FC<{ size?: number; className?: string }> = ({ size = 36, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className={`shrink-0 ${className}`}>
+    <rect width="48" height="48" rx="14" fill="#16181B" />
+    <rect x="19" y="9" width="10" height="30" rx="3" fill="#F3F0E9" />
+    <rect x="9" y="19" width="30" height="10" rx="3" fill="#F3F0E9" />
+    <rect x="19" y="29" width="10" height="10" rx="3" fill="#3CC48E" />
+    <rect x="31" y="31" width="4" height="8" rx="1.5" fill="#F2BE5F" />
+    <rect x="36" y="27" width="4" height="12" rx="1.5" fill="#F2BE5F" opacity="0.85" />
+  </svg>
+);
+
+/** Kept for components that import the old name. */
+export const PharmacyBrandLogo: React.FC<{ size?: number }> = ({ size = 32 }) => <BrandMark size={size} />;
 
 export const AppShell: React.FC<AppShellProps> = ({
   activeScreen,
@@ -119,37 +70,28 @@ export const AppShell: React.FC<AppShellProps> = ({
   storageProtected = null,
   children,
 }) => {
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const isOnline = useOnlineStatus();
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
 
-  const bottomTabs: Array<{
-    id: ActiveScreen;
-    shortLabel: string;
-    fullLabel: string;
-    icon: React.ComponentType<{ className?: string }>;
-  }> = [
-    { id: 'daily', shortLabel: t(lang, 'navDaily'), fullLabel: t(lang, 'dailyTitle'), icon: Home },
-    { id: 'daysLog', shortLabel: t(lang, 'navDaysLogShort'), fullLabel: t(lang, 'daysLogTitle'), icon: CalendarDays },
-    { id: 'banking', shortLabel: t(lang, 'navBankingShort'), fullLabel: t(lang, 'bankingTitle'), icon: CreditCard },
-    { id: 'analytics', shortLabel: t(lang, 'navAnalytics'), fullLabel: t(lang, 'analyticsTitle'), icon: BarChart3 },
+  const primary: Array<{ id: ActiveScreen; short: string; full: string; icon: IconType }> = [
+    { id: 'daily', short: t(lang, 'navDaily'), full: t(lang, 'dailyTitle'), icon: House },
+    { id: 'daysLog', short: t(lang, 'navDaysLogShort'), full: t(lang, 'daysLogTitle'), icon: CalendarDays },
+    { id: 'banking', short: t(lang, 'navBankingShort'), full: t(lang, 'bankingTitle'), icon: CreditCard },
+    { id: 'analytics', short: t(lang, 'navAnalytics'), full: t(lang, 'analyticsTitle'), icon: BarChart3 },
   ];
 
-  const drawerItems: Array<{
-    id: ActiveScreen;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-  }> = [
+  const secondary: Array<{ id: ActiveScreen; label: string; icon: IconType }> = [
     { id: 'employees', label: t(lang, 'navEmployees'), icon: Users },
     { id: 'partners', label: t(lang, 'navPartners'), icon: BookOpen },
-    { id: 'reports', label: t(lang, 'navReports'), icon: FileSpreadsheet },
-    { id: 'pharmacySettings', label: t(lang, 'navPharmacySettings'), icon: Settings },
+    { id: 'reports', label: t(lang, 'navReports'), icon: FileText },
+    { id: 'pharmacySettings', label: t(lang, 'navPharmacySettings'), icon: Settings2 },
     { id: 'backup', label: t(lang, 'navBackup'), icon: HardDriveDownload },
   ];
 
-  const screenTitleMap: Record<ActiveScreen, string> = {
-    daily: t(lang, 'appName'),
+  const screenTitle: Record<ActiveScreen, string> = {
+    daily: t(lang, 'dailyTitle'),
     daysLog: t(lang, 'daysLogTitle'),
     banking: t(lang, 'bankingTitle'),
     analytics: t(lang, 'analyticsTitle'),
@@ -160,37 +102,45 @@ export const AppShell: React.FC<AppShellProps> = ({
     backup: t(lang, 'backupTitle'),
   };
 
-  const handleSelectScreen = (screen: ActiveScreen) => {
+  const groupOps = lang === 'ar' ? 'العمليات اليومية' : 'Opérations';
+  const groupMgmt = lang === 'ar' ? 'الإدارة والتقارير' : 'Gestion & rapports';
+  const moreLabel = lang === 'ar' ? 'المزيد' : 'Plus';
+  const allSections = lang === 'ar' ? 'كل الأقسام' : 'Toutes les sections';
+  const inSecondary = secondary.some((s) => s.id === activeScreen);
+
+  const go = (screen: ActiveScreen) => {
     onNavigate(screen);
-    setDrawerOpen(false);
+    setSheetOpen(false);
   };
 
-  const renderInstallButton = (compact = false) => {
+  const themeLabel = theme === 'dark' ? t(lang, 'toggleThemeLight') : t(lang, 'toggleThemeDark');
+
+  const installButton = (variant: 'rail' | 'bar' | 'sheet') => {
     if (isInstalled) return null;
     if (isInstallable) {
+      const cls =
+        variant === 'bar'
+          ? 'h-9 px-3 rounded-xl text-xs bg-night text-white'
+          : 'w-full h-11 px-3.5 rounded-[14px] text-[13px] bg-night text-white';
       return (
         <button
           type="button"
           onClick={() => void install()}
-          className={`flex items-center justify-center gap-2 rounded-xl font-semibold transition-all active:scale-[0.985] whitespace-nowrap shrink-0 ${
-            compact
-              ? 'min-h-[36px] px-2.5 py-1 text-xs bg-[#059669] text-white hover:bg-[#047857]'
-              : 'w-full min-h-[44px] px-3.5 py-2 text-xs bg-[#059669] text-white hover:bg-[#047857]'
-          }`}
+          className={`inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap active:scale-[0.98] transition-transform ${cls}`}
         >
           <Download className="w-4 h-4 shrink-0" />
           <span>{t(lang, 'installApp')}</span>
         </button>
       );
     }
-    if (isIOS && !compact) {
+    if (isIOS && variant !== 'bar') {
       return (
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl border border-[#E3E7E4] dark:border-[#26312E] px-3.5 py-2 text-xs font-semibold text-[#131B18] dark:text-[#F1F5F3] hover:bg-[#F3F5F3] dark:hover:bg-[#1A2220] active:scale-[0.985] transition-all"
+          className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-[14px] border border-line-strong text-[13px] font-semibold text-ink hover:bg-surface-2 transition-colors"
         >
-          <Download className="w-4 h-4 shrink-0 text-[#059669] dark:text-emerald-400" />
+          <Download className="w-4 h-4 shrink-0 text-brand" />
           <span>{t(lang, 'installIOS')}</span>
         </button>
       );
@@ -198,212 +148,152 @@ export const AppShell: React.FC<AppShellProps> = ({
     return null;
   };
 
-  const SidebarContent = (
-    <div className="flex flex-col h-full bg-white dark:bg-[#131917] text-[#131B18] dark:text-[#F1F5F3] border-e border-[#E3E7E4] dark:border-[#26312E]">
-      {/* Clean Warm Brand Header */}
-      <div className="px-4 py-4 border-b border-[#EDF0ED] dark:border-[#222D2A] flex items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <PharmacyBrandLogo size={34} />
+  const railItem = (id: ActiveScreen, label: string, Icon: IconType) => {
+    const active = activeScreen === id;
+    return (
+      <button
+        key={id}
+        type="button"
+        onClick={() => go(id)}
+        aria-current={active ? 'page' : undefined}
+        className={`group w-full h-11 flex items-center gap-3 px-3 rounded-[14px] text-[13.5px] font-medium transition-colors ${
+          active ? 'bg-night text-white shadow-[0_8px_20px_-12px_rgba(22,24,27,0.6)]' : 'text-ink-2 hover:bg-surface-3/70'
+        }`}
+      >
+        <Icon
+          strokeWidth={active ? 2.1 : 1.8}
+          className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-emerald-400' : 'text-muted group-hover:text-ink'}`}
+        />
+        <span className="truncate">{label}</span>
+      </button>
+    );
+  };
+
+  const statusIcons = (
+    <>
+      {storageProtected === false && (
+        <button
+          type="button"
+          onClick={() => onNavigate('backup')}
+          className="w-10 h-10 flex items-center justify-center rounded-xl text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10"
+          aria-label={t(lang, 'storageTitle')}
+          title={t(lang, 'storageTitle')}
+        >
+          <ShieldAlert className="w-[18px] h-[18px]" />
+        </button>
+      )}
+      {!isOnline && (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 dark:bg-amber-500/10 px-2.5 h-8 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+          <WifiOff className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">{lang === 'ar' ? 'دون إنترنت' : 'Hors ligne'}</span>
+        </span>
+      )}
+    </>
+  );
+
+  return (
+    <div className="min-h-screen flex bg-canvas text-ink overflow-x-hidden">
+      {/* ===== Desktop rail ===== */}
+      <aside className="hidden lg:flex w-[268px] shrink-0 sticky top-0 h-screen flex-col border-e border-line bg-surface-2/60 dark:bg-surface/40">
+        <div className="px-5 pt-6 pb-5 flex items-center gap-3">
+          <BrandMark size={42} />
           <div className="min-w-0">
-            <div className="text-sm font-bold text-[#131B18] dark:text-[#F1F5F3] truncate">
-              محاسب الصيدلية
-            </div>
-            <div className="text-[11px] text-[#5C6863] dark:text-[#94A29C] truncate">
+            <div className="text-[15px] font-semibold text-ink leading-tight truncate">محاسب الصيدلية</div>
+            <div className="text-[11px] text-muted mt-0.5 truncate" dir="ltr">
               Comptable de Pharmacie
             </div>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setDrawerOpen(false)}
-          className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#5C6863] dark:text-[#94A29C] hover:bg-[#F3F5F3] dark:hover:bg-[#1A2220] shrink-0"
-          aria-label={t(lang, 'close')}
-        >
-          <X className="w-5 h-5" />
-        </button>
-      </div>
 
-      {/* Navigation Lists */}
-      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
-        {/* Desktop Primary Links */}
-        <div className="hidden lg:block space-y-1">
-          {bottomTabs.map((item) => {
-            const Icon = item.icon;
-            const active = activeScreen === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectScreen(item.id)}
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors ${
-                  active
-                    ? 'bg-[#ECFDF5] text-[#047857] dark:bg-emerald-500/15 dark:text-emerald-300'
-                    : 'text-[#131B18] dark:text-[#D5DDD9] hover:bg-[#F3F5F3] dark:hover:bg-[#1A2220]'
-                }`}
-              >
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    active ? 'text-[#059669] dark:text-emerald-400' : 'text-[#5C6863] dark:text-[#94A29C]'
-                  }`}
-                />
-                <span className="truncate">{item.fullLabel}</span>
-              </button>
-            );
-          })}
+        <nav className="flex-1 overflow-y-auto px-3.5 pb-4 space-y-6">
+          <div>
+            <div className="ph-eyebrow px-3 pb-2">{groupOps}</div>
+            <div className="space-y-1">{primary.map((p) => railItem(p.id, p.full, p.icon))}</div>
+          </div>
+          <div>
+            <div className="ph-eyebrow px-3 pb-2">{groupMgmt}</div>
+            <div className="space-y-1">{secondary.map((s) => railItem(s.id, s.label, s.icon))}</div>
+          </div>
+        </nav>
+
+        <div className="p-3.5 border-t border-line space-y-1">
+          <button
+            type="button"
+            onClick={onToggleLang}
+            className="w-full h-10 flex items-center gap-3 px-3 rounded-xl text-[13px] font-medium text-ink-2 hover:bg-surface-3/70 transition-colors"
+          >
+            <Globe className="w-[17px] h-[17px] text-muted shrink-0" />
+            <span className="truncate">{t(lang, 'toggleLanguage')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="w-full h-10 flex items-center gap-3 px-3 rounded-xl text-[13px] font-medium text-ink-2 hover:bg-surface-3/70 transition-colors"
+          >
+            {theme === 'dark' ? (
+              <Sun className="w-[17px] h-[17px] text-accent shrink-0" />
+            ) : (
+              <Moon className="w-[17px] h-[17px] text-muted shrink-0" />
+            )}
+            <span className="truncate">{themeLabel}</span>
+          </button>
+          <div className="pt-1.5 empty:hidden">{installButton('rail')}</div>
         </div>
-
-        {/* Management & Reports Sections */}
-        <div className="space-y-1 lg:pt-3 lg:border-t lg:border-[#EDF0ED] dark:lg:border-[#222D2A]">
-          {drawerItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeScreen === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectScreen(item.id)}
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                  active
-                    ? 'bg-[#ECFDF5] text-[#047857] dark:bg-emerald-500/15 dark:text-emerald-300'
-                    : 'text-[#131B18] dark:text-[#D5DDD9] hover:bg-[#F3F5F3] dark:hover:bg-[#1A2220]'
-                }`}
-              >
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    active ? 'text-[#059669] dark:text-emerald-400' : 'text-[#5C6863] dark:text-[#94A29C]'
-                  }`}
-                />
-                <span className="truncate">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* Bottom Controls: Language, Theme, Install */}
-      <div className="p-3 border-t border-[#EDF0ED] dark:border-[#222D2A] space-y-1.5">
-        <button
-          type="button"
-          onClick={onToggleLang}
-          className="w-full min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-[#131B18] dark:text-[#E5EBE8] hover:bg-[#F3F5F3] dark:hover:bg-[#1A2220] transition-colors"
-        >
-          <Globe className="w-4 h-4 shrink-0 text-[#059669] dark:text-emerald-400" />
-          <span className="truncate">{t(lang, 'toggleLanguage')}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          className="w-full min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-[#131B18] dark:text-[#E5EBE8] hover:bg-[#F3F5F3] dark:hover:bg-[#1A2220] transition-colors"
-        >
-          {theme === 'dark' ? (
-            <Sun className="w-4 h-4 shrink-0 text-amber-400" />
-          ) : (
-            <Moon className="w-4 h-4 shrink-0 text-[#0D9488]" />
-          )}
-          <span className="truncate">
-            {theme === 'dark' ? t(lang, 'toggleThemeLight') : t(lang, 'toggleThemeDark')}
-          </span>
-        </button>
-
-        {renderInstallButton(false)}
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="min-h-screen flex bg-[#FAF9F6] dark:bg-[#0B0F0E] text-[#131B18] dark:text-[#F1F5F3] overflow-x-hidden">
-      {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
-        {SidebarContent}
       </aside>
 
-      {/* Mobile Slide-Out Sidebar Drawer */}
-      {drawerOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
-            onClick={() => setDrawerOpen(false)}
-          />
-          <div className="relative z-10 w-[276px] max-w-[82vw] h-full shadow-2xl">
-            {SidebarContent}
-          </div>
-        </div>
-      )}
-
-      {/* Main Column */}
+      {/* ===== Main column ===== */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Compact Frosted Header (<= 48px) */}
-        <header className="sticky top-0 z-30 h-[48px] bg-white/90 dark:bg-[#131917]/90 backdrop-blur-md border-b border-[#E3E7E4] dark:border-[#26312E] px-3 sm:px-6 flex items-center justify-between gap-2">
-          <div className="min-w-[44px] flex items-center justify-start lg:hidden">
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="min-h-[44px] min-w-[44px] -ms-1 flex items-center justify-center rounded-xl text-[#131B18] dark:text-[#F1F5F3] hover:bg-[#F3F5F3] dark:hover:bg-[#1A2220] transition-colors shrink-0"
-              aria-label={t(lang, 'menu')}
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-          </div>
-
-          <div className="flex-1 flex items-center justify-center lg:justify-start gap-2 min-w-0">
-            {activeScreen === 'daily' && <PharmacyBrandLogo size={24} />}
-            <h1 className="text-sm sm:text-base font-bold text-[#131B18] dark:text-[#F1F5F3] truncate leading-none">
-              {screenTitleMap[activeScreen]}
-            </h1>
-          </div>
-
-          <div className="min-w-[44px] flex items-center justify-end gap-2 shrink-0">
-            {storageProtected === false && (
-              <button
-                type="button"
-                onClick={() => onNavigate('backup')}
-                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40"
-                aria-label={t(lang, 'storageTitle')}
-                title={t(lang, 'storageTitle')}
-              >
-                <ShieldAlert className="w-4 h-4" />
-              </button>
-            )}
-            {!isOnline && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                <WifiOff className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{lang === 'ar' ? 'دون إنترنت' : 'Hors ligne'}</span>
+        <header className="sticky top-0 z-30 bg-canvas/80 backdrop-blur-xl border-b border-line/60 lg:border-transparent">
+          <div className="h-[60px] lg:h-[72px] max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="lg:hidden">
+                <BrandMark size={34} />
               </span>
-            )}
-            <div className="lg:hidden">{renderInstallButton(true)}</div>
+              <div className="min-w-0">
+                <div className="lg:hidden text-[10.5px] font-medium text-muted leading-none mb-1 truncate">محاسب الصيدلية</div>
+                <h1 className="text-[17px] lg:text-[24px] font-semibold tracking-tight text-ink truncate leading-none">
+                  {screenTitle[activeScreen]}
+                </h1>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {statusIcons}
+              <div className="lg:hidden">{installButton('bar')}</div>
+            </div>
           </div>
         </header>
 
-        {/* Offline Notice */}
         {!isOnline && (
-          <div className="bg-amber-50 dark:bg-amber-950/35 border-b border-amber-200 dark:border-amber-800/70 px-3.5 py-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-2">
-            <WifiOff className="w-3.5 h-3.5 shrink-0" />
-            <span>{t(lang, 'offlineBanner')}</span>
+          <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-10 pt-3">
+            <div className="rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25 px-3.5 py-2 text-[12px] font-medium text-amber-900 dark:text-amber-200 flex items-center gap-2">
+              <WifiOff className="w-4 h-4 shrink-0" />
+              <span>{t(lang, 'offlineBanner')}</span>
+            </div>
           </div>
         )}
 
         {notices && (
-          <div className="px-3.5 sm:px-6 pt-3 max-w-6xl w-full mx-auto space-y-2 empty:hidden">{notices}</div>
+          <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-10 pt-3 space-y-2 empty:hidden">{notices}</div>
         )}
 
-        {/* Toast Notification */}
         {toast && (
-          <div className="px-3.5 sm:px-6 pt-3 max-w-6xl w-full mx-auto">
+          <div className="fixed z-[60] inset-x-0 top-3 sm:top-5 px-4 flex justify-center pointer-events-none">
             <div
               role={toast.type === 'error' ? 'alert' : 'status'}
               aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
-              className={`rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 border fintech-view-enter ${
-                toast.type === 'success'
-                  ? 'bg-[#ECFDF5] dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-700/50 text-[#065F46] dark:text-emerald-300'
-                  : 'bg-red-50 dark:bg-red-950/45 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
-              }`}
+              className="pointer-events-auto w-full max-w-md rounded-2xl bg-night text-white shadow-[var(--shadow-float)] ps-4 pe-1.5 py-1.5 flex items-center justify-between gap-3 ph-sheet-enter"
             >
-              <span>{toast.message}</span>
+              <span className="flex items-center gap-2.5 text-[13px] font-medium py-1.5">
+                <span
+                  aria-hidden="true"
+                  className={`w-2 h-2 rounded-full shrink-0 ${toast.type === 'success' ? 'bg-emerald-400' : 'bg-[#FF8A7E]'}`}
+                />
+                {toast.message}
+              </span>
               <button
                 type="button"
                 onClick={onDismissToast}
-                className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10 shrink-0"
+                className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-white/10 shrink-0"
                 aria-label={t(lang, 'close')}
               >
                 <X className="w-4 h-4" />
@@ -412,47 +302,132 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
         )}
 
-        {/* Scrollable Content Area with Safe Area Bottom Clearance */}
-        <main className="flex-1 px-3 sm:px-6 py-4 pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-8 max-w-6xl w-full mx-auto fintech-view-enter">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-4 lg:pt-2 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-12 ph-enter">
           {children}
         </main>
       </div>
 
-      {/* Fixed Compact Mobile Bottom Navigation Bar (56px) */}
+      {/* ===== Mobile tab bar ===== */}
       <nav
         aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Navigation principale'}
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#131917]/95 backdrop-blur-md border-t border-[#E3E7E4] dark:border-[#26312E] pb-[env(safe-area-inset-bottom)]"
+        className="lg:hidden fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.6rem+env(safe-area-inset-bottom))] pointer-events-none"
       >
-        <div className="h-[56px] grid grid-cols-4 items-center">
-          {bottomTabs.map((tab) => {
+        <div className="pointer-events-auto mx-auto max-w-md h-[66px] rounded-[22px] bg-surface/92 dark:bg-surface-2/92 backdrop-blur-xl border border-line shadow-[var(--shadow-float)] grid grid-cols-5 items-center px-1.5">
+          {primary.map((tab) => {
             const Icon = tab.icon;
             const active = activeScreen === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => handleSelectScreen(tab.id)}
-                className={`relative h-full min-h-[44px] flex flex-col items-center justify-center gap-0.5 px-1 transition-colors ${
-                  active
-                    ? 'text-[#059669] dark:text-emerald-400 font-bold'
-                    : 'text-[#5C6863] dark:text-[#94A29C] hover:text-[#131B18] dark:hover:text-[#F1F5F3] font-medium'
-                }`}
+                onClick={() => go(tab.id)}
+                aria-current={active ? 'page' : undefined}
+                className="h-full flex flex-col items-center justify-center gap-1"
               >
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 inset-x-5 h-[2.5px] rounded-b-full bg-[#059669] dark:bg-emerald-400"
-                  />
-                )}
-                <Icon className="w-[18px] h-[18px] shrink-0" />
-                <span className="text-[11px] leading-tight whitespace-nowrap">{tab.shortLabel}</span>
+                <span
+                  className={`h-8 w-12 rounded-full flex items-center justify-center transition-colors ${
+                    active ? 'bg-night text-emerald-400' : 'text-muted'
+                  }`}
+                >
+                  <Icon strokeWidth={active ? 2.2 : 1.8} className="w-[19px] h-[19px]" />
+                </span>
+                <span className={`text-[10.5px] leading-none whitespace-nowrap ${active ? 'text-ink font-semibold' : 'text-muted font-medium'}`}>
+                  {tab.short}
+                </span>
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            aria-label={t(lang, 'menu')}
+            aria-expanded={sheetOpen}
+            className="h-full flex flex-col items-center justify-center gap-1"
+          >
+            <span
+              className={`h-8 w-12 rounded-full flex items-center justify-center transition-colors ${
+                inSecondary ? 'bg-night text-emerald-400' : 'text-muted'
+              }`}
+            >
+              <LayoutGrid strokeWidth={inSecondary ? 2.2 : 1.8} className="w-[19px] h-[19px]" />
+            </span>
+            <span className={`text-[10.5px] leading-none ${inSecondary ? 'text-ink font-semibold' : 'text-muted font-medium'}`}>
+              {moreLabel}
+            </span>
+          </button>
         </div>
       </nav>
 
-      {/* iOS Install Modal */}
+      {/* ===== Mobile "all sections" sheet ===== */}
+      <ModalShell open={sheetOpen} title={allSections} onClose={() => setSheetOpen(false)} closeLabel={t(lang, 'close')}>
+        <div className="space-y-5">
+          <div>
+            <div className="ph-eyebrow mb-2">{groupMgmt}</div>
+            <div className="grid grid-cols-3 gap-2">
+              {secondary.map((s) => {
+                const Icon = s.icon;
+                const active = activeScreen === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => go(s.id)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`min-h-[92px] rounded-2xl p-3 flex flex-col items-start justify-between gap-2 text-start border transition-colors ${
+                      active ? 'bg-night text-white border-transparent' : 'bg-surface-2 border-line-soft text-ink hover:bg-surface-3'
+                    }`}
+                  >
+                    <Icon strokeWidth={1.9} className={`w-5 h-5 ${active ? 'text-emerald-400' : 'text-ink-2'}`} />
+                    <span className="text-[12.5px] font-semibold leading-snug">{s.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div>
+            <div className="ph-eyebrow mb-2">{groupOps}</div>
+            <div className="grid grid-cols-2 gap-2">
+              {primary.map((p) => {
+                const Icon = p.icon;
+                const active = activeScreen === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => go(p.id)}
+                    className={`h-12 rounded-2xl px-3 flex items-center gap-2.5 text-[13px] font-medium border transition-colors ${
+                      active ? 'bg-night text-white border-transparent' : 'bg-surface border-line text-ink hover:bg-surface-2'
+                    }`}
+                  >
+                    <Icon strokeWidth={1.9} className={`w-[18px] h-[18px] ${active ? 'text-emerald-400' : 'text-muted'}`} />
+                    <span className="truncate">{p.full}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <button
+              type="button"
+              onClick={onToggleLang}
+              className="h-12 rounded-2xl px-3 flex items-center justify-center gap-2 bg-surface-2 text-[13px] font-semibold text-ink"
+            >
+              <Globe className="w-[18px] h-[18px] text-muted" />
+              <span className="truncate">{t(lang, 'toggleLanguage')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className="h-12 rounded-2xl px-3 flex items-center justify-center gap-2 bg-surface-2 text-[13px] font-semibold text-ink"
+            >
+              {theme === 'dark' ? <Sun className="w-[18px] h-[18px] text-accent" /> : <Moon className="w-[18px] h-[18px] text-muted" />}
+              <span className="truncate">{themeLabel}</span>
+            </button>
+          </div>
+          <div className="empty:hidden">{installButton('sheet')}</div>
+        </div>
+      </ModalShell>
+
       <ModalShell
         open={showIOSGuide}
         title={t(lang, 'installIOS')}
@@ -460,7 +435,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         closeLabel={t(lang, 'close')}
         maxWidthClass="max-w-sm"
       >
-        <p className="text-sm text-[#5C6863] dark:text-[#94A29C] leading-relaxed whitespace-pre-line">
+        <p className="text-sm text-muted leading-relaxed whitespace-pre-line">
           {lang === 'ar'
             ? '1. اضغط على زر المشاركة (Share) في شريط المتصفح Safari.\n2. اختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).'
             : "1. Appuyez sur le bouton Partager dans Safari.\n2. Sélectionnez « Sur l'écran d'accueil »."}
@@ -468,7 +443,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <button
           type="button"
           onClick={() => setShowIOSGuide(false)}
-          className="mt-4 w-full min-h-[44px] rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold active:scale-[0.985] transition-all"
+          className="mt-4 w-full h-12 rounded-2xl bg-night text-white text-sm font-semibold active:scale-[0.98] transition-transform"
         >
           {t(lang, 'close')}
         </button>
