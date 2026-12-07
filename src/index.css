@@ -1,0 +1,94 @@
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+@import "@fontsource/cairo/400.css";
+@import "@fontsource/cairo/600.css";
+@import "@fontsource/cairo/700.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --fintech-bg: #FAF9F6;
+    --fintech-surface: #FFFFFF;
+    --fintech-surface-muted: #F3F5F3;
+    --fintech-border: #E3E7E4;
+    --fintech-border-subtle: #EDF0ED;
+    --fintech-primary: #059669;
+    --fintech-primary-hover: #047857;
+    --fintech-primary-soft: #ECFDF5;
+    --fintech-teal: #0D9488;
+    --fintech-teal-soft: #F0FDFA;
+    --fintech-ink: #131B18;
+    --fintech-muted: #5C6863;
+  }
+
+  .dark {
+    --fintech-bg: #0B0F0E;
+    --fintech-surface: #131917;
+    --fintech-surface-muted: #1A2220;
+    --fintech-border: #26312E;
+    --fintech-border-subtle: #1F2926;
+    --fintech-primary: #10B981;
+    --fintech-primary-hover: #059669;
+    --fintech-primary-soft: rgba(16, 185, 129, 0.14);
+    --fintech-teal: #2DD4BF;
+    --fintech-teal-soft: rgba(45, 212, 191, 0.12);
+    --fintech-ink: #F1F5F3;
+    --fintech-muted: #94A29C;
+  }
+
+  html {
+    font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+    background-color: var(--fintech-bg);
+    color: var(--fintech-ink);
+    overflow-x: hidden;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+}
+
+.font-num {
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+input[type="date"],
+input[type="month"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
+@keyframes fintechViewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fintech-view-enter {
+  animation: fintechViewEnter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

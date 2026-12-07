@@ -1,0 +1,6 @@
+{
+  "name": "محاسب الصيدلية | Comptable de Pharmacie",
+  "description": "تطبيق محاسبي متكامل لإدارة الحسابات المالية اليومية للصيدليات، المبيعات النقدية، التطبيقات البنكية، المصاريف، رواتب العمال، وحسابات الشركاء دون اتصال بالإنترنت.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
