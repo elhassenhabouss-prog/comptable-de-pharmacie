@@ -350,8 +350,8 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
     <div className="space-y-4 ph-enter">
       {/* Toolbar */}
       <div className="ph-card p-3.5 sm:p-4 space-y-3">
-        <div className="flex items-end gap-2.5">
-          <div className="flex-1 min-w-0">
+        <div className="flex flex-wrap items-end gap-2.5">
+          <div className="flex-1 min-w-[170px]">
             <FieldLabel htmlFor="emp-month">{t(lang, 'accountingMonth')}</FieldLabel>
             <input
               id="emp-month"
@@ -365,7 +365,7 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
               className={fieldClass('font-num text-sm')}
             />
           </div>
-          <Button icon={UserPlus} onClick={openNewEmpModal} className="!h-12 shrink-0">
+          <Button icon={UserPlus} onClick={openNewEmpModal} className="!h-11 shrink-0 grow sm:grow-0">
             {t(lang, 'addEmployee')}
           </Button>
         </div>
@@ -381,7 +381,7 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
           />
         </div>
 
-        <p className="flex items-start gap-2 text-[11.5px] text-muted leading-relaxed px-0.5">
+        <p className="flex items-start gap-2 text-[12px] text-muted leading-relaxed px-0.5">
           <Info className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" />
           <span>{t(lang, 'noAdvancesNote')}</span>
         </p>
@@ -409,20 +409,20 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') setSelectedEmpId(summary.employee.id);
                   }}
-                  className={`relative cursor-pointer px-4 py-3.5 transition-colors ${isSelected ? 'bg-brand-soft' : 'hover:bg-surface-2/70'}`}
+                  className={`relative cursor-pointer px-4 py-3.5 transition-colors ${isSelected ? 'bg-navy-soft' : 'hover:bg-surface-2/70'}`}
                 >
-                  {isSelected && <span className="absolute inset-y-3 start-0 w-1 rounded-e-full bg-brand" aria-hidden="true" />}
+                  {isSelected && <span className="absolute inset-y-3 start-0 w-1 rounded-e-full bg-navy" aria-hidden="true" />}
                   <div className="flex items-center gap-3">
                     <span
-                      className={`w-11 h-11 rounded-2xl flex items-center justify-center text-[14px] font-semibold shrink-0 ${
-                        isSelected ? 'bg-brand text-on-brand' : 'bg-surface-2 text-ink-2'
+                      className={`w-11 h-11 rounded-xl flex items-center justify-center text-[14px] font-semibold shrink-0 ${
+                        isSelected ? 'bg-navy text-on-navy' : 'bg-surface-2 text-ink-2'
                       }`}
                     >
                       {initials(summary.employee.name)}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="text-[14px] font-semibold text-ink truncate">{summary.employee.name}</div>
-                      {summary.employee.role && <div className="text-[11.5px] text-muted truncate">{summary.employee.role}</div>}
+                      {summary.employee.role && <div className="text-[12px] text-muted truncate">{summary.employee.role}</div>}
                     </div>
                     <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
                       <IconButton size="sm" tone="brand" icon={Edit3} label={t(lang, 'edit')} onClick={() => openEditEmpModal(summary.employee)} />
@@ -436,15 +436,15 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
                   <div className="mt-2 grid grid-cols-3 gap-2 text-[11px]">
                     <div>
                       <div className="text-faint">{t(lang, 'monthlySalary')}</div>
-                      <MoneyText amount={summary.monthlySalary} className="block text-[12.5px] font-semibold text-ink mt-0.5" />
+                      <MoneyText amount={summary.monthlySalary} className="block text-[13px] font-semibold text-ink mt-0.5" />
                     </div>
                     <div>
                       <div className="text-faint">{t(lang, 'totalPaidMonth')}</div>
-                      <MoneyText amount={summary.totalPaid} className="block text-[12.5px] font-semibold text-brand mt-0.5" />
+                      <MoneyText amount={summary.totalPaid} className="block text-[13px] font-semibold text-brand mt-0.5" />
                     </div>
                     <div className="text-end">
                       <div className="text-faint">{t(lang, 'remainingSalary')}</div>
-                      <MoneyText amount={summary.remaining} className="block text-[12.5px] font-semibold text-exp mt-0.5" />
+                      <MoneyText amount={summary.remaining} className="block text-[13px] font-semibold text-exp mt-0.5" />
                     </div>
                   </div>
                 </li>
@@ -455,17 +455,17 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
           {/* Active employee */}
           {activeSummary && (
             <div className="lg:col-span-7 space-y-4">
-              <section className="ph-night p-5 sm:p-6">
+              <section className="ph-card p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 text-white flex items-center justify-center text-[15px] font-semibold shrink-0">
+                    <span className="w-12 h-12 rounded-xl bg-navy-soft text-ink flex items-center justify-center text-[15px] font-semibold shrink-0">
                       {initials(activeSummary.employee.name)}
                     </span>
                     <div className="min-w-0">
-                      <h3 className="text-[17px] font-semibold text-white truncate">{activeSummary.employee.name}</h3>
-                      <p className="text-[11.5px] text-white/55 mt-0.5">
+                      <h3 className="text-[17px] font-semibold text-ink truncate">{activeSummary.employee.name}</h3>
+                      <p className="text-[12px] text-muted mt-0.5">
                         {t(lang, 'accountingMonth')}:{' '}
-                        <span dir="ltr" className="font-num text-white/80">
+                        <span dir="ltr" className="font-num text-ink-2">
                           {monthLabel}
                         </span>
                       </p>
@@ -475,40 +475,40 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
                     type="button"
                     disabled={exportingPdf}
                     onClick={() => void handleExportEmployeePdf()}
-                    className="h-10 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-[12px] font-semibold flex items-center gap-1.5 shrink-0 transition-colors disabled:opacity-60"
+                    className="h-10 px-3 rounded-xl bg-surface hover:bg-surface-2 border border-line text-ink text-[12px] font-semibold flex items-center gap-1.5 shrink-0 transition-colors disabled:opacity-60"
                   >
-                    <FileText className="w-4 h-4 text-accent" />
+                    <FileText className="w-4 h-4 text-brand" />
                     <span className="hidden sm:inline">{exportingPdf ? t(lang, 'exportingWait') : t(lang, 'exportEmployeePdf')}</span>
                     <span className="sm:hidden">{exportingPdf ? '…' : 'PDF'}</span>
                   </button>
                 </div>
 
-                <div className="mt-5 text-[12px] text-white/55">{t(lang, 'remainingSalary')}</div>
+                <div className="mt-4 text-[12px] text-muted">{t(lang, 'remainingSalary')}</div>
                 <MoneyText
                   amount={activeSummary.remaining}
                   currency={currency}
-                  className="block mt-1 text-[32px] font-semibold tracking-tight text-white leading-none"
-                  currencyClassName="text-[12px] text-accent ms-1.5 font-medium"
+                  className="block mt-1 text-[26px] sm:text-[28px] font-semibold tracking-tight text-ink leading-none"
+                  currencyClassName="text-[12px] text-brand ms-1.5 font-medium"
                 />
-                <p className="mt-2 text-[11px] text-white/45">{t(lang, 'remainingFormula')}</p>
+                <p className="mt-2 text-[11px] text-muted">{t(lang, 'remainingFormula')}</p>
 
-                <div className="mt-4 h-2 rounded-full bg-white/10 overflow-hidden" dir="ltr" aria-hidden="true">
+                <div className="mt-4 h-1.5 rounded-full bg-surface-3 overflow-hidden" dir="ltr" aria-hidden="true">
                   <span
-                    className="block h-full rounded-full bg-[#3CC48E]"
+                    className="block h-full rounded-full bg-brand"
                     style={{ width: `${paidPct(activeSummary.totalPaid, activeSummary.monthlySalary)}%` }}
                   />
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-px rounded-2xl overflow-hidden bg-white/10">
-                  <div className="bg-night px-3.5 py-3">
-                    <div className="text-[11px] text-white/55">{t(lang, 'monthlySalary')}</div>
-                    <MoneyText amount={activeSummary.monthlySalary} className="block mt-1 text-[15px] font-semibold text-white" />
+                <div className="mt-4 grid grid-cols-2 gap-px rounded-xl overflow-hidden bg-line border border-line">
+                  <div className="bg-surface px-3.5 py-3">
+                    <div className="text-[11px] text-muted">{t(lang, 'monthlySalary')}</div>
+                    <MoneyText amount={activeSummary.monthlySalary} className="block mt-1 text-[15px] font-semibold text-ink" />
                   </div>
-                  <div className="bg-night px-3.5 py-3">
-                    <div className="text-[11px] text-white/55 flex items-center gap-1.5">
-                      <Dot className="bg-[#3CC48E]" />
+                  <div className="bg-surface px-3.5 py-3">
+                    <div className="text-[11px] text-muted flex items-center gap-1.5">
+                      <Dot className="bg-brand" />
                       {t(lang, 'totalPaidMonth')}
                     </div>
-                    <MoneyText amount={activeSummary.totalPaid} className="block mt-1 text-[15px] font-semibold text-white" />
+                    <MoneyText amount={activeSummary.totalPaid} className="block mt-1 text-[15px] font-semibold text-ink" />
                   </div>
                 </div>
               </section>
@@ -542,7 +542,7 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
                 </div>
 
                 <label
-                  className={`flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-colors ${
+                  className={`flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer transition-colors ${
                     payFromCash ? 'border-bank bg-bank-soft' : 'border-line bg-surface-2/60 hover:border-line-strong'
                   }`}
                 >
@@ -557,7 +557,7 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
                   />
                   <span>
                     <span className="block text-[13px] font-semibold text-ink">{t(lang, 'paidFromCashLabel')}</span>
-                    <span className="block text-[11.5px] text-muted leading-snug mt-0.5">{t(lang, 'paidFromCashHint')}</span>
+                    <span className="block text-[12px] text-muted leading-snug mt-0.5">{t(lang, 'paidFromCashHint')}</span>
                   </span>
                 </label>
 
@@ -598,7 +598,7 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
                   </Badge>
                 </div>
                 {activeSummary.payments.length === 0 ? (
-                  <p className="mx-4 mb-4 text-xs text-muted rounded-2xl bg-surface-2 px-3.5 py-4 text-center">{t(lang, 'noPaymentsMonth')}</p>
+                  <p className="mx-4 mb-4 text-xs text-muted rounded-xl bg-surface-2 px-3.5 py-4 text-center">{t(lang, 'noPaymentsMonth')}</p>
                 ) : (
                   <ul className="divide-y divide-line-soft border-t border-line-soft">
                     {activeSummary.payments.map((p) => (
@@ -609,7 +609,7 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
                             <DateText isoDate={p.date} className="text-[13px] font-semibold text-ink" />
                             {p.paidFromCash && <Badge tone="bank">{t(lang, 'fromCashBadge')}</Badge>}
                           </div>
-                          {p.note && <div className="text-[11.5px] text-muted truncate">{p.note}</div>}
+                          {p.note && <div className="text-[12px] text-muted break-words">{p.note}</div>}
                         </div>
                         <MoneyText amount={p.amount} className="text-[14px] font-semibold text-ink shrink-0" />
                         <div className="flex items-center shrink-0">
@@ -645,7 +645,7 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
           </div>
 
           {editingEmp && salaryChanged && (
-            <div className="rounded-2xl bg-bank-soft p-3.5 space-y-2">
+            <div className="rounded-xl bg-bank-soft p-3.5 space-y-2">
               <FieldLabel htmlFor="emp-salary-from" className="!mb-0">
                 <span className="text-bank-ink">{t(lang, 'salaryEffectiveFrom')}</span>
               </FieldLabel>
@@ -657,14 +657,14 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
                 onChange={(e) => setSalaryEffectiveMonth(e.target.value)}
                 className={fieldClass('font-num text-sm bg-surface')}
               />
-              <p className="text-[11.5px] text-bank-ink leading-relaxed">{t(lang, 'salaryEffectiveHint')}</p>
+              <p className="text-[12px] text-bank-ink leading-relaxed">{t(lang, 'salaryEffectiveHint')}</p>
             </div>
           )}
 
           {editingEmp && (
             <div>
-              <div className="text-[12.5px] font-medium text-ink-2 mb-1.5">{t(lang, 'salaryHistoryTitle')}</div>
-              <ul className="rounded-2xl border border-line divide-y divide-line-soft overflow-hidden">
+              <div className="text-[13px] font-medium text-ink-2 mb-1.5">{t(lang, 'salaryHistoryTitle')}</div>
+              <ul className="rounded-xl border border-line divide-y divide-line-soft overflow-hidden">
                 {normalizeSalaryHistory(editingEmp).map((entry, idx) => (
                   <li key={entry.effectiveFrom} className="ps-3.5 pe-1.5 py-1.5 min-h-[46px] flex items-center justify-between gap-2 text-[13px]">
                     <span className="font-medium text-ink-2">
@@ -677,7 +677,7 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
                       )}
                     </span>
                     <span className="flex items-center gap-1">
-                      <MoneyText amount={entry.amount} currency={currency} className="font-semibold" currencyClassName="text-[10px] text-faint ms-0.5" />
+                      <MoneyText amount={entry.amount} currency={currency} className="font-semibold" currencyClassName="text-[11px] text-faint ms-0.5" />
                       {idx > 0 && (
                         <IconButton size="sm" tone="danger" icon={Trash2} label={t(lang, 'delete')} onClick={() => void handleRemoveSalaryEntry(entry.effectiveFrom)} />
                       )}

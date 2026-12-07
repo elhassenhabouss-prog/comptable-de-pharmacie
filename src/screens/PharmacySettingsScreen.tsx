@@ -177,7 +177,7 @@ export const PharmacySettingsScreen: React.FC<PharmacySettingsScreenProps> = ({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <label className={btnClass('night', 'sm', `cursor-pointer ${processingLogo ? 'opacity-60 pointer-events-none' : ''}`)}>
-                    {processingLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin text-accent" /> : <ImagePlus className="w-3.5 h-3.5 text-accent" />}
+                    {processingLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
                     <span>{pharmacyLogo ? t(lang, 'changeLogoBtn') : t(lang, 'uploadLogoBtn')}</span>
                     <input
                       ref={logoInputRef}
@@ -194,7 +194,7 @@ export const PharmacySettingsScreen: React.FC<PharmacySettingsScreenProps> = ({
                     </Button>
                   )}
                 </div>
-                <p className="text-[11.5px] text-muted leading-snug">{pharmacyLogo ? t(lang, 'logoFormatsHint') : t(lang, 'noLogoHint')}</p>
+                <p className="text-[12px] text-muted leading-snug">{pharmacyLogo ? t(lang, 'logoFormatsHint') : t(lang, 'noLogoHint')}</p>
               </div>
             </div>
             {logoError && (

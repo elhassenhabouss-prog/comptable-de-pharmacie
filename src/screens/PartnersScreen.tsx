@@ -278,8 +278,8 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
     <div className="space-y-4 ph-enter">
       {/* Toolbar */}
       <div className="ph-card p-3.5 sm:p-4 space-y-3">
-        <div className="flex items-center gap-2.5">
-          <div className="relative flex-1 min-w-0">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative flex-1 min-w-[200px]">
             <Search className="w-[18px] h-[18px] text-faint absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
             <input
               type="text"
@@ -289,11 +289,11 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
               className={fieldClass('ps-11 text-sm')}
             />
           </div>
-          <Button icon={UserPlus} onClick={openNewPartnerModal} className="!h-12 shrink-0">
+          <Button icon={UserPlus} onClick={openNewPartnerModal} className="!h-11 shrink-0 grow sm:grow-0">
             {t(lang, 'addPartner')}
           </Button>
         </div>
-        <p className="flex items-start gap-2 text-[11.5px] text-muted leading-relaxed px-0.5">
+        <p className="flex items-start gap-2 text-[12px] text-muted leading-relaxed px-0.5">
           <Info className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" />
           <span>{t(lang, 'netFormulaHint')}</span>
         </p>
@@ -320,20 +320,20 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') setSelectedPartnerId(summary.partner.id);
                   }}
-                  className={`relative cursor-pointer px-4 py-3.5 transition-colors ${isSelected ? 'bg-accent-soft' : 'hover:bg-surface-2/70'}`}
+                  className={`relative cursor-pointer px-4 py-3.5 transition-colors ${isSelected ? 'bg-navy-soft' : 'hover:bg-surface-2/70'}`}
                 >
-                  {isSelected && <span className="absolute inset-y-3 start-0 w-1 rounded-e-full bg-accent" aria-hidden="true" />}
+                  {isSelected && <span className="absolute inset-y-3 start-0 w-1 rounded-e-full bg-navy" aria-hidden="true" />}
                   <div className="flex items-center gap-3">
                     <span
-                      className={`w-11 h-11 rounded-2xl flex items-center justify-center text-[14px] font-semibold shrink-0 ${
-                        isSelected ? 'bg-night text-accent' : 'bg-surface-2 text-ink-2'
+                      className={`w-11 h-11 rounded-xl flex items-center justify-center text-[14px] font-semibold shrink-0 ${
+                        isSelected ? 'bg-navy text-on-navy' : 'bg-surface-2 text-ink-2'
                       }`}
                     >
                       {initials(summary.partner.name)}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="text-[14px] font-semibold text-ink truncate">{summary.partner.name}</div>
-                      {summary.partner.note && <div className="text-[11.5px] text-muted truncate">{summary.partner.note}</div>}
+                      {summary.partner.note && <div className="text-[12px] text-muted truncate">{summary.partner.note}</div>}
                     </div>
                     <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
                       <IconButton size="sm" tone="brand" icon={Edit3} label={t(lang, 'edit')} onClick={() => openEditPartnerModal(summary.partner)} />
@@ -343,15 +343,15 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
                   <div className="mt-3 grid grid-cols-3 gap-2 text-[11px]">
                     <div>
                       <div className="text-faint">{t(lang, 'totalDeposits')}</div>
-                      <MoneyText amount={summary.totalDeposits} className="block text-[12.5px] font-semibold text-brand mt-0.5" />
+                      <MoneyText amount={summary.totalDeposits} className="block text-[13px] font-semibold text-brand mt-0.5" />
                     </div>
                     <div>
                       <div className="text-faint">{t(lang, 'totalWithdrawals')}</div>
-                      <MoneyText amount={summary.totalWithdrawals} className="block text-[12.5px] font-semibold text-exp mt-0.5" />
+                      <MoneyText amount={summary.totalWithdrawals} className="block text-[13px] font-semibold text-exp mt-0.5" />
                     </div>
                     <div className="text-end">
                       <div className="text-faint">{t(lang, 'netMovements')}</div>
-                      <MoneyText amount={summary.netBalance} className="block text-[12.5px] font-semibold text-ink mt-0.5" />
+                      <MoneyText amount={summary.netBalance} className="block text-[13px] font-semibold text-ink mt-0.5" />
                     </div>
                   </div>
                 </li>
@@ -362,51 +362,51 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
           {/* Active partner */}
           {activeSummary && (
             <div className="lg:col-span-7 space-y-4">
-              <section className="ph-night p-5 sm:p-6">
+              <section className="ph-card p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 text-accent flex items-center justify-center text-[15px] font-semibold shrink-0">
+                    <span className="w-12 h-12 rounded-xl bg-navy-soft text-ink flex items-center justify-center text-[15px] font-semibold shrink-0">
                       {initials(activeSummary.partner.name)}
                     </span>
                     <div className="min-w-0">
-                      <h3 className="text-[17px] font-semibold text-white truncate">{activeSummary.partner.name}</h3>
-                      <p className="text-[11.5px] text-white/55 mt-0.5">{t(lang, 'partnerMovementsList')}</p>
+                      <h3 className="text-[17px] font-semibold text-ink truncate">{activeSummary.partner.name}</h3>
+                      <p className="text-[12px] text-muted mt-0.5">{t(lang, 'partnerMovementsList')}</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     disabled={exportingPdf}
                     onClick={() => void handleExportPartnerPdf()}
-                    className="h-10 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-[12px] font-semibold flex items-center gap-1.5 shrink-0 transition-colors disabled:opacity-60"
+                    className="h-10 px-3 rounded-xl bg-surface hover:bg-surface-2 border border-line text-ink text-[12px] font-semibold flex items-center gap-1.5 shrink-0 transition-colors disabled:opacity-60"
                   >
-                    <FileText className="w-4 h-4 text-accent" />
+                    <FileText className="w-4 h-4 text-brand" />
                     <span className="hidden sm:inline">{exportingPdf ? t(lang, 'exportingWait') : t(lang, 'exportPartnerPdf')}</span>
                     <span className="sm:hidden">{exportingPdf ? '…' : 'PDF'}</span>
                   </button>
                 </div>
 
-                <div className="mt-5 text-[12px] text-white/55">{t(lang, 'netMovements')}</div>
+                <div className="mt-4 text-[12px] text-muted">{t(lang, 'netMovements')}</div>
                 <MoneyText
                   amount={activeSummary.netBalance}
                   currency={currency}
-                  className={`block mt-1 text-[32px] font-semibold tracking-tight leading-none ${activeSummary.netBalance >= 0 ? 'text-white' : 'text-[#FF8A7E]'}`}
-                  currencyClassName="text-[12px] text-accent ms-1.5 font-medium"
+                  className={`block mt-1 text-[26px] sm:text-[28px] font-semibold tracking-tight leading-none ${activeSummary.netBalance >= 0 ? 'text-ink' : 'text-danger'}`}
+                  currencyClassName="text-[12px] text-brand ms-1.5 font-medium"
                 />
 
-                <div className="mt-5 grid grid-cols-2 gap-px rounded-2xl overflow-hidden bg-white/10">
-                  <div className="bg-night px-3.5 py-3">
-                    <div className="text-[11px] text-white/55 flex items-center gap-1.5">
-                      <ArrowDownLeft className="w-3.5 h-3.5 text-[#3CC48E]" />
+                <div className="mt-4 grid grid-cols-2 gap-px rounded-xl overflow-hidden bg-line border border-line">
+                  <div className="bg-surface px-3.5 py-3">
+                    <div className="text-[11px] text-muted flex items-center gap-1.5">
+                      <ArrowDownLeft className="w-3.5 h-3.5 text-brand" />
                       {t(lang, 'totalDeposits')}
                     </div>
-                    <MoneyText amount={activeSummary.totalDeposits} className="block mt-1 text-[15px] font-semibold text-white" />
+                    <MoneyText amount={activeSummary.totalDeposits} className="block mt-1 text-[15px] font-semibold text-ink" />
                   </div>
-                  <div className="bg-night px-3.5 py-3">
-                    <div className="text-[11px] text-white/55 flex items-center gap-1.5">
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#F2A064]" />
+                  <div className="bg-surface px-3.5 py-3">
+                    <div className="text-[11px] text-muted flex items-center gap-1.5">
+                      <ArrowUpRight className="w-3.5 h-3.5 text-exp" />
                       {t(lang, 'totalWithdrawals')}
                     </div>
-                    <MoneyText amount={activeSummary.totalWithdrawals} className="block mt-1 text-[15px] font-semibold text-white" />
+                    <MoneyText amount={activeSummary.totalWithdrawals} className="block mt-1 text-[15px] font-semibold text-ink" />
                   </div>
                 </div>
               </section>
@@ -418,14 +418,14 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
                   {editingTx && <Badge tone="accent">{t(lang, 'edit')}</Badge>}
                 </div>
 
-                <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-surface-2" role="radiogroup">
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-surface-2" role="radiogroup">
                   <button
                     type="button"
                     role="radio"
                     aria-checked={txType === 'withdrawal'}
                     onClick={() => setTxType('withdrawal')}
                     className={`h-11 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-all ${
-                      txType === 'withdrawal' ? 'bg-surface text-exp shadow-[0_1px_3px_rgba(23,24,26,0.12)] dark:bg-surface-3' : 'text-muted hover:text-ink'
+                      txType === 'withdrawal' ? 'bg-surface text-exp shadow-card dark:bg-surface-3' : 'text-muted hover:text-ink'
                     }`}
                   >
                     <ArrowUpRight className="w-4 h-4" />
@@ -437,7 +437,7 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
                     aria-checked={txType === 'deposit'}
                     onClick={() => setTxType('deposit')}
                     className={`h-11 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-all ${
-                      txType === 'deposit' ? 'bg-surface text-brand shadow-[0_1px_3px_rgba(23,24,26,0.12)] dark:bg-surface-3' : 'text-muted hover:text-ink'
+                      txType === 'deposit' ? 'bg-surface text-brand shadow-card dark:bg-surface-3' : 'text-muted hover:text-ink'
                     }`}
                   >
                     <ArrowDownLeft className="w-4 h-4" />
@@ -462,7 +462,7 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
 
                 {txType === 'withdrawal' && (
                   <label
-                    className={`flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-colors ${
+                    className={`flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer transition-colors ${
                       txFromCash ? 'border-bank bg-bank-soft' : 'border-line bg-surface-2/60 hover:border-line-strong'
                     }`}
                   >
@@ -477,7 +477,7 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
                     />
                     <span>
                       <span className="block text-[13px] font-semibold text-ink">{t(lang, 'withdrawnFromCashLabel')}</span>
-                      <span className="block text-[11.5px] text-muted leading-snug mt-0.5">{t(lang, 'paidFromCashHint')}</span>
+                      <span className="block text-[12px] text-muted leading-snug mt-0.5">{t(lang, 'paidFromCashHint')}</span>
                     </span>
                   </label>
                 )}
@@ -517,15 +517,15 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
                   </Badge>
                 </div>
                 {activeSummary.transactions.length === 0 ? (
-                  <p className="mx-4 mb-4 text-xs text-muted rounded-2xl bg-surface-2 px-3.5 py-4 text-center">{t(lang, 'noPartnerMovements')}</p>
+                  <p className="mx-4 mb-4 text-xs text-muted rounded-xl bg-surface-2 px-3.5 py-4 text-center">{t(lang, 'noPartnerMovements')}</p>
                 ) : (
                   <ul className="divide-y divide-line-soft border-t border-line-soft">
                     {activeSummary.transactions.map((tx) => {
                       const isDeposit = tx.type === 'deposit';
                       return (
-                        <li key={tx.id} className={`flex items-center gap-3 ps-4 pe-1.5 py-2.5 ${editingTx?.id === tx.id ? 'bg-accent-soft' : ''}`}>
+                        <li key={tx.id} className={`flex items-center gap-3 ps-4 pe-1.5 py-2.5 ${editingTx?.id === tx.id ? 'bg-navy-soft' : ''}`}>
                           <span
-                            className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+                            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                               isDeposit ? 'bg-brand-soft text-brand' : 'bg-exp-soft text-exp'
                             }`}
                           >
@@ -536,12 +536,12 @@ export const PartnersScreen: React.FC<PartnersScreenProps> = ({
                               <span className="text-[13px] font-semibold text-ink">{isDeposit ? t(lang, 'deposit') : t(lang, 'withdrawal')}</span>
                               {tx.paidFromCash && <Badge tone="bank">{t(lang, 'fromCashBadge')}</Badge>}
                             </div>
-                            <div className="text-[11.5px] text-muted flex items-center gap-1.5 min-w-0">
+                            <div className="text-[12px] text-muted flex flex-wrap items-center gap-x-1.5 min-w-0">
                               <DateText isoDate={tx.date} />
                               {tx.note && (
                                 <>
                                   <span aria-hidden="true">·</span>
-                                  <span className="truncate">{tx.note}</span>
+                                  <span className="break-words min-w-0">{tx.note}</span>
                                 </>
                               )}
                             </div>

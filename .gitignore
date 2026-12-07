@@ -7,3 +7,6 @@ coverage/
 .env*
 !.env.example
 .claude/
+
+# local design preview screenshots (not for the repo)
+design-preview-v3/

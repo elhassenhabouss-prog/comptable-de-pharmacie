@@ -143,16 +143,16 @@ export const SecuritySettingsCard: React.FC<Props> = ({ lang, settings, onSaveSe
         </Notice>
 
         {recoveryCode && (
-          <div className="rounded-2xl bg-night text-white p-4 space-y-3">
-            <p className="text-[13px] font-semibold">{t(lang, 'pinRecoveryTitle')}</p>
-            <p dir="ltr" className="font-num text-[20px] font-semibold tracking-[0.2em] text-center text-accent select-all rounded-xl bg-white/5 border border-white/10 py-3">
+          <div className="rounded-xl border border-line bg-navy-soft p-4 space-y-3">
+            <p className="text-[13px] font-semibold text-ink">{t(lang, 'pinRecoveryTitle')}</p>
+            <p dir="ltr" className="font-num text-[20px] font-semibold tracking-[0.2em] text-center text-ink select-all rounded-lg bg-surface border border-line py-3">
               {recoveryCode}
             </p>
-            <p className="text-[11.5px] text-white/65 leading-relaxed">{t(lang, 'pinRecoveryHint')}</p>
+            <p className="text-[12px] text-muted leading-relaxed">{t(lang, 'pinRecoveryHint')}</p>
             <button
               type="button"
               onClick={() => setRecoveryCode(null)}
-              className="h-10 px-4 rounded-xl bg-[#3CC48E] hover:bg-[#52D09E] text-[#04231A] text-[13px] font-semibold"
+              className="h-10 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white dark:text-on-navy text-[13px] font-semibold"
             >
               {t(lang, 'pinRecoverySaved')}
             </button>
@@ -166,7 +166,7 @@ export const SecuritySettingsCard: React.FC<Props> = ({ lang, settings, onSaveSe
         )}
 
         {mode === 'enable' && (
-          <form onSubmit={(e) => void handleEnable(e)} className="rounded-2xl bg-surface-2 p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <form onSubmit={(e) => void handleEnable(e)} className="rounded-xl bg-surface-2 p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input
               type="password"
               inputMode="numeric"
@@ -204,7 +204,7 @@ export const SecuritySettingsCard: React.FC<Props> = ({ lang, settings, onSaveSe
         )}
 
         {mode === 'disable' && (
-          <form onSubmit={(e) => void handleDisable(e)} className="rounded-2xl bg-surface-2 p-3.5 space-y-2.5">
+          <form onSubmit={(e) => void handleDisable(e)} className="rounded-xl bg-surface-2 p-3.5 space-y-2.5">
             <input
               type="password"
               inputMode="numeric"

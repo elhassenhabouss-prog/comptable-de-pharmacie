@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { formatDateDisplay, formatMoney } from '../utils/accounting';
 
 /* ==========================================================================
-   UI kit — "Ledger" design system. Presentation only: no accounting logic.
+   UI kit — "Meezan" design system (v3). Presentation only: no accounting logic.
    ========================================================================== */
 
 type IconType = React.ComponentType<{ className?: string; strokeWidth?: number }>;
@@ -75,13 +75,13 @@ export const DateTile: React.FC<{ isoDate: string; tone?: 'default' | 'brand' | 
     <span
       dir="ltr"
       className={cx(
-        'inline-flex flex-col items-center justify-center w-12 h-12 rounded-2xl shrink-0 font-num leading-none',
+        'inline-flex flex-col items-center justify-center w-11 h-11 rounded-xl shrink-0 font-num leading-none',
         tones[tone],
         className
       )}
     >
-      <span className="text-[17px] font-semibold">{d || '—'}</span>
-      <span className="text-[10px] font-medium opacity-70 mt-1">
+      <span className="text-[15px] font-semibold">{d || '—'}</span>
+      <span className="text-[10px] font-medium opacity-70 mt-0.5">
         {m}/{(y || '').slice(2)}
       </span>
     </span>
@@ -109,13 +109,13 @@ export const SectionHeader: React.FC<{
   <div className={cx('flex items-start justify-between gap-3', className)}>
     <div className="flex items-start gap-2.5 min-w-0">
       {Icon ? (
-        <span className="mt-0.5 w-8 h-8 rounded-xl bg-surface-2 text-ink-2 flex items-center justify-center shrink-0">
+        <span className="w-8 h-8 rounded-lg bg-surface-2 text-ink-2 flex items-center justify-center shrink-0">
           <Icon className="w-4 h-4" strokeWidth={1.9} />
         </span>
       ) : null}
       <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold text-ink leading-tight">{title}</h2>
-        {subtitle ? <p className="text-xs text-muted mt-1 leading-relaxed">{subtitle}</p> : null}
+        <h2 className="text-[15px] font-semibold text-ink leading-snug">{title}</h2>
+        {subtitle ? <p className="text-[12px] text-muted mt-0.5 leading-relaxed">{subtitle}</p> : null}
       </div>
     </div>
     {action ? <div className="shrink-0">{action}</div> : null}
@@ -132,7 +132,7 @@ export const PageIntro: React.FC<{
   <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
     <div className="min-w-0">
       {eyebrow ? <div className="ph-eyebrow mb-1.5">{eyebrow}</div> : null}
-      <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-tight text-ink leading-tight">{title}</h1>
+      <h1 className="text-[20px] sm:text-[22px] font-semibold text-ink leading-tight">{title}</h1>
       {description ? <p className="text-[13px] text-muted mt-1.5 max-w-2xl leading-relaxed">{description}</p> : null}
     </div>
     {actions ? <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div> : null}
@@ -147,18 +147,18 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'night' | 'b
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BTN_VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-brand text-on-brand hover:bg-brand-hover shadow-[0_6px_16px_-8px_rgba(14,107,79,0.55)]',
+  primary: 'bg-brand text-on-brand hover:bg-brand-hover',
   secondary: 'bg-surface text-ink border border-line-strong hover:bg-surface-2',
   ghost: 'text-ink-2 hover:bg-surface-2',
   danger: 'bg-danger text-white hover:opacity-90',
-  night: 'bg-night text-white hover:bg-night-2',
-  bank: 'bg-bank text-white dark:text-[#10163A] hover:opacity-90',
+  night: 'bg-navy text-on-navy hover:bg-navy-hover',
+  bank: 'bg-bank text-white dark:text-[#0B1A33] hover:opacity-90',
   soft: 'bg-surface-2 text-ink hover:bg-surface-3',
 };
 const BTN_SIZE: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3 text-xs gap-1.5 rounded-xl',
-  md: 'h-11 px-4 text-[13px] gap-2 rounded-[14px]',
-  lg: 'h-[52px] px-5 text-[15px] gap-2 rounded-2xl',
+  sm: 'h-9 px-3 text-[13px] gap-1.5 rounded-lg',
+  md: 'h-11 px-4 text-[14px] gap-2 rounded-[10px]',
+  lg: 'h-12 px-5 text-[15px] gap-2 rounded-xl',
 };
 
 export const btnClass = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md', extra = '') =>
@@ -202,8 +202,8 @@ export const IconButton: React.FC<
       aria-label={label}
       title={label}
       className={cx(
-        'inline-flex items-center justify-center rounded-xl transition-colors shrink-0',
-        size === 'sm' ? 'w-9 h-9' : 'w-11 h-11',
+        'inline-flex items-center justify-center rounded-lg transition-colors shrink-0',
+        size === 'sm' ? 'w-9 h-9' : 'w-10 h-10',
         tones[tone],
         className
       )}
@@ -218,7 +218,7 @@ export const IconButton: React.FC<
 // Form fields
 // --------------------------------------------------------------------------
 
-export const fieldClass = (extra = '') => cx('ph-field h-12 px-3.5 text-[15px]', extra);
+export const fieldClass = (extra = '') => cx('ph-field h-11 px-3 text-[15px]', extra);
 
 export const FieldLabel: React.FC<{ htmlFor?: string; children: React.ReactNode; hint?: React.ReactNode; className?: string }> = ({
   htmlFor,
@@ -227,7 +227,7 @@ export const FieldLabel: React.FC<{ htmlFor?: string; children: React.ReactNode;
   className = '',
 }) => (
   <div className={cx('flex items-center justify-between gap-2 mb-1.5', className)}>
-    <label htmlFor={htmlFor} className="text-[12.5px] font-medium text-ink-2">
+    <label htmlFor={htmlFor} className="text-[13px] font-medium text-ink-2">
       {children}
     </label>
     {hint ? <span className="text-[11px] text-muted">{hint}</span> : null}
@@ -239,7 +239,7 @@ export const AmountField = React.forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement> & { currency?: string; big?: boolean; wrapperClassName?: string }
 >(({ currency, big, wrapperClassName = '', className = '', ...rest }, ref) => (
-  <div className={cx('ph-field flex items-center gap-2 px-3.5', big ? 'h-14' : 'h-12', wrapperClassName)}>
+  <div className={cx('ph-field flex items-center gap-2 px-3', big ? 'h-12' : 'h-11', wrapperClassName)}>
     <input
       ref={ref}
       type="text"
@@ -247,12 +247,12 @@ export const AmountField = React.forwardRef<
       dir="ltr"
       className={cx(
         'flex-1 min-w-0 bg-transparent outline-none font-num text-ink placeholder:text-faint',
-        big ? 'text-[20px] font-semibold' : 'text-[15px] font-medium',
+        big ? 'text-[18px] font-semibold' : 'text-[15px] font-medium',
         className
       )}
       {...rest}
     />
-    {currency ? <span className="text-[11px] font-semibold text-faint shrink-0" dir="ltr">{currency}</span> : null}
+    {currency ? <span className="text-[12px] font-medium text-muted shrink-0" dir="ltr">{currency}</span> : null}
   </div>
 ));
 AmountField.displayName = 'AmountField';
@@ -275,7 +275,7 @@ export function Segmented<T extends string>({
   size?: 'sm' | 'md';
 }) {
   return (
-    <div className={cx('inline-flex p-1 rounded-2xl bg-surface-2 border border-line-soft gap-0.5 max-w-full overflow-x-auto no-scrollbar', className)}>
+    <div className={cx('inline-flex flex-wrap p-0.5 rounded-[10px] bg-surface-2 border border-line-soft gap-0.5 max-w-full', className)}>
       {options.map((o) => {
         const active = o.value === value;
         const Icon = o.icon;
@@ -286,9 +286,9 @@ export function Segmented<T extends string>({
             onClick={() => onChange(o.value)}
             aria-pressed={active}
             className={cx(
-              'inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold whitespace-nowrap transition-all',
-              size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-3.5 text-[13px]',
-              active ? 'bg-surface text-ink shadow-[0_1px_3px_rgba(23,24,26,0.12)] dark:bg-surface-3' : 'text-muted hover:text-ink'
+              'grow inline-flex items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap transition-all',
+              size === 'sm' ? 'h-8 px-3 text-[12px]' : 'h-9 px-3.5 text-[13px]',
+              active ? 'bg-surface text-ink font-semibold shadow-[0_1px_2px_rgba(11,37,58,0.1)] dark:bg-surface-3' : 'text-muted hover:text-ink'
             )}
           >
             {Icon ? <Icon className="w-4 h-4" strokeWidth={2} /> : null}
@@ -313,12 +313,12 @@ export const Badge: React.FC<{
     exp: 'bg-exp-soft text-exp',
     warn: 'bg-amber-50 text-amber-800 dark:bg-amber-500/12 dark:text-amber-300',
     danger: 'bg-danger-soft text-danger',
-    accent: 'bg-accent-soft text-[#8A5A12] dark:text-accent',
+    accent: 'bg-accent-soft text-[#7A5714] dark:text-accent',
   } as const;
   return (
     <span
       title={title}
-      className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap', tones[tone], className)}
+      className={cx('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap', tones[tone], className)}
     >
       {children}
     </span>
@@ -359,16 +359,16 @@ export const StatTile: React.FC<{
     <div className={cx('ph-card p-4', className)}>
       <div className="flex items-center gap-2">
         {Icon ? (
-          <span className={cx('w-7 h-7 rounded-lg flex items-center justify-center shrink-0', tones[tone].chip)}>
+          <span className={cx('w-6 h-6 rounded-md flex items-center justify-center shrink-0', tones[tone].chip)}>
             <Icon className="w-3.5 h-3.5" strokeWidth={2.1} />
           </span>
         ) : null}
-        <span className="text-xs font-medium text-muted leading-snug">{label}</span>
+        <span className="text-[12px] font-medium text-muted leading-snug">{label}</span>
       </div>
       <MoneyText
         amount={amount}
         currency={currency}
-        className={cx('mt-2.5 font-semibold tracking-tight', emphasis ? 'text-[24px]' : 'text-[19px]', tones[tone].value)}
+        className={cx('mt-2 font-semibold', emphasis ? 'text-[22px]' : 'text-[18px]', tones[tone].value)}
       />
       {hint ? <div className="text-[11px] text-muted mt-1 leading-snug">{hint}</div> : null}
     </div>
@@ -385,7 +385,7 @@ export const LedgerRow: React.FC<{
 }> = ({ label, value, sub, strong, className = '' }) => (
   <div className={cx('flex items-center justify-between gap-3 py-2.5', className)}>
     <div className="min-w-0">
-      <div className={cx('text-[13px] leading-snug', strong ? 'font-semibold text-ink' : 'text-muted')}>{label}</div>
+      <div className={cx('text-[14px] leading-snug', strong ? 'font-semibold text-ink' : 'text-muted')}>{label}</div>
       {sub ? <div className="text-[11px] text-faint mt-0.5 leading-snug">{sub}</div> : null}
     </div>
     <div className="shrink-0">{value}</div>
@@ -411,10 +411,10 @@ export const Notice: React.FC<{
     success: 'bg-brand-soft border-brand/20 text-brand-ink',
   } as const;
   return (
-    <div role={role} className={cx('rounded-2xl border px-3.5 py-3 text-[12.5px] leading-relaxed flex items-start gap-2.5', tones[tone], className)}>
+    <div role={role} className={cx('rounded-xl border px-3 py-2.5 text-[13px] leading-relaxed flex flex-wrap items-start gap-x-2.5 gap-y-2', tones[tone], className)}>
       {Icon ? <Icon className="w-4 h-4 mt-0.5 shrink-0" strokeWidth={2} /> : null}
-      <div className="flex-1 min-w-0">{children}</div>
-      {action ? <div className="shrink-0 self-center">{action}</div> : null}
+      <div className="flex-1 min-w-[min(100%,180px)]">{children}</div>
+      {action ? <div className="shrink-0 self-center max-w-full ms-auto">{action}</div> : null}
     </div>
   );
 };
@@ -427,11 +427,11 @@ export const EmptyState: React.FC<{
   bare?: boolean;
 }> = ({ icon: Icon, title, subtitle, action, bare }) => (
   <div className={cx('py-12 px-5 text-center flex flex-col items-center justify-center gap-2.5', !bare && 'ph-card')}>
-    <div className="relative w-14 h-14 rounded-[18px] bg-surface-2 text-muted flex items-center justify-center">
+    <div className="relative w-12 h-12 rounded-xl bg-surface-2 text-muted flex items-center justify-center">
       <Icon className="w-6 h-6" strokeWidth={1.7} />
     </div>
     <p className="text-[14px] font-semibold text-ink mt-1">{title}</p>
-    {subtitle ? <p className="text-xs text-muted max-w-xs leading-relaxed">{subtitle}</p> : null}
+    {subtitle ? <p className="text-[13px] text-muted max-w-xs leading-relaxed">{subtitle}</p> : null}
     {action ? <div className="pt-2">{action}</div> : null}
   </div>
 );
@@ -464,7 +464,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B0C0B]/50 backdrop-blur-[3px] p-0 sm:p-6"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B253A]/45 backdrop-blur-[2px] p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -476,7 +476,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
           'w-full',
           maxWidthClass,
           'max-h-[92vh] overflow-y-auto bg-surface border border-line shadow-[var(--shadow-float)]',
-          'rounded-t-[28px] sm:rounded-[24px] px-5 pt-3 sm:pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 ph-sheet-enter'
+          'rounded-t-[20px] sm:rounded-2xl px-4 sm:px-5 pt-3 sm:pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 ph-sheet-enter'
         )}
       >
         <div className="sm:hidden flex justify-center pb-3">
@@ -484,7 +484,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
         </div>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 pt-1">
-            <h3 className="text-[17px] font-semibold text-ink leading-snug">{title}</h3>
+            <h3 className="text-[16px] font-semibold text-ink leading-snug">{title}</h3>
             {subtitle ? <p className="text-xs text-muted mt-1">{subtitle}</p> : null}
           </div>
           <IconButton icon={X} label={closeLabel} onClick={onClose} className="-me-2" />

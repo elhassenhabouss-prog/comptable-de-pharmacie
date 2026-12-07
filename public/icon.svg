@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="14" fill="#16181B"/>
-  <g transform="translate(0 0)">
-    <rect x="19" y="9" width="10" height="30" rx="3" fill="#F3F0E9"/>
-    <rect x="9" y="19" width="30" height="10" rx="3" fill="#F3F0E9"/>
-    <rect x="19" y="29" width="10" height="10" rx="3" fill="#3CC48E"/>
-    <rect x="31" y="31" width="4" height="8" rx="1.5" fill="#F2BE5F"/>
-    <rect x="36" y="27" width="4" height="12" rx="1.5" fill="#F2BE5F" opacity="0.85"/>
+  <rect width="48" height="48" rx="12" fill="#0B253A"/>
+  <g transform="translate(0 0) scale(1)">
+    <rect x="19.5" y="9" width="9" height="30" rx="2.5" fill="#FFFFFF"/>
+    <rect x="9" y="17.5" width="30" height="5.5" rx="2" fill="#0D9673"/>
+    <rect x="9" y="25" width="30" height="5.5" rx="2" fill="#0D9673"/>
   </g>
 </svg>

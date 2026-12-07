@@ -46,7 +46,7 @@ export const StorageStatusCard: React.FC<Props> = ({ lang, status, onRetryPersis
         </div>
       )}
       {status?.lowSpace && <Notice tone="danger">{t(lang, 'storageLowSpace')}</Notice>}
-      <p className="text-[11.5px] text-muted leading-relaxed">{t(lang, 'storageNotABackup')}</p>
+      <p className="text-[12px] text-muted leading-relaxed">{t(lang, 'storageNotABackup')}</p>
       {!granted && persistence !== 'unsupported' && onRetryPersist && (
         <Button variant="secondary" size="sm" onClick={onRetryPersist}>
           {t(lang, 'storageRetry')}

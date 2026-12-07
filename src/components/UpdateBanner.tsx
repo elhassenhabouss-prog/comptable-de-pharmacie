@@ -34,16 +34,16 @@ export const UpdateBanner: React.FC<{ lang: Lang }> = ({ lang }) => {
   };
 
   return (
-    <div role="status" className="rounded-2xl bg-night text-white ps-3 pe-2 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span className="w-9 h-9 rounded-xl bg-white/10 text-[#3CC48E] flex items-center justify-center shrink-0">
+    <div role="status" className="rounded-xl border border-line bg-surface shadow-card ps-3 pe-2 py-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span className="w-9 h-9 rounded-lg bg-brand-soft text-brand flex items-center justify-center shrink-0">
         <RefreshCw className="w-[18px] h-[18px]" />
       </span>
-      <span className="flex-1 min-w-[180px] text-[12.5px] font-medium leading-snug">
+      <span className="flex-1 min-w-[180px] text-[13px] font-medium text-ink leading-snug">
         {t(lang, 'updateAvailable')}
-        {(blockedMsg || unsaved) && <span className="block text-[11px] font-normal text-accent mt-0.5">{t(lang, 'updateBlockedUnsaved')}</span>}
+        {(blockedMsg || unsaved) && <span className="block text-[11px] font-normal text-[#7A5714] dark:text-accent mt-0.5">{t(lang, 'updateBlockedUnsaved')}</span>}
       </span>
       <span className="flex items-center gap-1 ms-auto">
-        <button type="button" onClick={dismissUpdate} className="h-9 px-3 rounded-xl text-xs font-semibold text-white/75 hover:bg-white/10">
+        <button type="button" onClick={dismissUpdate} className="h-9 px-3 rounded-lg text-[13px] font-medium text-muted hover:bg-surface-2">
           {t(lang, 'backupReminderLater')}
         </button>
         <Button size="sm" disabled={busy || unsaved} onClick={() => void handleUpdate()} className="dark:!text-on-brand">

@@ -23,13 +23,13 @@ export const NextDayAdjustmentDialog: React.FC<Props> = ({ lang, currency, propo
   if (!proposal) return null;
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-[#0B0C0B]/55 backdrop-blur-[3px] p-3 sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-[#0B253A]/45 backdrop-blur-[2px] p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="next-day-title"
     >
-      <div className="w-full max-w-md rounded-[1.5rem] bg-surface border border-line p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] ph-sheet-enter space-y-4">
-        <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-accent-soft text-[#8A5A12] dark:text-accent">
+      <div className="w-full max-w-md rounded-2xl bg-surface border border-line p-5 shadow-[var(--shadow-float)] ph-sheet-enter space-y-4">
+        <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-accent-soft text-[#7A5714] dark:text-accent">
           <AlertTriangle className="w-6 h-6" strokeWidth={1.9} />
         </div>
         <div>
@@ -39,7 +39,7 @@ export const NextDayAdjustmentDialog: React.FC<Props> = ({ lang, currency, propo
           <p className="mt-1.5 text-[13.5px] text-muted leading-relaxed">{t(lang, 'nextDayPromptBody')}</p>
         </div>
 
-        <div className="rounded-2xl border border-line divide-y divide-line-soft text-[13px] overflow-hidden">
+        <div className="rounded-xl border border-line divide-y divide-line-soft text-[13px] overflow-hidden">
           <Row label={t(lang, 'nextDayPromptDay')}>
             <DateText isoDate={proposal.nextRecord.date} className="font-semibold text-ink" />
           </Row>

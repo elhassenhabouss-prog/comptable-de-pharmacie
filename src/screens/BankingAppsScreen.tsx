@@ -417,27 +417,40 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
   const bankShare = totalDailySales > 0 ? Math.max(0, Math.min(100, (bankAppsTotal / totalDailySales) * 100)) : 0;
   const cashShare = totalDailySales > 0 ? Math.max(0, Math.min(100, (cashSales / totalDailySales) * 100)) : 0;
 
+  const appChip = (meta: BankAppMeta | undefined, size: 'sm' | 'md' = 'md') => (
+    <span
+      className={`${size === 'sm' ? 'w-7 h-7 rounded-md' : 'w-9 h-9 rounded-lg'} flex items-center justify-center text-white shrink-0 dark:ring-1 dark:ring-inset dark:ring-white/15`}
+      style={{ backgroundColor: meta?.color || '#2C64D2' }}
+      aria-hidden="true"
+    >
+      {renderAppIcon(meta?.icon, size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4')}
+    </span>
+  );
+
   const entryRow = (entry: BankAppEntry, showDate: boolean) => {
     const meta = resolvedApps.find((a) => a.id === entry.appId);
     const isEditing = editingEntry?.id === entry.id;
     return (
-      <li key={entry.id} className={`flex items-center gap-3 ps-3.5 pe-1.5 py-2.5 ${isEditing ? 'bg-bank-soft' : ''}`}>
-        <span
-          className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0"
-          style={{ backgroundColor: meta?.color || '#3D4FB5' }}
-        >
-          {renderAppIcon(meta?.icon, 'w-4 h-4')}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-semibold text-ink truncate">{getAppLabel(entry.appId)}</div>
-          <div className="text-[11px] text-muted truncate flex items-center gap-1.5">
-            {showDate && <DateText isoDate={entry.date} />}
-            {showDate && entry.note && <span aria-hidden="true">·</span>}
-            {entry.note && <span className="truncate">{entry.note}</span>}
+      <li key={entry.id} className={`flex items-stretch ${isEditing ? 'bg-bank-soft' : ''}`}>
+        <div className="flex-1 min-w-0 flex items-center gap-3 ps-4 pe-2 py-3">
+          {appChip(meta)}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-[14px] font-medium text-ink leading-snug break-words min-w-0">
+                {getAppLabel(entry.appId)}
+              </span>
+              <MoneyText amount={entry.amount} className="text-[14px] font-semibold text-ink shrink-0" />
+            </div>
+            {(showDate || entry.note) && (
+              <div className="mt-0.5 text-[12px] text-muted flex flex-wrap items-center gap-x-1.5">
+                {showDate && <DateText isoDate={entry.date} />}
+                {showDate && entry.note && <span aria-hidden="true">·</span>}
+                {entry.note && <span className="break-words min-w-0">{entry.note}</span>}
+              </div>
+            )}
           </div>
         </div>
-        <MoneyText amount={entry.amount} className="text-[14px] font-semibold text-ink shrink-0" />
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-0.5 px-1.5 border-s border-line-soft shrink-0">
           <IconButton size="sm" tone="brand" icon={Edit3} label={t(lang, 'edit')} onClick={() => handleStartEdit(entry)} />
           <IconButton size="sm" tone="danger" icon={Trash2} label={t(lang, 'delete')} onClick={() => setDeleteTarget(entry)} />
         </div>
@@ -448,14 +461,19 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
   return (
     <div className="space-y-4 ph-enter">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* ---------------- Left column: statement + entry form ---------------- */}
+        {/* ---------------- Main column: summary + entry form ---------------- */}
         <div className="lg:col-span-7 space-y-4">
-          {/* Night statement for the chosen date */}
-          <section className="ph-night p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3">
+          {/* Day summary — light, compact */}
+          <section className="ph-card p-4">
+            <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-[12px] text-white/55">{t(lang, 'bankPlusCashSummary')}</div>
-                <div className="text-[13px] font-medium text-white/85 mt-0.5">{t(lang, 'totalDailySales')}</div>
+                <div className="text-[13px] text-muted">{t(lang, 'totalDailySales')}</div>
+                <MoneyText
+                  amount={totalDailySales}
+                  currency={currency}
+                  className="block mt-1 text-[26px] sm:text-[30px] font-semibold tracking-tight text-ink leading-tight"
+                  currencyClassName="text-[13px] text-muted ms-1.5 font-medium"
+                />
               </div>
               <input
                 type="date"
@@ -463,47 +481,39 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 aria-label={t(lang, 'date')}
-                className="h-10 px-3 rounded-xl bg-white/10 border border-white/15 text-white text-[13px] font-num [color-scheme:dark] focus:outline-none focus:border-white/40"
+                className="ph-field h-10 px-2.5 text-[14px] font-num w-[148px] shrink-0"
               />
             </div>
 
-            <MoneyText
-              amount={totalDailySales}
-              currency={currency}
-              className="block mt-4 text-[34px] sm:text-[40px] font-semibold tracking-tight text-white leading-none"
-              currencyClassName="text-[13px] text-accent ms-1.5 font-medium"
-            />
-
-            {/* composition bar */}
-            <div className="mt-5 h-2 rounded-full bg-white/10 overflow-hidden flex" dir="ltr" aria-hidden="true">
-              <span className="h-full bg-[#3CC48E]" style={{ width: `${cashShare}%` }} />
-              <span className="h-full bg-[#8C9BFF]" style={{ width: `${bankShare}%` }} />
+            <div className="mt-3 h-1.5 rounded-full bg-surface-3 overflow-hidden flex" dir="ltr" aria-hidden="true">
+              <span className="h-full bg-brand" style={{ width: `${cashShare}%` }} />
+              <span className="h-full bg-bank" style={{ width: `${bankShare}%` }} />
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-px rounded-2xl overflow-hidden bg-white/10">
-              <div className="bg-night px-3.5 py-3">
-                <div className="text-[11px] text-white/55 flex items-center gap-1.5">
-                  <Dot className="bg-[#3CC48E]" />
+            <div className="mt-3 grid grid-cols-2 border-t border-line pt-3">
+              <div className="pe-3 min-w-0 border-e border-line">
+                <div className="text-[12px] text-muted flex items-center gap-1.5">
+                  <Dot className="bg-brand" />
                   {t(lang, 'cashSalesResult')}
                 </div>
-                <MoneyText amount={cashSales} className="block mt-1 text-[16px] font-semibold text-white" />
+                <MoneyText amount={cashSales} className="block mt-1 text-[16px] font-semibold text-ink" />
               </div>
-              <div className="bg-night px-3.5 py-3">
-                <div className="text-[11px] text-white/55 flex items-center gap-1.5">
-                  <Dot className="bg-[#8C9BFF]" />
+              <div className="ps-3 min-w-0">
+                <div className="text-[12px] text-muted flex items-center gap-1.5">
+                  <Dot className="bg-bank" />
                   {t(lang, 'bankAppsTotalLabel')}
                 </div>
-                <MoneyText amount={bankAppsTotal} className="block mt-1 text-[16px] font-semibold text-white" />
+                <MoneyText amount={bankAppsTotal} className="block mt-1 text-[16px] font-semibold text-bank-ink dark:text-bank" />
               </div>
             </div>
           </section>
 
           {/* Entry form */}
-          <form onSubmit={handleSubmit} className="ph-card p-4 sm:p-5 space-y-4">
+          <form onSubmit={handleSubmit} className="ph-card p-4 space-y-4">
             <SectionHeader
               title={t(lang, 'selectApp')}
               action={
-                <Button variant="soft" size="sm" icon={Settings2} onClick={openManageModal}>
+                <Button variant="ghost" size="sm" icon={Settings2} onClick={openManageModal}>
                   {t(lang, 'manageBankApps')}
                 </Button>
               }
@@ -522,32 +532,23 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
                       type="button"
                       onClick={() => setSelectedAppId(app.id)}
                       aria-pressed={selected}
-                      className={`relative min-h-[64px] p-2.5 rounded-2xl border text-start transition-all flex items-center gap-2.5 ${
-                        selected
-                          ? 'bg-surface border-bank ring-2 ring-bank/25 shadow-[0_6px_18px_-12px_rgba(61,79,181,0.6)]'
-                          : 'bg-surface-2 border-transparent hover:border-line-strong'
+                      className={`relative min-h-[56px] px-2.5 py-2 rounded-xl border text-start transition-colors flex items-center gap-2.5 ${
+                        selected ? 'bg-bank-soft border-bank' : 'bg-surface border-line hover:border-line-strong'
                       }`}
                     >
-                      <span
-                        className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0"
-                        style={{ backgroundColor: app.color || '#3D4FB5' }}
-                      >
-                        {renderAppIcon(app.icon, 'w-4 h-4')}
-                      </span>
+                      {appChip(app, 'sm')}
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[12.5px] font-semibold text-ink truncate">
+                        <span className="block text-[13px] font-medium text-ink leading-tight break-words">
                           {lang === 'ar' ? app.nameAr : app.nameFr}
                         </span>
                         {recorded ? (
-                          <MoneyText amount={recorded.amount} className="block text-[11px] font-medium text-bank mt-0.5" />
+                          <MoneyText amount={recorded.amount} className="block text-[12px] font-semibold text-bank-ink dark:text-bank mt-0.5" />
                         ) : (
-                          <span className="block text-[10.5px] font-num text-faint truncate mt-0.5">{app.shortName}</span>
+                          <span className="block text-[12px] font-num text-faint mt-0.5">—</span>
                         )}
                       </span>
                       {recorded && (
-                        <span className="absolute top-1.5 end-1.5 w-4 h-4 rounded-full bg-bank text-white dark:text-[#10163A] flex items-center justify-center">
-                          <Check className="w-2.5 h-2.5" strokeWidth={3} />
-                        </span>
+                        <Check className="absolute top-1.5 end-1.5 w-3.5 h-3.5 text-bank" strokeWidth={3} aria-hidden="true" />
                       )}
                     </button>
                   );
@@ -568,26 +569,17 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
               </Notice>
             )}
 
-            <div className="rounded-2xl bg-surface-2 p-3.5 sm:p-4 space-y-3">
+            <div className="space-y-3 border-t border-line-soft pt-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2 min-w-0">
-                  <span
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-white shrink-0"
-                    style={{ backgroundColor: activeAppMeta.color || '#3D4FB5' }}
-                  >
-                    {renderAppIcon(activeAppMeta.icon, 'w-3.5 h-3.5')}
-                  </span>
-                  <span className="text-[13px] font-semibold text-ink truncate">
-                    {lang === 'ar'
-                      ? activeAppMeta.shortName && activeAppMeta.shortName !== activeAppMeta.nameAr
-                        ? `${activeAppMeta.nameAr} (${activeAppMeta.shortName})`
-                        : activeAppMeta.nameAr
-                      : activeAppMeta.nameFr}
+                  {appChip(activeAppMeta, 'sm')}
+                  <span className="text-[14px] font-semibold text-ink break-words min-w-0">
+                    {lang === 'ar' ? activeAppMeta.nameAr : activeAppMeta.nameFr}
                   </span>
                 </span>
                 <span className="flex items-center gap-1.5 shrink-0">
                   {editingEntry && <Badge tone="bank">{t(lang, 'edit')}</Badge>}
-                  <DateText isoDate={date} className="text-[12px] text-muted" />
+                  <DateText isoDate={date} className="text-[13px] text-muted" />
                 </span>
               </div>
 
@@ -600,18 +592,11 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
                   onChange={(e) => setAmountStr(e.target.value)}
                   placeholder="45000"
                   currency={currency}
-                  wrapperClassName="bg-surface"
                 />
               </div>
               <div>
                 <FieldLabel htmlFor="bank-note">{t(lang, 'notes')}</FieldLabel>
-                <input
-                  id="bank-note"
-                  type="text"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  className={fieldClass('text-sm bg-surface')}
-                />
+                <input id="bank-note" type="text" value={note} onChange={(e) => setNote(e.target.value)} className={fieldClass()} />
               </div>
             </div>
 
@@ -633,7 +618,7 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
                 {editingEntry ? t(lang, 'updateBankEntry') : t(lang, 'saveBankEntry')}
               </Button>
               {editingEntry && (
-                <Button variant="soft" size="lg" icon={X} onClick={handleCancelEdit}>
+                <Button variant="secondary" size="lg" icon={X} onClick={handleCancelEdit}>
                   {t(lang, 'cancel')}
                 </Button>
               )}
@@ -641,23 +626,26 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
           </form>
         </div>
 
-        {/* ---------------- Right column: ledgers ---------------- */}
-        <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
+        {/* ---------------- Side column: ledgers ---------------- */}
+        <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
           <section className="ph-card overflow-hidden">
-            <div className="px-4 pt-4 pb-3 flex items-center justify-between gap-2">
+            <div className="px-4 py-3 flex items-center justify-between gap-2 border-b border-line-soft">
               <h3 className="text-[14px] font-semibold text-ink">{t(lang, 'bankDayBreakdown')}</h3>
-              <DateText isoDate={date} className="text-[12px] text-muted" />
+              <DateText isoDate={date} className="text-[13px] text-muted" />
             </div>
             {dateEntries.length === 0 ? (
-              <p className="mx-4 mb-4 text-xs text-muted rounded-2xl bg-surface-2 px-3.5 py-4 text-center">
-                {t(lang, 'noBankEntriesForDate')}
-              </p>
+              <p className="px-4 py-5 text-[13px] text-muted text-center">{t(lang, 'noBankEntriesForDate')}</p>
             ) : (
               <>
-                <ul className="divide-y divide-line-soft border-t border-line-soft">{dateEntries.map((e) => entryRow(e, false))}</ul>
-                <div className="flex items-center justify-between px-4 py-3 bg-bank-soft">
-                  <span className="text-[12.5px] font-semibold text-bank-ink">{t(lang, 'bankAppsTotalLabel')}</span>
-                  <MoneyText amount={bankAppsTotal} currency={currency} className="text-[15px] font-semibold text-bank-ink" currencyClassName="text-[10px] ms-0.5 opacity-70" />
+                <ul className="divide-y divide-line-soft">{dateEntries.map((e) => entryRow(e, false))}</ul>
+                <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-line bg-surface-2">
+                  <span className="text-[13px] font-semibold text-ink-2">{t(lang, 'bankAppsTotalLabel')}</span>
+                  <MoneyText
+                    amount={bankAppsTotal}
+                    currency={currency}
+                    className="text-[15px] font-semibold text-ink"
+                    currencyClassName="text-[11px] ms-1 text-muted"
+                  />
                 </div>
               </>
             )}
@@ -667,13 +655,13 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
             <EmptyState icon={CreditCard} title={t(lang, 'noData')} />
           ) : (
             <section className="ph-card overflow-hidden">
-              <div className="px-4 pt-4 pb-3 flex items-center justify-between gap-2">
+              <div className="px-4 py-3 flex items-center justify-between gap-2 border-b border-line-soft">
                 <h3 className="text-[14px] font-semibold text-ink">{t(lang, 'allRecentBankEntries')}</h3>
                 <Badge>
                   <span className="font-num">{bankEntries.length}</span>
                 </Badge>
               </div>
-              <ul className="divide-y divide-line-soft border-t border-line-soft">{recentEntries.map((e) => entryRow(e, true))}</ul>
+              <ul className="divide-y divide-line-soft">{recentEntries.map((e) => entryRow(e, true))}</ul>
             </section>
           )}
         </div>
@@ -688,9 +676,9 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
         maxWidthClass="max-w-xl"
       >
         <div className="space-y-4">
-          <form onSubmit={handleSaveAppMetaSubmit} className="rounded-2xl bg-surface-2 p-4 space-y-3.5">
+          <form onSubmit={handleSaveAppMetaSubmit} className="rounded-xl border border-line bg-surface-2 p-4 space-y-3.5">
             <div className="flex items-center justify-between">
-              <h4 className="text-[13px] font-semibold text-ink">
+              <h4 className="text-[14px] font-semibold text-ink">
                 {editingAppMeta ? t(lang, 'editBankApp') : t(lang, 'addCustomBankApp')}
               </h4>
               {editingAppMeta && (
@@ -709,7 +697,7 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
                   value={appNameAr}
                   onChange={(e) => setAppNameAr(e.target.value)}
                   placeholder="مثال: كليك / محفظة"
-                  className={fieldClass('text-sm bg-surface')}
+                  className={fieldClass()}
                 />
               </div>
               <div>
@@ -720,7 +708,7 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
                   value={appNameFr}
                   onChange={(e) => setAppNameFr(e.target.value)}
                   placeholder="Ex: Click Pay"
-                  className={fieldClass('text-sm bg-surface')}
+                  className={fieldClass()}
                 />
               </div>
             </div>
@@ -734,9 +722,7 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
                       key={c}
                       type="button"
                       onClick={() => setAppColor(c)}
-                      className={`w-8 h-8 rounded-full transition-transform ring-offset-2 ring-offset-surface-2 ${
-                        appColor === c ? 'ring-2 ring-ink scale-105' : ''
-                      }`}
+                      className={`w-8 h-8 rounded-full ring-offset-2 ring-offset-surface-2 ${appColor === c ? 'ring-2 ring-ink' : ''}`}
                       style={{ backgroundColor: c }}
                       aria-label={c}
                       aria-pressed={appColor === c}
@@ -755,8 +741,8 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
                       onClick={() => setAppIcon(key)}
                       aria-pressed={appIcon === key}
                       aria-label={key}
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${
-                        appIcon === key ? 'bg-night text-white' : 'bg-surface text-muted hover:text-ink border border-line'
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${
+                        appIcon === key ? 'bg-navy text-on-navy' : 'bg-surface text-muted hover:text-ink border border-line'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -777,38 +763,30 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
             </Button>
           </form>
 
-          <ul className="rounded-2xl border border-line divide-y divide-line-soft overflow-hidden">
+          <ul className="rounded-xl border border-line divide-y divide-line-soft overflow-hidden">
             {resolvedApps.map((app, index) => {
               const txCount = txCountByApp.get(app.id) || 0;
               const isDefault = Boolean(app.isDefault || DEFAULT_BANK_APPS.some((d) => d.id === app.id));
               const canDelete = !isDefault && txCount === 0;
               return (
                 <li key={app.id} className={`p-3 flex flex-wrap items-center justify-between gap-2 bg-surface ${app.hidden ? 'opacity-60' : ''}`}>
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <span
-                      className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0"
-                      style={{ backgroundColor: app.color || '#3D4FB5' }}
-                    >
-                      {renderAppIcon(app.icon, 'w-4 h-4')}
-                    </span>
+                  <div className="flex items-center gap-2.5 min-w-[210px] flex-1">
+                    {appChip(app)}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[13px] font-semibold text-ink truncate">{lang === 'ar' ? app.nameAr : app.nameFr}</span>
+                        <span className="text-[14px] font-medium text-ink break-words">{lang === 'ar' ? app.nameAr : app.nameFr}</span>
                         <Badge tone={isDefault ? 'neutral' : 'bank'}>
                           {isDefault ? t(lang, 'defaultAppBadge') : t(lang, 'customAppBadge')}
                         </Badge>
                         {app.hidden && <Badge tone="warn">{t(lang, 'archivedBadge')}</Badge>}
                       </div>
-                      <div className="text-[11px] text-muted flex items-center gap-1.5 mt-0.5">
-                        <span className="truncate">{app.shortName}</span>
-                        <span className="font-num">
-                          · {txCount} {t(lang, 'txCountBadge')}
-                        </span>
+                      <div className="text-[12px] text-muted mt-0.5 whitespace-nowrap">
+                        <span className="font-num">{txCount}</span> {t(lang, 'txCountBadge')}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center shrink-0">
+                  <div className="flex items-center shrink-0 ms-auto">
                     <IconButton size="sm" icon={ArrowUp} label={t(lang, 'moveUp')} disabled={index === 0} onClick={() => void handleMoveApp(index, -1)} className="disabled:opacity-30" />
                     <IconButton
                       size="sm"

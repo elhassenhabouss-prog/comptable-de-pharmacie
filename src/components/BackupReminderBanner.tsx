@@ -20,19 +20,17 @@ export const BackupReminderBanner: React.FC<Props> = ({ lang, reminder, lowSpace
       ? t(lang, 'backupReminderNever')
       : `${t(lang, 'backupReminderOld')}: ${reminder.daysSince} ${t(lang, 'backupReminderDaysUnit')}`;
   return (
-    <div role="status" className="ph-card !rounded-2xl ps-3 pe-2 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span className="w-9 h-9 rounded-xl bg-accent-soft text-[#8A5A12] dark:text-accent flex items-center justify-center shrink-0">
-        <HardDriveDownload className="w-[18px] h-[18px]" />
-      </span>
-      <span className="flex-1 min-w-[180px] text-[12.5px] font-medium text-ink-2 leading-snug">
+    <div role="status" className="rounded-xl border border-accent/25 bg-accent-soft ps-3 pe-1.5 py-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+      <HardDriveDownload className="w-[18px] h-[18px] shrink-0 text-[#7A5714] dark:text-accent" />
+      <span className="flex-1 min-w-[170px] py-1 text-[13px] text-ink-2 leading-snug">
         {text}
         {lowSpace ? <span className="text-danger"> · {t(lang, 'storageLowSpace')}</span> : null}
       </span>
-      <span className="flex items-center gap-1 ms-auto">
-        <Button variant="ghost" size="sm" onClick={onLater}>
+      <span className="flex items-center ms-auto">
+        <Button variant="ghost" size="sm" onClick={onLater} className="!text-muted">
           {t(lang, 'backupReminderLater')}
         </Button>
-        <Button variant="night" size="sm" onClick={onBackupNow}>
+        <Button variant="ghost" size="sm" onClick={onBackupNow} className="!text-ink font-semibold">
           {t(lang, 'backupReminderAction')}
         </Button>
       </span>

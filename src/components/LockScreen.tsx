@@ -96,11 +96,11 @@ export const LockScreen: React.FC<Props> = ({ lang, onUnlock }) => {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(70% 50% at 50% 0%, rgba(60,196,142,0.22), transparent 70%), radial-gradient(60% 40% at 50% 100%, rgba(242,190,95,0.12), transparent 70%)',
+            'none',
         }}
       />
       <form onSubmit={(e) => void handleSubmit(e)} className="relative w-full max-w-[340px] text-center">
-        <div className="mx-auto w-16 h-16 rounded-[1.4rem] bg-white/8 border border-white/10 text-[#3CC48E] flex items-center justify-center">
+        <div className="mx-auto w-16 h-16 rounded-2xl bg-white/10 border border-white/10 text-[#2BC59B] flex items-center justify-center">
           <Lock className="w-7 h-7" strokeWidth={1.8} />
         </div>
         <h2 id="lock-title" className="mt-5 text-[20px] font-semibold text-white">
@@ -118,7 +118,7 @@ export const LockScreen: React.FC<Props> = ({ lang, onUnlock }) => {
               onChange={(e) => setRecovery(e.target.value.toUpperCase())}
               placeholder="XXXX-XXXX-XXXX"
               aria-label={t(lang, 'recoveryCodeLabel')}
-              className="w-full h-14 px-3 rounded-2xl bg-black/25 border border-white/15 text-white placeholder:text-white/30 text-center font-num tracking-widest focus:outline-none focus:border-[#3CC48E]"
+              className="w-full h-14 px-3 rounded-xl bg-white/5 border border-white/15 text-white placeholder:text-white/35 text-center font-num tracking-widest focus:outline-none focus:border-[#2BC59B]"
             />
           ) : (
             <input
@@ -132,19 +132,19 @@ export const LockScreen: React.FC<Props> = ({ lang, onUnlock }) => {
               onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
               placeholder="••••"
               aria-label={t(lang, 'pinCurrent')}
-              className="w-full h-14 px-3 rounded-2xl bg-black/25 border border-white/15 text-white placeholder:text-white/30 text-center text-[22px] font-num tracking-[0.6em] focus:outline-none focus:border-[#3CC48E]"
+              className="w-full h-14 px-3 rounded-xl bg-white/5 border border-white/15 text-white placeholder:text-white/35 text-center text-[22px] font-num tracking-[0.6em] focus:outline-none focus:border-[#2BC59B]"
             />
           )}
           {waitSeconds > 0 && (
-            <p className="text-xs font-semibold text-accent">
+            <p className="text-[13px] font-semibold text-[#F2C46B]">
               {t(lang, 'pinThrottled')} <span className="font-num">{waitSeconds}</span>s
             </p>
           )}
-          {error && <p className="text-xs font-semibold text-[#FF8A7E]">{error}</p>}
+          {error && <p className="text-[13px] font-semibold text-[#F67D7D]">{error}</p>}
           <button
             type="submit"
             disabled={busy || waitSeconds > 0}
-            className="w-full h-[52px] rounded-2xl bg-[#3CC48E] hover:bg-[#52D09E] disabled:opacity-60 text-[#04231A] text-[15px] font-semibold flex items-center justify-center gap-2 transition-colors"
+            className="w-full h-12 rounded-xl bg-[#0D9673] hover:bg-[#0B7F62] disabled:opacity-60 text-white text-[15px] font-semibold flex items-center justify-center gap-2 transition-colors"
           >
             {busy && <Loader2 className="w-4 h-4 animate-spin" />}
             {t(lang, 'unlockBtn')}
@@ -156,7 +156,7 @@ export const LockScreen: React.FC<Props> = ({ lang, onUnlock }) => {
             setRecoveryMode((m) => !m);
             setError(null);
           }}
-          className="mt-4 h-10 px-4 rounded-xl text-[12px] font-semibold text-white/70 hover:text-white hover:bg-white/5"
+          className="mt-4 h-10 px-4 rounded-lg text-[13px] font-medium text-white/70 hover:text-white hover:bg-white/5"
         >
           {recoveryMode ? t(lang, 'usePinInstead') : t(lang, 'forgotPin')}
         </button>

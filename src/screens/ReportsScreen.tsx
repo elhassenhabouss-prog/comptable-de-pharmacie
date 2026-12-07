@@ -209,13 +209,13 @@ export const ReportsScreen: React.FC<ReportsScreenProps> = ({
         type="button"
         onClick={() => setReportCategory(id)}
         aria-pressed={active}
-        className={`relative p-3.5 rounded-2xl border text-start transition-all flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3 min-h-[104px] sm:min-h-0 ${
-          active ? 'bg-night border-night text-white shadow-[0_10px_24px_-16px_rgba(22,24,27,0.8)]' : 'bg-surface-2 border-transparent text-ink hover:border-line-strong'
+        className={`relative p-3.5 rounded-xl border text-start transition-all flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3 min-h-[104px] sm:min-h-0 ${
+          active ? 'bg-navy-soft border-navy text-ink' : 'bg-surface border-line text-ink hover:border-line-strong'
         }`}
       >
         <span
           className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-            active ? (tone === 'brand' ? 'bg-[#3CC48E] text-[#04231A]' : 'bg-[#8C9BFF] text-[#10163A]') : tone === 'brand' ? 'bg-brand-soft text-brand' : 'bg-bank-soft text-bank'
+            active ? (tone === 'brand' ? 'bg-brand text-white dark:text-on-navy' : 'bg-bank text-white dark:text-[#0B1A33]') : tone === 'brand' ? 'bg-brand-soft text-brand' : 'bg-bank-soft text-bank'
           }`}
         >
           <Icon className="w-5 h-5" strokeWidth={1.9} />
@@ -280,7 +280,7 @@ export const ReportsScreen: React.FC<ReportsScreenProps> = ({
         <div className="space-y-2 pt-1">
           <div className="grid grid-cols-2 gap-2">
             <Button variant="night" size="lg" disabled={busyPdf} onClick={() => void handleExportPdf(false)}>
-              {busyPdf ? <Loader2 className="w-[18px] h-[18px] animate-spin" /> : <FileDown className="w-[18px] h-[18px] text-accent" />}
+              {busyPdf ? <Loader2 className="w-[18px] h-[18px] animate-spin" /> : <FileDown className="w-[18px] h-[18px]" />}
               {busyPdf ? t(lang, 'exportingWait') : t(lang, 'exportPdfBtn')}
             </Button>
             <Button variant="bank" size="lg" icon={Share2} disabled={busyPdf} onClick={() => void handleExportPdf(true)}>
@@ -296,11 +296,11 @@ export const ReportsScreen: React.FC<ReportsScreenProps> = ({
       {/* Preview — rendered like the PDF sheet */}
       <section className="lg:col-span-7 lg:sticky lg:top-24">
         <div className="ph-eyebrow mb-2 px-1">{t(lang, 'reportPreviewTitle')}</div>
-        <div className="rounded-[1.25rem] bg-surface border border-line overflow-hidden shadow-[0_24px_48px_-32px_rgba(23,24,26,0.45)]">
+        <div className="rounded-xl bg-surface border border-line overflow-hidden shadow-card">
           {/* sheet header */}
-          <div className="bg-night text-white px-5 py-4 flex items-center justify-between gap-3 relative">
+          <div className="bg-[#0B253A] text-white px-4 py-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 relative">
             <div className="min-w-0">
-              <div className="text-[15px] font-semibold truncate">{settings.pharmacyName}</div>
+              <div className="text-[15px] font-semibold break-words">{settings.pharmacyName}</div>
               <div className="text-[11px] text-white/55 mt-0.5">
                 {reportCategory === 'financial' ? t(lang, 'reportCategoryFinancial') : t(lang, 'reportCategoryBanking')} ·{' '}
                 {periods.find((p) => p.id === period)?.label}
@@ -309,7 +309,7 @@ export const ReportsScreen: React.FC<ReportsScreenProps> = ({
             <span dir="ltr" className="font-num text-[11px] text-white/75 rounded-full bg-white/10 px-2.5 py-1 shrink-0">
               {formatDateDisplay(range.startDate)} → {formatDateDisplay(range.endDate)}
             </span>
-            <span className="absolute bottom-0 inset-x-0 h-[3px] bg-accent" aria-hidden="true" />
+            <span className="absolute bottom-0 inset-x-0 h-[3px] bg-[#0D9673]" aria-hidden="true" />
           </div>
 
           <div className="p-4 sm:p-5 space-y-4">
@@ -320,18 +320,18 @@ export const ReportsScreen: React.FC<ReportsScreenProps> = ({
                     { label: t(lang, 'kpiCashSales'), amount: summary.totalCashSales, edge: 'bg-brand', cls: 'text-ink' },
                     { label: t(lang, 'kpiBankSales'), amount: summary.totalBankSales, edge: 'bg-bank', cls: 'text-bank' },
                     { label: t(lang, 'kpiExpenses'), amount: summary.totalExpenses, edge: 'bg-exp', cls: 'text-exp' },
-                    { label: t(lang, 'kpiTotalSales'), amount: summary.totalOverallSales, edge: 'bg-accent', cls: 'text-ink' },
+                    { label: t(lang, 'kpiTotalSales'), amount: summary.totalOverallSales, edge: 'bg-navy', cls: 'text-ink' },
                   ].map((k) => (
                     <div key={k.label} className="relative rounded-xl bg-surface-2 ps-4 pe-3 py-3 overflow-hidden">
                       <span className={`absolute inset-y-0 start-0 w-1 ${k.edge}`} aria-hidden="true" />
                       <div className="text-[11px] text-muted leading-snug">{k.label}</div>
-                      <MoneyText amount={k.amount} currency={currency} className={`block mt-1 text-[15px] sm:text-[16px] font-semibold ${k.cls}`} currencyClassName="text-[10px] text-faint ms-0.5" />
+                      <MoneyText amount={k.amount} currency={currency} className={`block mt-1 text-[15px] sm:text-[16px] font-semibold ${k.cls}`} currencyClassName="text-[11px] text-faint ms-0.5" />
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center justify-between rounded-xl bg-night text-white px-4 py-3">
-                  <span className="text-[12.5px] text-white/70">{t(lang, 'kpiTotalSales')}</span>
-                  <MoneyText amount={summary.totalOverallSales} currency={currency} className="text-[18px] font-semibold text-accent" currencyClassName="text-[10px] text-white/50 ms-1" />
+                <div className="flex items-center justify-between rounded-xl bg-navy-soft px-4 py-3">
+                  <span className="text-[13px] font-semibold text-ink-2">{t(lang, 'kpiTotalSales')}</span>
+                  <MoneyText amount={summary.totalOverallSales} currency={currency} className="text-[18px] font-semibold text-ink" currencyClassName="text-[11px] text-muted ms-1" />
                 </div>
               </>
             ) : (
@@ -340,7 +340,7 @@ export const ReportsScreen: React.FC<ReportsScreenProps> = ({
                   <div className="relative rounded-xl bg-surface-2 ps-4 pe-3 py-3 overflow-hidden">
                     <span className="absolute inset-y-0 start-0 w-1 bg-bank" aria-hidden="true" />
                     <div className="text-[11px] text-muted leading-snug">{t(lang, 'kpiBankSales')}</div>
-                    <MoneyText amount={summary.totalBankSales} currency={currency} className="block mt-1 text-[16px] font-semibold text-bank" currencyClassName="text-[10px] text-faint ms-0.5" />
+                    <MoneyText amount={summary.totalBankSales} currency={currency} className="block mt-1 text-[16px] font-semibold text-bank" currencyClassName="text-[11px] text-faint ms-0.5" />
                   </div>
                   <div className="relative rounded-xl bg-surface-2 ps-4 pe-3 py-3 overflow-hidden">
                     <span className="absolute inset-y-0 start-0 w-1 bg-line-strong" aria-hidden="true" />
@@ -353,8 +353,8 @@ export const ReportsScreen: React.FC<ReportsScreenProps> = ({
                   <div className="rounded-xl border border-line overflow-hidden">
                     <ul className="divide-y divide-line-soft">
                       {bankingBreakdown.map(({ app, amount, count, share }) => (
-                        <li key={app.id} className="px-3.5 py-2.5 flex items-center gap-2.5 text-[12.5px]">
-                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: app.color || '#3D4FB5' }} />
+                        <li key={app.id} className="px-3.5 py-2.5 flex items-center gap-2.5 text-[13px]">
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: app.color || '#2C64D2' }} />
                           <span className="font-medium text-ink truncate flex-1 min-w-0">
                             {lang === 'ar' ? app.nameAr : app.nameFr}{' '}
                             <span className="font-num text-[11px] text-faint">({count})</span>
@@ -371,7 +371,7 @@ export const ReportsScreen: React.FC<ReportsScreenProps> = ({
                     </ul>
                     <div className="flex items-center justify-between px-3.5 py-2.5 bg-bank-soft">
                       <span className="text-[12px] font-semibold text-bank-ink">{t(lang, 'kpiBankSales')}</span>
-                      <MoneyText amount={summary.totalBankSales} currency={currency} className="text-[14px] font-semibold text-bank-ink" currencyClassName="text-[10px] ms-0.5 opacity-70" />
+                      <MoneyText amount={summary.totalBankSales} currency={currency} className="text-[14px] font-semibold text-bank-ink" currencyClassName="text-[11px] ms-0.5 opacity-70" />
                     </div>
                   </div>
                 )}

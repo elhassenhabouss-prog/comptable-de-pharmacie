@@ -42,15 +42,16 @@ interface AppShellProps {
 
 type IconType = React.ComponentType<{ className?: string; strokeWidth?: number }>;
 
-/** Brand mark: a pharmacy cross whose lower arm becomes rising ledger bars. */
+/**
+ * Brand mark: the pharmacy cross whose horizontal arm is drawn as an equals
+ * sign — the balanced ledger (الميزان). Navy tile, white cross, emerald "=".
+ */
 export const BrandMark: React.FC<{ size?: number; className?: string }> = ({ size = 36, className = '' }) => (
   <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className={`shrink-0 ${className}`}>
-    <rect width="48" height="48" rx="14" fill="#16181B" />
-    <rect x="19" y="9" width="10" height="30" rx="3" fill="#F3F0E9" />
-    <rect x="9" y="19" width="30" height="10" rx="3" fill="#F3F0E9" />
-    <rect x="19" y="29" width="10" height="10" rx="3" fill="#3CC48E" />
-    <rect x="31" y="31" width="4" height="8" rx="1.5" fill="#F2BE5F" />
-    <rect x="36" y="27" width="4" height="12" rx="1.5" fill="#F2BE5F" opacity="0.85" />
+    <rect width="48" height="48" rx="12" fill="#0B253A" />
+    <rect x="19.5" y="9" width="9" height="30" rx="2.5" fill="#FFFFFF" />
+    <rect x="9" y="17.5" width="30" height="5.5" rx="2" fill="#0D9673" />
+    <rect x="9" y="25" width="30" height="5.5" rx="2" fill="#0D9673" />
   </svg>
 );
 
@@ -120,8 +121,8 @@ export const AppShell: React.FC<AppShellProps> = ({
     if (isInstallable) {
       const cls =
         variant === 'bar'
-          ? 'h-9 px-3 rounded-xl text-xs bg-night text-white'
-          : 'w-full h-11 px-3.5 rounded-[14px] text-[13px] bg-night text-white';
+          ? 'h-8 px-2.5 rounded-lg text-[12px] bg-navy text-on-navy'
+          : 'w-full h-10 px-3 rounded-lg text-[13px] bg-navy text-on-navy';
       return (
         <button
           type="button"
@@ -138,7 +139,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-[14px] border border-line-strong text-[13px] font-semibold text-ink hover:bg-surface-2 transition-colors"
+          className="w-full h-10 inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong text-[13px] font-semibold text-ink hover:bg-surface-2 transition-colors"
         >
           <Download className="w-4 h-4 shrink-0 text-brand" />
           <span>{t(lang, 'installIOS')}</span>
@@ -148,6 +149,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     return null;
   };
 
+
   const railItem = (id: ActiveScreen, label: string, Icon: IconType) => {
     const active = activeScreen === id;
     return (
@@ -156,13 +158,13 @@ export const AppShell: React.FC<AppShellProps> = ({
         type="button"
         onClick={() => go(id)}
         aria-current={active ? 'page' : undefined}
-        className={`group w-full h-11 flex items-center gap-3 px-3 rounded-[14px] text-[13.5px] font-medium transition-colors ${
-          active ? 'bg-night text-white shadow-[0_8px_20px_-12px_rgba(22,24,27,0.6)]' : 'text-ink-2 hover:bg-surface-3/70'
+        className={`group w-full h-10 flex items-center gap-3 px-3 rounded-lg text-[14px] transition-colors ${
+          active ? 'bg-navy-soft text-ink font-semibold' : 'text-ink-2 font-medium hover:bg-surface-2'
         }`}
       >
         <Icon
           strokeWidth={active ? 2.1 : 1.8}
-          className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-emerald-400' : 'text-muted group-hover:text-ink'}`}
+          className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-brand' : 'text-muted group-hover:text-ink'}`}
         />
         <span className="truncate">{label}</span>
       </button>
@@ -175,7 +177,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('backup')}
-          className="w-10 h-10 flex items-center justify-center rounded-xl text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10"
+          className="w-9 h-9 flex items-center justify-center rounded-lg text-exp hover:bg-exp-soft"
           aria-label={t(lang, 'storageTitle')}
           title={t(lang, 'storageTitle')}
         >
@@ -183,7 +185,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </button>
       )}
       {!isOnline && (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 dark:bg-amber-500/10 px-2.5 h-8 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-exp-soft px-2 h-7 text-[12px] font-medium text-exp">
           <WifiOff className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">{lang === 'ar' ? 'دون إنترنت' : 'Hors ligne'}</span>
         </span>
@@ -194,33 +196,33 @@ export const AppShell: React.FC<AppShellProps> = ({
   return (
     <div className="min-h-screen flex bg-canvas text-ink overflow-x-hidden">
       {/* ===== Desktop rail ===== */}
-      <aside className="hidden lg:flex w-[268px] shrink-0 sticky top-0 h-screen flex-col border-e border-line bg-surface-2/60 dark:bg-surface/40">
-        <div className="px-5 pt-6 pb-5 flex items-center gap-3">
-          <BrandMark size={42} />
+      <aside className="hidden lg:flex w-[248px] shrink-0 sticky top-0 h-screen flex-col border-e border-line bg-surface">
+        <div className="px-4 h-16 flex items-center gap-2.5 border-b border-line-soft">
+          <BrandMark size={32} />
           <div className="min-w-0">
-            <div className="text-[15px] font-semibold text-ink leading-tight truncate">محاسب الصيدلية</div>
-            <div className="text-[11px] text-muted mt-0.5 truncate" dir="ltr">
+            <div className="text-[14px] font-semibold text-ink leading-tight truncate">{t(lang, 'appName')}</div>
+            <div className="text-[11px] text-muted truncate" dir="ltr">
               Comptable de Pharmacie
             </div>
           </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3.5 pb-4 space-y-6">
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
           <div>
-            <div className="ph-eyebrow px-3 pb-2">{groupOps}</div>
-            <div className="space-y-1">{primary.map((p) => railItem(p.id, p.full, p.icon))}</div>
+            <div className="ph-eyebrow px-3 pb-1.5">{groupOps}</div>
+            <div className="space-y-0.5">{primary.map((p) => railItem(p.id, p.full, p.icon))}</div>
           </div>
           <div>
-            <div className="ph-eyebrow px-3 pb-2">{groupMgmt}</div>
-            <div className="space-y-1">{secondary.map((s) => railItem(s.id, s.label, s.icon))}</div>
+            <div className="ph-eyebrow px-3 pb-1.5">{groupMgmt}</div>
+            <div className="space-y-0.5">{secondary.map((s) => railItem(s.id, s.label, s.icon))}</div>
           </div>
         </nav>
 
-        <div className="p-3.5 border-t border-line space-y-1">
+        <div className="p-3 border-t border-line-soft space-y-0.5">
           <button
             type="button"
             onClick={onToggleLang}
-            className="w-full h-10 flex items-center gap-3 px-3 rounded-xl text-[13px] font-medium text-ink-2 hover:bg-surface-3/70 transition-colors"
+            className="w-full h-10 flex items-center gap-3 px-3 rounded-lg text-[13px] font-medium text-ink-2 hover:bg-surface-2 transition-colors"
           >
             <Globe className="w-[17px] h-[17px] text-muted shrink-0" />
             <span className="truncate">{t(lang, 'toggleLanguage')}</span>
@@ -228,32 +230,26 @@ export const AppShell: React.FC<AppShellProps> = ({
           <button
             type="button"
             onClick={onToggleTheme}
-            className="w-full h-10 flex items-center gap-3 px-3 rounded-xl text-[13px] font-medium text-ink-2 hover:bg-surface-3/70 transition-colors"
+            className="w-full h-10 flex items-center gap-3 px-3 rounded-lg text-[13px] font-medium text-ink-2 hover:bg-surface-2 transition-colors"
           >
-            {theme === 'dark' ? (
-              <Sun className="w-[17px] h-[17px] text-accent shrink-0" />
-            ) : (
-              <Moon className="w-[17px] h-[17px] text-muted shrink-0" />
-            )}
+            {theme === 'dark' ? <Sun className="w-[17px] h-[17px] text-muted shrink-0" /> : <Moon className="w-[17px] h-[17px] text-muted shrink-0" />}
             <span className="truncate">{themeLabel}</span>
           </button>
-          <div className="pt-1.5 empty:hidden">{installButton('rail')}</div>
+          <div className="pt-2 empty:hidden">{installButton('rail')}</div>
         </div>
       </aside>
 
       {/* ===== Main column ===== */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 bg-canvas/80 backdrop-blur-xl border-b border-line/60 lg:border-transparent">
-          <div className="h-[60px] lg:h-[72px] max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-30 bg-surface/95 dark:bg-surface/90 backdrop-blur-md border-b border-line">
+          <div className="h-14 lg:h-16 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
               <span className="lg:hidden">
-                <BrandMark size={34} />
+                <BrandMark size={30} />
               </span>
               <div className="min-w-0">
-                <div className="lg:hidden text-[10.5px] font-medium text-muted leading-none mb-1 truncate">محاسب الصيدلية</div>
-                <h1 className="text-[17px] lg:text-[24px] font-semibold tracking-tight text-ink truncate leading-none">
-                  {screenTitle[activeScreen]}
-                </h1>
+                <div className="lg:hidden text-[11px] text-muted leading-tight truncate">{t(lang, 'appName')}</div>
+                <h1 className="text-[16px] lg:text-[18px] font-semibold text-ink truncate leading-tight">{screenTitle[activeScreen]}</h1>
               </div>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
@@ -264,36 +260,31 @@ export const AppShell: React.FC<AppShellProps> = ({
         </header>
 
         {!isOnline && (
-          <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-10 pt-3">
-            <div className="rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25 px-3.5 py-2 text-[12px] font-medium text-amber-900 dark:text-amber-200 flex items-center gap-2">
+          <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3">
+            <div className="rounded-xl bg-exp-soft px-3 py-2 text-[13px] text-exp flex items-center gap-2">
               <WifiOff className="w-4 h-4 shrink-0" />
               <span>{t(lang, 'offlineBanner')}</span>
             </div>
           </div>
         )}
 
-        {notices && (
-          <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-10 pt-3 space-y-2 empty:hidden">{notices}</div>
-        )}
+        {notices && <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3 space-y-2 empty:hidden">{notices}</div>}
 
         {toast && (
           <div className="fixed z-[60] inset-x-0 top-3 sm:top-5 px-4 flex justify-center pointer-events-none">
             <div
               role={toast.type === 'error' ? 'alert' : 'status'}
               aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
-              className="pointer-events-auto w-full max-w-md rounded-2xl bg-night text-white shadow-[var(--shadow-float)] ps-4 pe-1.5 py-1.5 flex items-center justify-between gap-3 ph-sheet-enter"
+              className="pointer-events-auto w-full max-w-md rounded-xl bg-[#0B253A] text-white shadow-[var(--shadow-float)] ps-3.5 pe-1 py-1 flex items-center justify-between gap-3 ph-sheet-enter"
             >
-              <span className="flex items-center gap-2.5 text-[13px] font-medium py-1.5">
-                <span
-                  aria-hidden="true"
-                  className={`w-2 h-2 rounded-full shrink-0 ${toast.type === 'success' ? 'bg-emerald-400' : 'bg-[#FF8A7E]'}`}
-                />
+              <span className="flex items-center gap-2.5 text-[14px] py-1.5">
+                <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${toast.type === 'success' ? 'bg-[#2BC59B]' : 'bg-[#F67D7D]'}`} />
                 {toast.message}
               </span>
               <button
                 type="button"
                 onClick={onDismissToast}
-                className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-white/10 shrink-0"
+                className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-white/10 shrink-0"
                 aria-label={t(lang, 'close')}
               >
                 <X className="w-4 h-4" />
@@ -302,17 +293,17 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
         )}
 
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-4 lg:pt-2 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-12 ph-enter">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 lg:pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-12 ph-enter">
           {children}
         </main>
       </div>
 
-      {/* ===== Mobile tab bar ===== */}
+      {/* ===== Mobile tab bar: docked, compact, safe-area aware ===== */}
       <nav
         aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Navigation principale'}
-        className="lg:hidden fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.6rem+env(safe-area-inset-bottom))] pointer-events-none"
+        className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-surface/97 dark:bg-surface/95 backdrop-blur-md border-t border-line pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="pointer-events-auto mx-auto max-w-md h-[66px] rounded-[22px] bg-surface/92 dark:bg-surface-2/92 backdrop-blur-xl border border-line shadow-[var(--shadow-float)] grid grid-cols-5 items-center px-1.5">
+        <div className="mx-auto max-w-lg h-14 grid grid-cols-5">
           {primary.map((tab) => {
             const Icon = tab.icon;
             const active = activeScreen === tab.id;
@@ -322,18 +313,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                 type="button"
                 onClick={() => go(tab.id)}
                 aria-current={active ? 'page' : undefined}
-                className="h-full flex flex-col items-center justify-center gap-1"
+                className={`relative h-full min-w-0 flex flex-col items-center justify-center gap-1 ${active ? 'text-ink' : 'text-muted'}`}
               >
-                <span
-                  className={`h-8 w-12 rounded-full flex items-center justify-center transition-colors ${
-                    active ? 'bg-night text-emerald-400' : 'text-muted'
-                  }`}
-                >
-                  <Icon strokeWidth={active ? 2.2 : 1.8} className="w-[19px] h-[19px]" />
-                </span>
-                <span className={`text-[10.5px] leading-none whitespace-nowrap ${active ? 'text-ink font-semibold' : 'text-muted font-medium'}`}>
-                  {tab.short}
-                </span>
+                {active && <span aria-hidden="true" className="absolute top-0 inset-x-4 h-[2px] rounded-b bg-brand" />}
+                <Icon strokeWidth={active ? 2.2 : 1.8} className={`w-5 h-5 ${active ? 'text-brand' : ''}`} />
+                <span className={`max-w-full px-1 truncate text-[11px] leading-none ${active ? 'font-semibold' : 'font-medium'}`}>{tab.short}</span>
               </button>
             );
           })}
@@ -342,18 +326,11 @@ export const AppShell: React.FC<AppShellProps> = ({
             onClick={() => setSheetOpen(true)}
             aria-label={t(lang, 'menu')}
             aria-expanded={sheetOpen}
-            className="h-full flex flex-col items-center justify-center gap-1"
+            className={`relative h-full min-w-0 flex flex-col items-center justify-center gap-1 ${inSecondary ? 'text-ink' : 'text-muted'}`}
           >
-            <span
-              className={`h-8 w-12 rounded-full flex items-center justify-center transition-colors ${
-                inSecondary ? 'bg-night text-emerald-400' : 'text-muted'
-              }`}
-            >
-              <LayoutGrid strokeWidth={inSecondary ? 2.2 : 1.8} className="w-[19px] h-[19px]" />
-            </span>
-            <span className={`text-[10.5px] leading-none ${inSecondary ? 'text-ink font-semibold' : 'text-muted font-medium'}`}>
-              {moreLabel}
-            </span>
+            {inSecondary && <span aria-hidden="true" className="absolute top-0 inset-x-4 h-[2px] rounded-b bg-brand" />}
+            <LayoutGrid strokeWidth={inSecondary ? 2.2 : 1.8} className={`w-5 h-5 ${inSecondary ? 'text-brand' : ''}`} />
+            <span className={`max-w-full px-1 truncate text-[11px] leading-none ${inSecondary ? 'font-semibold' : 'font-medium'}`}>{moreLabel}</span>
           </button>
         </div>
       </nav>
@@ -363,7 +340,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <div className="space-y-5">
           <div>
             <div className="ph-eyebrow mb-2">{groupMgmt}</div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-xl border border-line divide-y divide-line-soft overflow-hidden">
               {secondary.map((s) => {
                 const Icon = s.icon;
                 const active = activeScreen === s.id;
@@ -373,12 +350,12 @@ export const AppShell: React.FC<AppShellProps> = ({
                     type="button"
                     onClick={() => go(s.id)}
                     aria-current={active ? 'page' : undefined}
-                    className={`min-h-[92px] rounded-2xl p-3 flex flex-col items-start justify-between gap-2 text-start border transition-colors ${
-                      active ? 'bg-night text-white border-transparent' : 'bg-surface-2 border-line-soft text-ink hover:bg-surface-3'
+                    className={`w-full h-12 px-3.5 flex items-center gap-3 text-start text-[14px] transition-colors ${
+                      active ? 'bg-navy-soft font-semibold text-ink' : 'font-medium text-ink hover:bg-surface-2'
                     }`}
                   >
-                    <Icon strokeWidth={1.9} className={`w-5 h-5 ${active ? 'text-emerald-400' : 'text-ink-2'}`} />
-                    <span className="text-[12.5px] font-semibold leading-snug">{s.label}</span>
+                    <Icon strokeWidth={1.9} className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-brand' : 'text-muted'}`} />
+                    <span className="truncate">{s.label}</span>
                   </button>
                 );
               })}
@@ -395,22 +372,22 @@ export const AppShell: React.FC<AppShellProps> = ({
                     key={p.id}
                     type="button"
                     onClick={() => go(p.id)}
-                    className={`h-12 rounded-2xl px-3 flex items-center gap-2.5 text-[13px] font-medium border transition-colors ${
-                      active ? 'bg-night text-white border-transparent' : 'bg-surface border-line text-ink hover:bg-surface-2'
+                    className={`min-h-11 rounded-xl px-3 py-2 flex items-center gap-2.5 text-[13px] border transition-colors text-start ${
+                      active ? 'bg-navy-soft border-transparent font-semibold text-ink' : 'bg-surface border-line font-medium text-ink hover:bg-surface-2'
                     }`}
                   >
-                    <Icon strokeWidth={1.9} className={`w-[18px] h-[18px] ${active ? 'text-emerald-400' : 'text-muted'}`} />
-                    <span className="truncate">{p.full}</span>
+                    <Icon strokeWidth={1.9} className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-brand' : 'text-muted'}`} />
+                    <span className="leading-snug">{p.full}</span>
                   </button>
                 );
               })}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 pt-1">
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={onToggleLang}
-              className="h-12 rounded-2xl px-3 flex items-center justify-center gap-2 bg-surface-2 text-[13px] font-semibold text-ink"
+              className="h-11 rounded-xl px-3 flex items-center justify-center gap-2 bg-surface-2 text-[13px] font-medium text-ink"
             >
               <Globe className="w-[18px] h-[18px] text-muted" />
               <span className="truncate">{t(lang, 'toggleLanguage')}</span>
@@ -418,9 +395,9 @@ export const AppShell: React.FC<AppShellProps> = ({
             <button
               type="button"
               onClick={onToggleTheme}
-              className="h-12 rounded-2xl px-3 flex items-center justify-center gap-2 bg-surface-2 text-[13px] font-semibold text-ink"
+              className="h-11 rounded-xl px-3 flex items-center justify-center gap-2 bg-surface-2 text-[13px] font-medium text-ink"
             >
-              {theme === 'dark' ? <Sun className="w-[18px] h-[18px] text-accent" /> : <Moon className="w-[18px] h-[18px] text-muted" />}
+              {theme === 'dark' ? <Sun className="w-[18px] h-[18px] text-muted" /> : <Moon className="w-[18px] h-[18px] text-muted" />}
               <span className="truncate">{themeLabel}</span>
             </button>
           </div>
@@ -428,14 +405,8 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
       </ModalShell>
 
-      <ModalShell
-        open={showIOSGuide}
-        title={t(lang, 'installIOS')}
-        onClose={() => setShowIOSGuide(false)}
-        closeLabel={t(lang, 'close')}
-        maxWidthClass="max-w-sm"
-      >
-        <p className="text-sm text-muted leading-relaxed whitespace-pre-line">
+      <ModalShell open={showIOSGuide} title={t(lang, 'installIOS')} onClose={() => setShowIOSGuide(false)} closeLabel={t(lang, 'close')} maxWidthClass="max-w-sm">
+        <p className="text-[14px] text-muted leading-relaxed whitespace-pre-line">
           {lang === 'ar'
             ? '1. اضغط على زر المشاركة (Share) في شريط المتصفح Safari.\n2. اختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).'
             : "1. Appuyez sur le bouton Partager dans Safari.\n2. Sélectionnez « Sur l'écran d'accueil »."}
@@ -443,7 +414,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <button
           type="button"
           onClick={() => setShowIOSGuide(false)}
-          className="mt-4 w-full h-12 rounded-2xl bg-night text-white text-sm font-semibold active:scale-[0.98] transition-transform"
+          className="mt-4 w-full h-11 rounded-[10px] bg-navy text-on-navy text-[14px] font-semibold active:scale-[0.98] transition-transform"
         >
           {t(lang, 'close')}
         </button>

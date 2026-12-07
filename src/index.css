@@ -1,27 +1,31 @@
-@import "@fontsource-variable/readex-pro/wght.css";
 @import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
 @import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   محاسب الصيدلية — Design system "Ledger"
+   محاسب الصيدلية — Design system "Meezan" (v3)
    --------------------------------------------------------------------------
-   Paper & ink neutrals, one pharmacy green, indigo for bank apps, terracotta
-   for expenses, saffron as the signature highlight. Every screen uses the
-   semantic tokens below; light / dark values switch in one place.
+   Deep navy for structure and primary actions, one emerald for cash and
+   positive states, calm slate neutrals on a cool paper canvas. Flat
+   surfaces, hairline borders, no decorative gradients.
+
+   Type scale (px): 11 · 12 · 13 · 14 (body) · 16 · 18 · 22 · 28 (hero figure)
+   Spacing: 4px grid (Tailwind 1 = 4px).
 
    Money roles (never mixed):
-     cash      → green   (brand)
-     bank apps → indigo  (bank)
-     expenses  → terracotta (exp)
-     total     → ink / saffron highlight
+     cash      → emerald (brand)
+     bank apps → blue    (bank)
+     expenses  → amber   (exp)
+     total     → navy    (ink)
    ========================================================================== */
 
 @theme inline {
-  --font-sans: 'Readex Pro Variable', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
-  --font-display: 'Readex Pro Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'IBM Plex Sans Arabic', system-ui, sans-serif;
 
   --color-canvas: var(--c-canvas);
   --color-surface: var(--c-surface);
@@ -42,6 +46,11 @@
   --color-brand-ink: var(--c-brand-ink);
   --color-on-brand: var(--c-on-brand);
 
+  --color-navy: var(--c-navy);
+  --color-navy-hover: var(--c-navy-hover);
+  --color-navy-soft: var(--c-navy-soft);
+  --color-on-navy: var(--c-on-navy);
+
   --color-bank: var(--c-bank);
   --color-bank-soft: var(--c-bank-soft);
   --color-bank-ink: var(--c-bank-ink);
@@ -59,116 +68,126 @@
   --color-night-2: var(--c-night-2);
 
   /* legacy names still used by a few shared components */
-  --color-inkbtn: var(--c-night);
-  --color-inkbtn-hover: var(--c-night-2);
+  --color-inkbtn: var(--c-navy);
+  --color-inkbtn-hover: var(--c-navy-hover);
 }
 
-/* Existing emerald / teal utilities render the new green / indigo scales. */
+/* Existing emerald / teal utilities render the new emerald / blue scales. */
 @theme {
-  --color-emerald-50: #EAF4EF;
-  --color-emerald-100: #D2E9DE;
-  --color-emerald-200: #A8D3BF;
-  --color-emerald-300: #73BA9B;
-  --color-emerald-400: #3CC48E;
-  --color-emerald-500: #1E8A63;
-  --color-emerald-600: #0E6B4F;
-  --color-emerald-700: #0A5A42;
-  --color-emerald-800: #0A4A37;
-  --color-emerald-900: #083B2C;
-  --color-emerald-950: #04231A;
+  --color-emerald-50: #E8F6F1;
+  --color-emerald-100: #CDEDE2;
+  --color-emerald-200: #9FDBC6;
+  --color-emerald-300: #63C3A3;
+  --color-emerald-400: #2BC59B;
+  --color-emerald-500: #0D9673;
+  --color-emerald-600: #0B7F62;
+  --color-emerald-700: #096A52;
+  --color-emerald-800: #075443;
+  --color-emerald-900: #063F33;
+  --color-emerald-950: #03261E;
 
-  --color-teal-50: #EEF0FB;
-  --color-teal-100: #DCE0F7;
-  --color-teal-200: #BAC2EF;
-  --color-teal-300: #8C9BFF;
-  --color-teal-400: #6F80E6;
-  --color-teal-500: #4F61CF;
-  --color-teal-600: #3D4FB5;
-  --color-teal-700: #323F93;
-  --color-teal-800: #2A3577;
-  --color-teal-900: #232C60;
-  --color-teal-950: #151A3A;
+  --color-teal-50: #EDF3FE;
+  --color-teal-100: #D9E6FC;
+  --color-teal-200: #B5CDF8;
+  --color-teal-300: #87AEF3;
+  --color-teal-400: #5F8FEB;
+  --color-teal-500: #3B72DD;
+  --color-teal-600: #2C5DC2;
+  --color-teal-700: #244B9E;
+  --color-teal-800: #1F3E80;
+  --color-teal-900: #1B3466;
+  --color-teal-950: #111F3D;
 
-  --radius-card: 1.25rem;
-  --shadow-card: 0 1px 0 rgba(23, 24, 26, 0.03), 0 1px 2px rgba(23, 24, 26, 0.04), 0 8px 24px -16px rgba(23, 24, 26, 0.12);
-  --shadow-float: 0 12px 32px -12px rgba(23, 24, 26, 0.28);
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgba(11, 37, 58, 0.04);
+  --shadow-float: 0 8px 24px -8px rgba(11, 37, 58, 0.18);
 }
 
 @layer base {
   :root {
-    --c-canvas: #F4F2ED;
+    --c-canvas: #F4F7FA;
     --c-surface: #FFFFFF;
-    --c-surface-2: #F1EFE9;
-    --c-surface-3: #E8E5DD;
-    --c-field: #FAF9F6;
-    --c-line: #E5E1D8;
-    --c-line-strong: #D2CDC1;
-    --c-line-soft: #EFECE5;
-    --c-ink: #17181A;
-    --c-ink-2: #2D2F32;
-    --c-muted: #6A6862;
-    --c-faint: #9B988F;
+    --c-surface-2: #F1F4F8;
+    --c-surface-3: #E6EBF1;
+    --c-field: #FFFFFF;
+    --c-line: #E3E8EF;
+    --c-line-strong: #CBD4DF;
+    --c-line-soft: #EEF2F6;
+    --c-ink: #0B253A;
+    --c-ink-2: #23394D;
+    --c-muted: #64748B;
+    --c-faint: #94A3B8;
 
-    --c-brand: #0E6B4F;
-    --c-brand-hover: #0A5A42;
-    --c-brand-soft: #E5F1EB;
-    --c-brand-ink: #0A4A37;
+    --c-brand: #0D9673;
+    --c-brand-hover: #0B7F62;
+    --c-brand-soft: #E7F6F1;
+    --c-brand-ink: #076049;
     --c-on-brand: #FFFFFF;
 
-    --c-bank: #3D4FB5;
-    --c-bank-soft: #ECEEFA;
-    --c-bank-ink: #2A3577;
+    --c-navy: #0B253A;
+    --c-navy-hover: #143551;
+    --c-navy-soft: #E8EEF4;
+    --c-on-navy: #FFFFFF;
 
-    --c-exp: #B0531C;
-    --c-exp-soft: #FBEEE4;
+    --c-bank: #2C64D2;
+    --c-bank-soft: #ECF2FD;
+    --c-bank-ink: #1E4A9E;
 
-    --c-danger: #C2352B;
-    --c-danger-soft: #FCECEA;
+    --c-exp: #B95714;
+    --c-exp-soft: #FDF1E7;
 
-    --c-accent: #D8962C;
-    --c-accent-soft: #FBF1DE;
+    --c-danger: #D02E2E;
+    --c-danger-soft: #FDEDED;
 
-    --c-night: #16181B;
-    --c-night-2: #24272B;
+    --c-accent: #B7862B;
+    --c-accent-soft: #FBF4E4;
+
+    --c-night: #0B253A;
+    --c-night-2: #143551;
 
     color-scheme: light;
   }
 
   .dark {
-    --c-canvas: #0E0F0E;
-    --c-surface: #171817;
-    --c-surface-2: #1E1F1D;
-    --c-surface-3: #272825;
-    --c-field: #131412;
-    --c-line: #292A27;
-    --c-line-strong: #383935;
-    --c-line-soft: #212220;
-    --c-ink: #F3F0E9;
-    --c-ink-2: #DAD6CD;
-    --c-muted: #A29E95;
-    --c-faint: #77746D;
+    --c-canvas: #07121C;
+    --c-surface: #0D1B28;
+    --c-surface-2: #132435;
+    --c-surface-3: #1A2E42;
+    --c-field: #0A1722;
+    --c-line: #1C2F42;
+    --c-line-strong: #2A4157;
+    --c-line-soft: #152638;
+    --c-ink: #E6EDF3;
+    --c-ink-2: #C5D2DE;
+    --c-muted: #8DA0B3;
+    --c-faint: #5F7387;
 
-    --c-brand: #3CC48E;
-    --c-brand-hover: #52D09E;
-    --c-brand-soft: rgba(60, 196, 142, 0.13);
-    --c-brand-ink: #9FE4C5;
-    --c-on-brand: #04231A;
+    --c-brand: #2BC59B;
+    --c-brand-hover: #45D3AB;
+    --c-brand-soft: rgba(43, 197, 155, 0.13);
+    --c-brand-ink: #8FE2C9;
+    --c-on-brand: #03261E;
 
-    --c-bank: #8C9BFF;
-    --c-bank-soft: rgba(140, 155, 255, 0.13);
-    --c-bank-ink: #C4CBFF;
+    --c-navy: #2BC59B;
+    --c-navy-hover: #45D3AB;
+    --c-navy-soft: rgba(141, 160, 179, 0.12);
+    --c-on-navy: #03261E;
 
-    --c-exp: #F2A064;
-    --c-exp-soft: rgba(242, 160, 100, 0.13);
+    --c-bank: #7FA6F4;
+    --c-bank-soft: rgba(127, 166, 244, 0.13);
+    --c-bank-ink: #B7CEFA;
 
-    --c-danger: #FF8A7E;
-    --c-danger-soft: rgba(255, 138, 126, 0.12);
+    --c-exp: #EFA162;
+    --c-exp-soft: rgba(239, 161, 98, 0.13);
 
-    --c-accent: #F2BE5F;
-    --c-accent-soft: rgba(242, 190, 95, 0.13);
+    --c-danger: #F67D7D;
+    --c-danger-soft: rgba(246, 125, 125, 0.12);
 
-    --c-night: #1F2321;
-    --c-night-2: #2A2F2C;
+    --c-accent: #E0B65C;
+    --c-accent-soft: rgba(224, 182, 92, 0.13);
+
+    --c-night: #10263A;
+    --c-night-2: #183249;
 
     color-scheme: dark;
   }
@@ -178,6 +197,7 @@
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
@@ -185,17 +205,17 @@
     background-color: var(--c-canvas);
     color: var(--c-ink);
     overflow-x: hidden;
-    font-size: 15px;
+    font-size: 14px;
     line-height: 1.55;
     transition: background-color 200ms ease, color 200ms ease;
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--c-brand) 24%, transparent);
+    background: color-mix(in srgb, var(--c-brand) 22%, transparent);
   }
 
   :focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--c-brand) 75%, transparent);
+    outline: 2px solid color-mix(in srgb, var(--c-brand) 70%, transparent);
     outline-offset: 2px;
   }
 
@@ -212,14 +232,14 @@
   }
 }
 
-/* Financial figures: tabular Latin digits, always LTR. */
+/* Financial figures: tabular Latin digits, always LTR inside RTL text. */
 .font-num {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: 'tnum' 1, 'lnum' 1;
   direction: ltr;
   unicode-bidi: isolate;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 
 input[type="date"],
@@ -230,7 +250,7 @@ input[type="month"] {
 }
 
 @layer components {
-  /* Card surface */
+  /* Card surface: flat, hairline border */
   .ph-card {
     background-color: var(--c-surface);
     border: 1px solid var(--c-line);
@@ -241,65 +261,45 @@ input[type="month"] {
     box-shadow: none;
   }
 
-  /* Signature "night" panel — the daily balance statement */
+  /* Emphasis panel (navy, flat). Kept for screens not yet moved to v3. */
   .ph-night {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    color: #F3F0E9;
+    color: #F1F5F9;
     background-color: var(--c-night);
-    border-radius: 1.5rem;
-  }
-  .ph-night::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(90% 70% at 0% 0%, rgba(60, 196, 142, 0.22), transparent 60%),
-      radial-gradient(70% 60% at 100% 100%, rgba(242, 190, 95, 0.12), transparent 60%);
-  }
-  /* fine ledger rules */
-  .ph-night::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 22px);
-    mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent);
+    border-radius: var(--radius-card);
   }
 
-  /* Numeric "calculator" input */
+  /* Inputs */
   .ph-field {
     width: 100%;
     background-color: var(--c-field);
     border: 1px solid var(--c-line-strong);
-    border-radius: 0.875rem;
+    border-radius: 0.625rem;
     color: var(--c-ink);
-    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
   }
   .ph-field:hover {
-    border-color: color-mix(in srgb, var(--c-ink) 25%, var(--c-line-strong));
+    border-color: color-mix(in srgb, var(--c-ink) 22%, var(--c-line-strong));
   }
   .ph-field:focus,
   .ph-field:focus-within {
     outline: none;
     border-color: var(--c-brand);
-    background-color: var(--c-surface);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-brand) 14%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-brand) 16%, transparent);
   }
 
-  /* Eyebrow label */
+  /* Small section label */
   .ph-eyebrow {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    font-size: 12px;
+    font-weight: 500;
     color: var(--c-muted);
   }
 
   .ph-sheet-handle {
-    width: 2.5rem;
-    height: 0.3rem;
+    width: 2.25rem;
+    height: 0.25rem;
     border-radius: 999px;
     background: var(--c-line-strong);
   }
@@ -323,7 +323,7 @@ input[type="month"] {
 @keyframes phEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -343,10 +343,10 @@ input[type="month"] {
 
 .fintech-view-enter,
 .ph-enter {
-  animation: phEnter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: phEnter 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ph-sheet-enter {
-  animation: phSheetUp 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: phSheetUp 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

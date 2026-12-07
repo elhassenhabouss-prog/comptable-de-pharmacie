@@ -447,8 +447,8 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
   const renderRejectedList = (rejected: BackupRejectedRecord[]) => {
     if (rejected.length === 0) return null;
     return (
-      <div className="rounded-2xl bg-danger-soft p-3.5 space-y-2">
-        <div className="flex items-center gap-2 text-[12.5px] font-semibold text-danger">
+      <div className="rounded-xl bg-danger-soft p-3.5 space-y-2">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-danger">
           <FileWarning className="w-4 h-4 shrink-0" />
           <span>
             {t(lang, 'previewErrorsTitle')} ({rejected.length})
@@ -462,7 +462,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
             >
               <div className="font-semibold text-danger flex items-center justify-between gap-2">
                 <span>{t(lang, SECTION_LABEL_KEYS[item.section])}</span>
-                <span dir="ltr" className="font-num text-[10px] opacity-85">
+                <span dir="ltr" className="font-num text-[11px] opacity-85">
                   {item.identifier}
                 </span>
               </div>
@@ -484,46 +484,46 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
   return (
     <div className="space-y-4 ph-enter">
       {/* Status statement */}
-      <section className="ph-night p-5 sm:p-6">
+      <section className="ph-card p-4 sm:p-5">
         <div className="flex items-start gap-3.5">
           <span
-            className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border border-white/10 ${
-              dataset.settings.lastBackupAt ? 'bg-[#3CC48E]/15 text-[#3CC48E]' : 'bg-[#F2BE5F]/15 text-[#F2BE5F]'
+            className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
+              dataset.settings.lastBackupAt ? 'bg-brand-soft text-brand' : 'bg-accent-soft text-[#7A5714] dark:text-brand'
             }`}
           >
             {dataset.settings.lastBackupAt ? <ShieldCheck className="w-6 h-6" strokeWidth={1.8} /> : <ShieldAlert className="w-6 h-6" strokeWidth={1.8} />}
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-[16px] font-semibold text-white">{t(lang, 'backupWarningTitle')}</h3>
-            <p className="text-[12.5px] text-white/60 leading-relaxed mt-1">{t(lang, 'backupWarningDesc')}</p>
+            <h3 className="text-[16px] font-semibold text-ink">{t(lang, 'backupWarningTitle')}</h3>
+            <p className="text-[13px] text-muted leading-relaxed mt-1">{t(lang, 'backupWarningDesc')}</p>
           </div>
         </div>
-        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-px rounded-2xl overflow-hidden bg-white/10">
-          <div className="bg-night px-4 py-3">
-            <div className="text-[11px] text-white/55">{t(lang, 'lastBackupLabel')}</div>
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-px rounded-xl overflow-hidden bg-line border border-line">
+          <div className="bg-surface px-4 py-3">
+            <div className="text-[11px] text-muted">{t(lang, 'lastBackupLabel')}</div>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <span dir="ltr" className="font-num text-[15px] font-semibold text-white">
+              <span dir="ltr" className="font-num text-[15px] font-semibold text-ink">
                 {lastBackupDisplay}
               </span>
               {dataset.settings.lastBackupAt && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#3CC48E]/15 text-[#3CC48E] px-2 py-0.5 text-[10.5px] font-semibold">
+                <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft text-brand-ink dark:text-brand px-2 py-0.5 text-[11px] font-semibold">
                   <ShieldCheck className="w-3 h-3" />
                   {t(lang, 'backupStatusConfirmed')}
                 </span>
               )}
             </div>
           </div>
-          <div className="bg-night px-4 py-3">
-            <div className="text-[11px] text-white/55">{t(lang, 'lastAttemptLabel')}</div>
+          <div className="bg-surface px-4 py-3">
+            <div className="text-[11px] text-muted">{t(lang, 'lastAttemptLabel')}</div>
             {lastAttemptIsNewer ? (
               <div className="mt-1 flex flex-wrap items-center gap-2">
-                <span dir="ltr" className="font-num text-[15px] font-semibold text-white">
+                <span dir="ltr" className="font-num text-[15px] font-semibold text-ink">
                   {formatLocalDateTime(dataset.settings.lastBackupAttemptAt)}
                 </span>
-                <span className="rounded-full bg-[#F2BE5F]/15 text-[#F2BE5F] px-2 py-0.5 text-[10.5px] font-semibold">{t(lang, 'backupStatusUnconfirmed')}</span>
+                <span className="rounded-full bg-accent-soft text-[#7A5714] dark:text-brand px-2 py-0.5 text-[11px] font-semibold">{t(lang, 'backupStatusUnconfirmed')}</span>
               </div>
             ) : (
-              <div className="mt-1 text-[15px] font-semibold text-white/35">—</div>
+              <div className="mt-1 text-[15px] font-semibold text-faint">—</div>
             )}
           </div>
         </div>
@@ -555,7 +555,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
           {rollbackStatus.expired ? (
             <Notice tone="warn">{t(lang, 'rollbackExpired')}</Notice>
           ) : rollbackStatus.changedSinceImport ? (
-            <div className="rounded-2xl bg-danger-soft p-3.5 space-y-2.5 text-[12.5px] text-danger">
+            <div className="rounded-xl bg-danger-soft p-3.5 space-y-2.5 text-[13px] text-danger">
               <p className="font-semibold">
                 {t(lang, 'rollbackChangedWarn')}{' '}
                 {rollbackStatus.changesCountEstimate > 0 && <span className="font-num">(≈ {rollbackStatus.changesCountEstimate})</span>}
@@ -581,7 +581,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                 disabled={rollingBack || (rollbackStatus.changedSinceImport && !rollbackConsent)}
                 onClick={() => setConfirmRollbackOpen(true)}
               >
-                {rollingBack ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4 text-accent" />}
+                {rollingBack ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
                 {t(lang, 'rollbackBtn')}
               </Button>
             )}
@@ -610,7 +610,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
             <SectionHeader icon={Download} title={t(lang, 'exportJsonBtn')} />
 
             <label
-              className={`flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-colors ${
+              className={`flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer transition-colors ${
                 encryptExport ? 'border-brand bg-brand-soft' : 'border-line bg-surface-2/60 hover:border-line-strong'
               }`}
             >
@@ -649,7 +649,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                   aria-label={t(lang, 'backupPasswordConfirm')}
                   className={fieldClass('text-sm')}
                 />
-                <p className="text-[11.5px] text-exp leading-relaxed">{t(lang, 'backupPasswordHint')}</p>
+                <p className="text-[12px] text-exp leading-relaxed">{t(lang, 'backupPasswordHint')}</p>
               </div>
             )}
             {exportError && (
@@ -659,13 +659,13 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
             )}
 
             <Button variant="night" size="lg" block disabled={exporting} onClick={() => void handleExportBackup()}>
-              {exporting ? <Loader2 className="w-[18px] h-[18px] animate-spin" /> : <Download className="w-[18px] h-[18px] text-accent" />}
+              {exporting ? <Loader2 className="w-[18px] h-[18px] animate-spin" /> : <Download className="w-[18px] h-[18px]" />}
               {t(lang, 'exportJsonBtn')}
             </Button>
-            {!supportsConfirmedSave() && <p className="text-[11.5px] text-muted leading-relaxed">{t(lang, 'backupDownloadLimitNote')}</p>}
+            {!supportsConfirmedSave() && <p className="text-[12px] text-muted leading-relaxed">{t(lang, 'backupDownloadLimitNote')}</p>}
 
             {pendingConfirmAt && (
-              <div className="rounded-2xl bg-accent-soft p-3.5 space-y-2.5 text-[12.5px] text-ink-2">
+              <div className="rounded-xl bg-accent-soft p-3.5 space-y-2.5 text-[13px] text-ink-2">
                 <p className="font-semibold text-ink">{t(lang, 'backupSaveUnconfirmedTitle')}</p>
                 <p className="leading-relaxed">{t(lang, 'backupSaveUnconfirmedBody')}</p>
                 <div className="flex flex-wrap gap-2">
@@ -687,8 +687,8 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
         <section className="lg:col-span-7 ph-card p-4 sm:p-5 space-y-3.5">
           <SectionHeader icon={Upload} title={t(lang, 'importJsonTitle')} />
 
-          <label className="group w-full min-h-[120px] px-4 py-6 rounded-2xl border-2 border-dashed border-line-strong hover:border-brand hover:bg-brand-soft/40 cursor-pointer flex flex-col items-center justify-center gap-2.5 text-center transition-colors">
-            <span className="w-11 h-11 rounded-2xl bg-surface-2 group-hover:bg-surface text-brand flex items-center justify-center transition-colors">
+          <label className="group w-full min-h-[120px] px-4 py-6 rounded-xl border-2 border-dashed border-line-strong hover:border-brand hover:bg-brand-soft/40 cursor-pointer flex flex-col items-center justify-center gap-2.5 text-center transition-colors">
+            <span className="w-11 h-11 rounded-xl bg-surface-2 group-hover:bg-surface text-brand flex items-center justify-center transition-colors">
               <Upload className="w-5 h-5" />
             </span>
             <span className="text-[13.5px] font-semibold text-ink">{t(lang, 'selectJsonFile')}</span>
@@ -703,7 +703,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
 
           {encryptedFile && (
             <form
-              className="rounded-2xl bg-surface-2 p-3.5 space-y-2.5"
+              className="rounded-xl bg-surface-2 p-3.5 space-y-2.5"
               onSubmit={(e) => {
                 e.preventDefault();
                 void handleDecrypt();
@@ -731,7 +731,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
 
           {preview && !preview.valid && (
             <div className="space-y-2.5">
-              <div className="rounded-2xl bg-danger-soft p-3.5 text-[12.5px] font-semibold text-danger flex items-start gap-2.5">
+              <div className="rounded-xl bg-danger-soft p-3.5 text-[13px] font-semibold text-danger flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <div>{t(lang, (preview.errorKey as TranslationKey) || 'backupInvalidJson')}</div>
@@ -743,7 +743,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
           )}
 
           {preview && preview.valid && (
-            <div className="rounded-2xl border border-line overflow-hidden">
+            <div className="rounded-xl border border-line overflow-hidden">
               <div className="px-4 py-3 bg-surface-2/70 border-b border-line-soft flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2 text-[13.5px] font-semibold text-ink">
                   <CheckCircle2 className="w-[18px] h-[18px] shrink-0 text-brand" />
@@ -760,8 +760,8 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
 
               <div className="p-4 space-y-3.5">
                 <div className="space-y-1">
-                  {preview.checksumStatus === 'valid' && <p className="text-[11.5px] text-muted">{t(lang, 'checksumNote')}</p>}
-                  <p className="text-[11.5px] text-muted leading-relaxed">{t(lang, 'checksumLimitNote')}</p>
+                  {preview.checksumStatus === 'valid' && <p className="text-[12px] text-muted">{t(lang, 'checksumNote')}</p>}
+                  <p className="text-[12px] text-muted leading-relaxed">{t(lang, 'checksumLimitNote')}</p>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
@@ -771,7 +771,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                     { label: t(lang, 'importSummaryConflicts'), value: preview.conflicts.length, cls: 'bg-exp-soft text-exp' },
                   ].map((s) => (
                     <div key={s.label} className={`rounded-xl px-3 py-2.5 ${s.cls}`}>
-                      <div className="text-[10.5px] font-semibold opacity-80 leading-tight">{s.label}</div>
+                      <div className="text-[11px] font-semibold opacity-80 leading-tight">{s.label}</div>
                       <div className="font-num text-[18px] font-semibold mt-0.5">{s.value}</div>
                     </div>
                   ))}
@@ -785,7 +785,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                 )}
 
                 {preview.detectedKeys && preview.detectedKeys.length > 0 && (
-                  <div className="text-[11.5px] text-muted">
+                  <div className="text-[12px] text-muted">
                     <span className="font-semibold">{t(lang, 'detectedKeysLabel')}: </span>
                     <span dir="ltr" className="font-num break-all">
                       {preview.detectedKeys.join(', ')}
@@ -809,7 +809,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                       <div className="mt-1 flex items-center justify-between gap-1">
                         <span className="font-num text-[16px] font-semibold text-ink">{preview.counts[key]}</span>
                         {preview.duplicates[key] > 0 && (
-                          <span className="text-[10px] font-semibold text-exp">
+                          <span className="text-[11px] font-semibold text-exp">
                             {preview.duplicates[key]} {t(lang, 'duplicateBadge')}
                           </span>
                         )}
@@ -819,7 +819,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                 </div>
 
                 <div className="rounded-xl border border-line-soft">
-                  <div className="px-3.5 py-2 text-[11.5px] font-semibold text-ink border-b border-line-soft">{t(lang, 'previewTotalsTitle')}</div>
+                  <div className="px-3.5 py-2 text-[12px] font-semibold text-ink border-b border-line-soft">{t(lang, 'previewTotalsTitle')}</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 divide-line-soft">
                     {[
                       { label: t(lang, 'cashSalesResult'), value: preview.totals.cashSales, cls: 'text-brand' },
@@ -849,15 +849,15 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                 )}
 
                 {preview.conflicts.length > 0 && (
-                  <div className="rounded-2xl bg-exp-soft p-3.5 space-y-2.5">
-                    <div className="flex items-center gap-2 text-[12.5px] font-semibold text-exp">
+                  <div className="rounded-xl bg-exp-soft p-3.5 space-y-2.5">
+                    <div className="flex items-center gap-2 text-[13px] font-semibold text-exp">
                       <AlertTriangle className="w-4 h-4 shrink-0" />
                       <span>
                         {t(lang, 'conflictsTitle')} (<span className="font-num">{preview.conflicts.length}</span>)
                       </span>
                     </div>
-                    <p className="text-[11.5px] text-ink-2 leading-relaxed">{t(lang, 'conflictsDesc')}</p>
-                    <div className="max-h-40 overflow-y-auto space-y-1.5 text-[11.5px]">
+                    <p className="text-[12px] text-ink-2 leading-relaxed">{t(lang, 'conflictsDesc')}</p>
+                    <div className="max-h-40 overflow-y-auto space-y-1.5 text-[12px]">
                       {preview.conflicts.map((c, idx) => (
                         <div key={`${c.section}-${c.identifier}-${idx}`} className="rounded-xl bg-surface px-3 py-2 space-y-0.5">
                           <div className="font-semibold flex items-center justify-between gap-2 text-ink">
@@ -888,7 +888,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                 {renderRejectedList(preview.rejectedRecords)}
 
                 {hasRejectedInPreview && restoreMode !== 'inspect' && (
-                  <label className="flex items-start gap-2.5 rounded-2xl bg-exp-soft p-3.5 text-[12.5px] cursor-pointer">
+                  <label className="flex items-start gap-2.5 rounded-xl bg-exp-soft p-3.5 text-[13px] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={partialConsent}
@@ -916,7 +916,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                     return (
                       <label
                         key={mode}
-                        className={`flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-colors ${
+                        className={`flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer transition-colors ${
                           active ? activeCls : 'border-line hover:border-line-strong'
                         }`}
                       >
@@ -928,7 +928,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                           className="mt-0.5 w-[18px] h-[18px] shrink-0 accent-[var(--c-ink)]"
                         />
                         <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${iconCls}`} />
-                        <span className={`text-[12.5px] font-semibold leading-snug ${mode === 'replace' ? 'text-exp' : 'text-ink'}`}>{label}</span>
+                        <span className={`text-[13px] font-semibold leading-snug ${mode === 'replace' ? 'text-exp' : 'text-ink'}`}>{label}</span>
                       </label>
                     );
                   })}
@@ -936,7 +936,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
 
                 {restoreMode === 'inspect' ? (
                   <Button variant="night" size="lg" block onClick={() => setInspectReport(preview)}>
-                    <Eye className="w-[18px] h-[18px] text-accent" />
+                    <Eye className="w-[18px] h-[18px]" />
                     {t(lang, 'runInspectBtn')}
                   </Button>
                 ) : (
@@ -947,12 +947,12 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                 )}
 
                 {inspectReport && restoreMode === 'inspect' && (
-                  <div className="rounded-2xl bg-surface-2 p-3.5 space-y-2">
+                  <div className="rounded-xl bg-surface-2 p-3.5 space-y-2">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <span className="text-[13px] font-semibold text-ink">{t(lang, 'inspectReportTitle')}</span>
                       {renderChecksumIndicator(inspectReport.checksumStatus)}
                     </div>
-                    <p className="text-[11.5px] text-muted">{t(lang, 'inspectNoWritesNotice')}</p>
+                    <p className="text-[12px] text-muted">{t(lang, 'inspectNoWritesNotice')}</p>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                       {[
                         { label: t(lang, 'recordsCountLabel'), value: Object.values(inspectReport.counts).reduce((a, b) => a + b, 0) },
@@ -961,7 +961,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                         { label: t(lang, 'rejectedCountLabel'), value: inspectReport.rejectedRecords.length },
                       ].map((s) => (
                         <div key={s.label} className="rounded-xl bg-surface px-3 py-2">
-                          <div className="text-[10.5px] text-muted leading-tight">{s.label}</div>
+                          <div className="text-[11px] text-muted leading-tight">{s.label}</div>
                           <div className="font-num text-[15px] font-semibold text-ink mt-0.5">{s.value}</div>
                         </div>
                       ))}
@@ -973,7 +973,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
           )}
 
           {importReport && (
-            <div className="rounded-2xl bg-brand-soft p-4 space-y-3">
+            <div className="rounded-xl bg-brand-soft p-4 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2 text-[13.5px] font-semibold text-brand">
                   <CheckCircle2 className="w-[18px] h-[18px] shrink-0" />
@@ -998,7 +998,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                 {DISPLAY_SECTION_ORDER.map((key) => (
                   <div key={key} className="px-3 py-2.5 rounded-xl bg-surface">
                     <div className="text-[11px] text-muted leading-tight">{t(lang, SECTION_LABEL_KEYS[key])}</div>
-                    <div className="mt-1 text-[11.5px] font-semibold font-num flex flex-col gap-0.5">
+                    <div className="mt-1 text-[12px] font-semibold font-num flex flex-col gap-0.5">
                       <span className="text-brand">
                         {t(lang, 'transferredLabel')}: {importReport.imported[key]}
                       </span>

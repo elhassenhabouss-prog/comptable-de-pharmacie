@@ -27,7 +27,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-[#0B0C0B]/55 backdrop-blur-[3px] p-3 sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-[#0B253A]/45 backdrop-blur-[2px] p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
@@ -35,10 +35,10 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-[1.5rem] bg-surface border border-line p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] ph-sheet-enter sm:fintech-view-enter"
+        className="w-full max-w-sm rounded-2xl bg-surface border border-line p-5 shadow-[var(--shadow-float)] ph-sheet-enter sm:fintech-view-enter"
       >
         <div
-          className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+          className={`w-12 h-12 rounded-xl flex items-center justify-center ${
             danger ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand'
           }`}
         >

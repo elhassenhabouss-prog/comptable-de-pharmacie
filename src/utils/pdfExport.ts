@@ -105,30 +105,30 @@ type RGB = [number, number, number];
 const C = {
   // Ledger identity: night ink, pharmacy green (cash), indigo (bank apps),
   // terracotta (expenses), saffron highlight.
-  ink: [23, 24, 26] as RGB,
-  dark: [22, 24, 27] as RGB, // night
-  darker: [10, 11, 12] as RGB,
-  muted: [106, 104, 98] as RGB,
-  faint: [155, 152, 143] as RGB,
-  border: [229, 225, 216] as RGB,
-  line: [236, 233, 226] as RGB,
-  headBg: [22, 24, 27] as RGB,
-  softBg: [247, 245, 240] as RGB,
-  zebra: [250, 249, 246] as RGB,
-  emerald: [14, 107, 79] as RGB, // cash
-  emeraldDark: [10, 74, 55] as RGB,
-  emeraldBg: [234, 244, 239] as RGB,
-  emeraldBorder: [168, 211, 191] as RGB,
-  teal: [61, 79, 181] as RGB, // bank apps (indigo)
-  tealBg: [236, 238, 250] as RGB,
-  tealBorder: [186, 194, 239] as RGB,
-  amber: [176, 83, 28] as RGB, // expenses (terracotta)
-  amberBg: [251, 238, 228] as RGB,
-  amberBorder: [236, 196, 170] as RGB,
-  gold: [216, 150, 44] as RGB, // saffron highlight
-  mint: [60, 196, 142] as RGB,
-  onDarkSoft: [218, 214, 205] as RGB,
-  onDarkFaint: [162, 158, 149] as RGB,
+  ink: [11, 37, 58] as RGB,
+  dark: [11, 37, 58] as RGB, // navy
+  darker: [7, 26, 42] as RGB,
+  muted: [100, 116, 139] as RGB,
+  faint: [148, 163, 184] as RGB,
+  border: [227, 232, 239] as RGB,
+  line: [238, 242, 246] as RGB,
+  headBg: [11, 37, 58] as RGB,
+  softBg: [244, 247, 250] as RGB,
+  zebra: [248, 250, 252] as RGB,
+  emerald: [13, 150, 115] as RGB, // cash
+  emeraldDark: [7, 96, 73] as RGB,
+  emeraldBg: [231, 246, 241] as RGB,
+  emeraldBorder: [167, 224, 205] as RGB,
+  teal: [44, 100, 210] as RGB, // bank apps (blue)
+  tealBg: [236, 242, 253] as RGB,
+  tealBorder: [190, 210, 246] as RGB,
+  amber: [185, 87, 20] as RGB, // expenses
+  amberBg: [253, 241, 231] as RGB,
+  amberBorder: [240, 200, 168] as RGB,
+  gold: [43, 197, 155] as RGB, // emerald highlight (v3)
+  mint: [43, 197, 155] as RGB,
+  onDarkSoft: [213, 222, 232] as RGB,
+  onDarkFaint: [159, 176, 194] as RGB,
   white: [255, 255, 255] as RGB,
 };
 
@@ -355,7 +355,7 @@ class PdfWriter {
 
   sectionTitle(text: string): void {
     this.ensureSpace(14);
-    this.doc.setFillColor(...C.gold);
+    this.doc.setFillColor(...C.emerald);
     this.doc.rect(this.rtl ? PAGE_W - M - 1.2 : M, this.y - 0.6, 1.2, 4.6, 'F');
     const tx = this.rtl ? PAGE_W - M - 3.2 : M + 3.2;
     this.text(text, tx, this.y + 3, { size: 11, bold: true, color: C.dark, align: this.startAlign });
@@ -391,7 +391,7 @@ class PdfWriter {
     const ex = this.rtl ? M + 4 : PAGE_W - M - 4;
     this.text(label, sx, this.y + 6.5, { size: 10, bold: true, color: C.white, align: this.startAlign });
     this.text(equation, sx, this.y + 12, { size: 8.5, color: C.onDarkFaint, align: this.startAlign });
-    this.text(value, ex, this.y + 10, { size: 14, bold: true, color: C.gold, align: this.endAlign });
+    this.text(value, ex, this.y + 10, { size: 14, bold: true, color: C.white, align: this.endAlign });
     this.y += h + 4;
   }
 
