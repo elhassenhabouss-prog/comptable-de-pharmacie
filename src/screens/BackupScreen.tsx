@@ -488,7 +488,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
         <div className="flex items-start gap-3.5">
           <span
             className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
-              dataset.settings.lastBackupAt ? 'bg-brand-soft text-brand' : 'bg-accent-soft text-[#7A5714] dark:text-brand'
+              dataset.settings.lastBackupAt ? 'bg-brand-soft text-brand' : 'bg-accent-soft text-[#8A4F22] dark:text-brand'
             }`}
           >
             {dataset.settings.lastBackupAt ? <ShieldCheck className="w-6 h-6" strokeWidth={1.8} /> : <ShieldAlert className="w-6 h-6" strokeWidth={1.8} />}
@@ -502,11 +502,11 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
           <div className="bg-surface px-4 py-3">
             <div className="text-[11px] text-muted">{t(lang, 'lastBackupLabel')}</div>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <span dir="ltr" className="font-num text-[15px] font-semibold text-ink">
+              <span dir={dataset.settings.lastBackupAt ? 'ltr' : undefined} className={`${dataset.settings.lastBackupAt ? 'font-num' : ''} text-[15px] font-semibold text-ink`}>
                 {lastBackupDisplay}
               </span>
               {dataset.settings.lastBackupAt && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft text-brand-ink dark:text-brand px-2 py-0.5 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1 rounded bg-brand-soft text-brand-ink dark:text-brand px-2 py-0.5 text-[11px] font-semibold">
                   <ShieldCheck className="w-3 h-3" />
                   {t(lang, 'backupStatusConfirmed')}
                 </span>
@@ -520,7 +520,7 @@ export const BackupScreen: React.FC<BackupScreenProps> = ({
                 <span dir="ltr" className="font-num text-[15px] font-semibold text-ink">
                   {formatLocalDateTime(dataset.settings.lastBackupAttemptAt)}
                 </span>
-                <span className="rounded-full bg-accent-soft text-[#7A5714] dark:text-brand px-2 py-0.5 text-[11px] font-semibold">{t(lang, 'backupStatusUnconfirmed')}</span>
+                <span className="rounded bg-accent-soft text-[#8A4F22] dark:text-brand px-2 py-0.5 text-[11px] font-semibold">{t(lang, 'backupStatusUnconfirmed')}</span>
               </div>
             ) : (
               <div className="mt-1 text-[15px] font-semibold text-faint">—</div>

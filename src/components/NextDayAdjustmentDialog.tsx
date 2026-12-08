@@ -23,13 +23,13 @@ export const NextDayAdjustmentDialog: React.FC<Props> = ({ lang, currency, propo
   if (!proposal) return null;
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-[#0B253A]/45 backdrop-blur-[2px] p-3 sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-[#0F2426]/45 backdrop-blur-[2px] p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="next-day-title"
     >
-      <div className="w-full max-w-md rounded-2xl bg-surface border border-line p-5 shadow-[var(--shadow-float)] ph-sheet-enter space-y-4">
-        <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-accent-soft text-[#7A5714] dark:text-accent">
+      <div className="w-full max-w-md rounded-xl bg-surface border border-line p-5 shadow-[var(--shadow-float)] ph-sheet-enter space-y-4">
+        <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-accent-soft text-[#8A4F22] dark:text-accent">
           <AlertTriangle className="w-6 h-6" strokeWidth={1.9} />
         </div>
         <div>

@@ -2,30 +2,33 @@
 @import "@fontsource/ibm-plex-sans-arabic/500.css";
 @import "@fontsource/ibm-plex-sans-arabic/600.css";
 @import "@fontsource/ibm-plex-sans-arabic/700.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   محاسب الصيدلية — Design system "Meezan" (v3)
+   محاسب الصيدلية — Design system "Qistas" (قسطاس) · v4
    --------------------------------------------------------------------------
-   Deep navy for structure and primary actions, one emerald for cash and
-   positive states, calm slate neutrals on a cool paper canvas. Flat
-   surfaces, hairline borders, no decorative gradients.
+   A ledger, not a dashboard. Petrol ink carries structure and the cash box;
+   copper is the single warm accent (expenses, attention). Money is always
+   set in IBM Plex Mono so columns of figures align like a printed ledger.
 
-   Type scale (px): 11 · 12 · 13 · 14 (body) · 16 · 18 · 22 · 28 (hero figure)
-   Spacing: 4px grid (Tailwind 1 = 4px).
+   Type scale (px): 12 · 13 · 14 · 15 (body) · 17 · 20 · 24 · 32 (figure)
+   Spacing: 4px grid. Radius: 8 (controls) · 12 (panels) · 16 (sheets).
 
    Money roles (never mixed):
-     cash      → emerald (brand)
-     bank apps → blue    (bank)
-     expenses  → amber   (exp)
-     total     → navy    (ink)
+     cash box  → petrol  (brand)
+     bank apps → cobalt  (bank)     — always outside the cash equation
+     expenses  → copper  (exp)
+     totals    → ink
    ========================================================================== */
 
 @theme inline {
   --font-sans: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --color-canvas: var(--c-canvas);
   --color-surface: var(--c-surface);
@@ -46,6 +49,7 @@
   --color-brand-ink: var(--c-brand-ink);
   --color-on-brand: var(--c-on-brand);
 
+  /* "navy" = the strong ink surface (primary actions, selected states) */
   --color-navy: var(--c-navy);
   --color-navy-hover: var(--c-navy-hover);
   --color-navy-soft: var(--c-navy-soft);
@@ -67,127 +71,134 @@
   --color-night: var(--c-night);
   --color-night-2: var(--c-night-2);
 
-  /* legacy names still used by a few shared components */
   --color-inkbtn: var(--c-navy);
   --color-inkbtn-hover: var(--c-navy-hover);
 }
 
-/* Existing emerald / teal utilities render the new emerald / blue scales. */
+/* Legacy emerald / teal / amber utilities map onto the v4 scales. */
 @theme {
-  --color-emerald-50: #E8F6F1;
-  --color-emerald-100: #CDEDE2;
-  --color-emerald-200: #9FDBC6;
-  --color-emerald-300: #63C3A3;
-  --color-emerald-400: #2BC59B;
-  --color-emerald-500: #0D9673;
-  --color-emerald-600: #0B7F62;
-  --color-emerald-700: #096A52;
-  --color-emerald-800: #075443;
-  --color-emerald-900: #063F33;
-  --color-emerald-950: #03261E;
+  --color-emerald-50: #E6F2F3;
+  --color-emerald-100: #C8E3E5;
+  --color-emerald-200: #94C8CC;
+  --color-emerald-300: #5EAAB1;
+  --color-emerald-400: #3E97A0;
+  --color-emerald-500: #0B5C66;
+  --color-emerald-600: #094E57;
+  --color-emerald-700: #07414A;
+  --color-emerald-800: #06353C;
+  --color-emerald-900: #04292F;
+  --color-emerald-950: #021A1E;
 
-  --color-teal-50: #EDF3FE;
-  --color-teal-100: #D9E6FC;
-  --color-teal-200: #B5CDF8;
-  --color-teal-300: #87AEF3;
-  --color-teal-400: #5F8FEB;
-  --color-teal-500: #3B72DD;
-  --color-teal-600: #2C5DC2;
-  --color-teal-700: #244B9E;
-  --color-teal-800: #1F3E80;
-  --color-teal-900: #1B3466;
-  --color-teal-950: #111F3D;
+  --color-teal-50: #EEF1FD;
+  --color-teal-100: #DCE2FB;
+  --color-teal-200: #B9C5F6;
+  --color-teal-300: #8FA2EF;
+  --color-teal-400: #6A82E6;
+  --color-teal-500: #3E5BD6;
+  --color-teal-600: #3249B8;
+  --color-teal-700: #293C96;
+  --color-teal-800: #223276;
+  --color-teal-900: #1C295C;
+  --color-teal-950: #111937;
 
-  --radius-card: 1rem;
-  --shadow-card: 0 1px 2px rgba(11, 37, 58, 0.04);
-  --shadow-float: 0 8px 24px -8px rgba(11, 37, 58, 0.18);
+  --color-amber-50: #FBF3EC;
+  --color-amber-100: #F6E4D3;
+  --color-amber-200: #EDC9A8;
+  --color-amber-300: #E0A877;
+  --color-amber-500: #C27B3E;
+  --color-amber-700: #8A4F22;
+  --color-amber-900: #5C3415;
+
+  --radius-card: 0.75rem;
+  --shadow-card: none;
+  --shadow-float: 0 12px 32px -12px rgba(15, 36, 38, 0.28);
 }
 
 @layer base {
   :root {
-    --c-canvas: #F4F7FA;
+    --c-canvas: #F2F4F3;
     --c-surface: #FFFFFF;
-    --c-surface-2: #F1F4F8;
-    --c-surface-3: #E6EBF1;
+    --c-surface-2: #F0F3F2;
+    --c-surface-3: #E3E8E7;
     --c-field: #FFFFFF;
-    --c-line: #E3E8EF;
-    --c-line-strong: #CBD4DF;
-    --c-line-soft: #EEF2F6;
-    --c-ink: #0B253A;
-    --c-ink-2: #23394D;
-    --c-muted: #64748B;
-    --c-faint: #94A3B8;
+    --c-line: #DCE2E1;
+    --c-line-strong: #C2CCCA;
+    --c-line-soft: #E9EDEC;
+    --c-ink: #0F2426;
+    --c-ink-2: #2B3F41;
+    --c-muted: #5E7072;
+    --c-faint: #95A3A4;
 
-    --c-brand: #0D9673;
-    --c-brand-hover: #0B7F62;
-    --c-brand-soft: #E7F6F1;
-    --c-brand-ink: #076049;
+    --c-brand: #0B5C66;
+    --c-brand-hover: #094E57;
+    --c-brand-soft: #E3EFF0;
+    --c-brand-ink: #07434A;
     --c-on-brand: #FFFFFF;
 
-    --c-navy: #0B253A;
-    --c-navy-hover: #143551;
-    --c-navy-soft: #E8EEF4;
+    --c-navy: #0F2426;
+    --c-navy-hover: #1C3538;
+    --c-navy-soft: #E6ECEB;
     --c-on-navy: #FFFFFF;
 
-    --c-bank: #2C64D2;
-    --c-bank-soft: #ECF2FD;
-    --c-bank-ink: #1E4A9E;
+    --c-bank: #3E5BD6;
+    --c-bank-soft: #EDF0FC;
+    --c-bank-ink: #2A3F9E;
 
-    --c-exp: #B95714;
-    --c-exp-soft: #FDF1E7;
+    --c-exp: #B0602A;
+    --c-exp-soft: #FAF0E7;
 
-    --c-danger: #D02E2E;
-    --c-danger-soft: #FDEDED;
+    --c-danger: #C23A2B;
+    --c-danger-soft: #FCEDEA;
 
-    --c-accent: #B7862B;
-    --c-accent-soft: #FBF4E4;
+    --c-accent: #C27B3E;
+    --c-accent-soft: #FAF0E5;
 
-    --c-night: #0B253A;
-    --c-night-2: #143551;
+    --c-night: #0F2426;
+    --c-night-2: #1C3538;
 
     color-scheme: light;
   }
 
   .dark {
-    --c-canvas: #07121C;
-    --c-surface: #0D1B28;
-    --c-surface-2: #132435;
-    --c-surface-3: #1A2E42;
-    --c-field: #0A1722;
-    --c-line: #1C2F42;
-    --c-line-strong: #2A4157;
-    --c-line-soft: #152638;
-    --c-ink: #E6EDF3;
-    --c-ink-2: #C5D2DE;
-    --c-muted: #8DA0B3;
-    --c-faint: #5F7387;
+    --c-canvas: #0A1213;
+    --c-surface: #101B1C;
+    --c-surface-2: #162324;
+    --c-surface-3: #1E2E30;
+    --c-field: #0D1718;
+    --c-line: #213133;
+    --c-line-strong: #2F4447;
+    --c-line-soft: #192729;
+    --c-ink: #E7EEED;
+    --c-ink-2: #C3D0CF;
+    --c-muted: #8FA2A3;
+    --c-faint: #5D7173;
 
-    --c-brand: #2BC59B;
-    --c-brand-hover: #45D3AB;
-    --c-brand-soft: rgba(43, 197, 155, 0.13);
-    --c-brand-ink: #8FE2C9;
-    --c-on-brand: #03261E;
+    --c-brand: #5FC0C8;
+    --c-brand-hover: #7DCFD5;
+    --c-brand-soft: rgba(95, 192, 200, 0.12);
+    --c-brand-ink: #A8DFE3;
+    --c-on-brand: #041D20;
 
-    --c-navy: #2BC59B;
-    --c-navy-hover: #45D3AB;
-    --c-navy-soft: rgba(141, 160, 179, 0.12);
-    --c-on-navy: #03261E;
+    --c-navy: #E7EEED;
+    --c-navy-hover: #FFFFFF;
+    --c-navy-soft: rgba(143, 162, 163, 0.12);
+    --c-on-navy: #0A1213;
 
-    --c-bank: #7FA6F4;
-    --c-bank-soft: rgba(127, 166, 244, 0.13);
-    --c-bank-ink: #B7CEFA;
+    --c-bank: #93A7F4;
+    --c-bank-soft: rgba(147, 167, 244, 0.12);
+    --c-bank-ink: #C3CFFA;
 
-    --c-exp: #EFA162;
-    --c-exp-soft: rgba(239, 161, 98, 0.13);
+    --c-exp: #E3A16E;
+    --c-exp-soft: rgba(227, 161, 110, 0.12);
 
-    --c-danger: #F67D7D;
-    --c-danger-soft: rgba(246, 125, 125, 0.12);
+    --c-danger: #F08A7D;
+    --c-danger-soft: rgba(240, 138, 125, 0.12);
 
-    --c-accent: #E0B65C;
-    --c-accent-soft: rgba(224, 182, 92, 0.13);
+    --c-accent: #E3A16E;
+    --c-accent-soft: rgba(227, 161, 110, 0.12);
 
-    --c-night: #10263A;
-    --c-night-2: #183249;
+    --c-night: #142224;
+    --c-night-2: #1C2E30;
 
     color-scheme: dark;
   }
@@ -205,7 +216,7 @@
     background-color: var(--c-canvas);
     color: var(--c-ink);
     overflow-x: hidden;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.55;
     transition: background-color 200ms ease, color 200ms ease;
   }
@@ -215,7 +226,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--c-brand) 70%, transparent);
+    outline: 2px solid var(--c-brand);
     outline-offset: 2px;
   }
 
@@ -232,14 +243,20 @@
   }
 }
 
-/* Financial figures: tabular Latin digits, always LTR inside RTL text. */
+/* Financial figures: ledger mono, tabular, always LTR inside RTL text. */
 .font-num {
-  font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums lining-nums;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums slashed-zero;
   font-feature-settings: 'tnum' 1, 'lnum' 1;
   direction: ltr;
   unicode-bidi: isolate;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
+}
+.font-semibold.font-num,
+.font-num.font-semibold,
+.font-bold.font-num {
+  font-weight: 600;
 }
 
 input[type="date"],
@@ -247,26 +264,23 @@ input[type="month"] {
   direction: ltr;
   unicode-bidi: isolate;
   text-align: left;
+  font-family: var(--font-mono);
 }
 
 @layer components {
-  /* Card surface: flat, hairline border */
+  /* Panel: flat sheet with hairline rule, no shadow */
   .ph-card {
     background-color: var(--c-surface);
     border: 1px solid var(--c-line);
     border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-  }
-  .dark .ph-card {
-    box-shadow: none;
   }
 
-  /* Emphasis panel (navy, flat). Kept for screens not yet moved to v3. */
+  /* Emphasis panel (ink). Used sparingly: the live cash result. */
   .ph-night {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    color: #F1F5F9;
+    color: #F2F6F5;
     background-color: var(--c-night);
     border-radius: var(--radius-card);
   }
@@ -276,25 +290,26 @@ input[type="month"] {
     width: 100%;
     background-color: var(--c-field);
     border: 1px solid var(--c-line-strong);
-    border-radius: 0.625rem;
+    border-radius: 0.5rem;
     color: var(--c-ink);
     transition: border-color 150ms ease, box-shadow 150ms ease;
   }
   .ph-field:hover {
-    border-color: color-mix(in srgb, var(--c-ink) 22%, var(--c-line-strong));
+    border-color: color-mix(in srgb, var(--c-ink) 28%, var(--c-line-strong));
   }
   .ph-field:focus,
   .ph-field:focus-within {
     outline: none;
     border-color: var(--c-brand);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-brand) 16%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-brand) 18%, transparent);
   }
 
-  /* Small section label */
+  /* Small section label: quiet, letter-spaced */
   .ph-eyebrow {
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--c-muted);
+    letter-spacing: 0.02em;
   }
 
   .ph-sheet-handle {
@@ -302,6 +317,14 @@ input[type="month"] {
     height: 0.25rem;
     border-radius: 999px;
     background: var(--c-line-strong);
+  }
+
+  /* Ledger line: label ··· figure, with a dotted leader on wide screens */
+  .ph-leader {
+    flex: 1 1 auto;
+    min-width: 1rem;
+    border-bottom: 1px dotted var(--c-line-strong);
+    margin: 0 0.5rem 0.35em;
   }
 }
 
@@ -323,7 +346,7 @@ input[type="month"] {
 @keyframes phEnter {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(3px);
   }
   to {
     opacity: 1;
@@ -343,10 +366,10 @@ input[type="month"] {
 
 .fintech-view-enter,
 .ph-enter {
-  animation: phEnter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: phEnter 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ph-sheet-enter {
-  animation: phSheetUp 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: phSheetUp 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,6 +3,8 @@ import {
   ArrowDown,
   ArrowUp,
   Building2,
+  ChevronLeft,
+  ChevronRight,
   Check,
   Coins,
   CreditCard,
@@ -33,7 +35,7 @@ import {
   ModalShell,
   MoneyText,
   Notice,
-  SectionHeader,
+
   fieldClass,
 } from '../components/FintechPrimitives';
 import { t } from '../i18n/translations';
@@ -414,254 +416,252 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
 
   const recentEntries = useMemo(() => bankEntries.slice(0, 20), [bankEntries]);
 
-  const bankShare = totalDailySales > 0 ? Math.max(0, Math.min(100, (bankAppsTotal / totalDailySales) * 100)) : 0;
-  const cashShare = totalDailySales > 0 ? Math.max(0, Math.min(100, (cashSales / totalDailySales) * 100)) : 0;
+  const ar = lang === 'ar';
+  const PrevIcon = ar ? ChevronRight : ChevronLeft;
+  const NextIcon = ar ? ChevronLeft : ChevronRight;
+  const shiftDate = (iso: string, days: number) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+    dt.setUTCDate(dt.getUTCDate() + days);
+    return dt.toISOString().slice(0, 10);
+  };
+  const weekday = (iso: string) => {
+    if (!isValidISODate(iso)) return '';
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(ar ? 'ar' : 'fr-FR', { weekday: 'long', timeZone: 'UTC' });
+  };
 
   const appChip = (meta: BankAppMeta | undefined, size: 'sm' | 'md' = 'md') => (
     <span
-      className={`${size === 'sm' ? 'w-7 h-7 rounded-md' : 'w-9 h-9 rounded-lg'} flex items-center justify-center text-white shrink-0 dark:ring-1 dark:ring-inset dark:ring-white/15`}
-      style={{ backgroundColor: meta?.color || '#2C64D2' }}
+      className={`${size === 'sm' ? 'w-7 h-7' : 'w-9 h-9'} rounded-md flex items-center justify-center text-white shrink-0 dark:ring-1 dark:ring-inset dark:ring-white/15`}
+      style={{ backgroundColor: meta?.color || '#3E5BD6' }}
       aria-hidden="true"
     >
       {renderAppIcon(meta?.icon, size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4')}
     </span>
   );
 
-  const entryRow = (entry: BankAppEntry, showDate: boolean) => {
+  /** Open an account row: edit its entry for the day, or start a new one. */
+  const openAccount = (app: BankAppMeta) => {
+    const recorded = dateEntries.find((e) => e.appId === app.id);
+    if (recorded) {
+      handleStartEdit(recorded);
+      return;
+    }
+    if (editingEntry) handleCancelEdit();
+    setSelectedAppId(app.id);
+    setFormError(null);
+    window.setTimeout(() => document.getElementById('bank-amount')?.focus(), 50);
+  };
+
+  const entryPanel = (
+    <form onSubmit={handleSubmit} className="px-4 pb-4 pt-1 space-y-3">
+      {duplicateEntry && (
+        <Notice
+          tone="warn"
+          action={
+            <Button size="sm" variant="secondary" onClick={() => handleStartEdit(duplicateEntry)}>
+              {t(lang, 'edit')}
+            </Button>
+          }
+        >
+          {t(lang, 'errDuplicateBank')}
+        </Notice>
+      )}
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr] gap-3">
+        <div>
+          <FieldLabel htmlFor="bank-amount">{t(lang, 'amount')}</FieldLabel>
+          <AmountField id="bank-amount" big value={amountStr} onChange={(e) => setAmountStr(e.target.value)} placeholder="0" currency={currency} enterKeyHint="done" />
+        </div>
+        <div>
+          <FieldLabel htmlFor="bank-note">{t(lang, 'notes')}</FieldLabel>
+          <input id="bank-note" type="text" value={note} onChange={(e) => setNote(e.target.value)} className={fieldClass('h-12')} />
+        </div>
+      </div>
+      {formError && (
+        <Notice tone="danger" role="alert">
+          {formError}
+        </Notice>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="submit"
+          variant="bank"
+          icon={editingEntry ? Save : Plus}
+          disabled={saving || (!editingEntry && visibleApps.length === 0)}
+          className="flex-1 min-w-[160px]"
+        >
+          {editingEntry ? t(lang, 'updateBankEntry') : t(lang, 'saveBankEntry')}
+        </Button>
+        {editingEntry && (
+          <>
+            <Button variant="secondary" icon={X} onClick={handleCancelEdit}>
+              {t(lang, 'cancel')}
+            </Button>
+            <IconButton icon={Trash2} tone="danger" label={t(lang, 'delete')} onClick={() => setDeleteTarget(editingEntry)} className="border border-line-strong" />
+          </>
+        )}
+      </div>
+    </form>
+  );
+
+  const ledgerRow = (entry: BankAppEntry) => {
     const meta = resolvedApps.find((a) => a.id === entry.appId);
     const isEditing = editingEntry?.id === entry.id;
     return (
-      <li key={entry.id} className={`flex items-stretch ${isEditing ? 'bg-bank-soft' : ''}`}>
-        <div className="flex-1 min-w-0 flex items-center gap-3 ps-4 pe-2 py-3">
-          {appChip(meta)}
-          <div className="min-w-0 flex-1">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[14px] font-medium text-ink leading-snug break-words min-w-0">
-                {getAppLabel(entry.appId)}
-              </span>
-              <MoneyText amount={entry.amount} className="text-[14px] font-semibold text-ink shrink-0" />
-            </div>
-            {(showDate || entry.note) && (
-              <div className="mt-0.5 text-[12px] text-muted flex flex-wrap items-center gap-x-1.5">
-                {showDate && <DateText isoDate={entry.date} />}
-                {showDate && entry.note && <span aria-hidden="true">·</span>}
-                {entry.note && <span className="break-words min-w-0">{entry.note}</span>}
-              </div>
-            )}
+      <li key={entry.id} className={`flex items-center gap-3 ps-4 pe-1.5 py-2 ${isEditing ? 'bg-bank-soft' : ''}`}>
+        <span className="w-1.5 h-8 rounded-[2px] shrink-0" style={{ backgroundColor: meta?.color || 'var(--c-bank)' }} aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-[14px] text-ink leading-snug break-words min-w-0">{getAppLabel(entry.appId)}</span>
+            <MoneyText amount={entry.amount} className="text-[14px] font-semibold text-ink shrink-0" />
+          </div>
+          <div className="text-[12px] text-muted flex flex-wrap items-center gap-x-1.5">
+            <DateText isoDate={entry.date} />
+            {entry.note && <span aria-hidden="true">·</span>}
+            {entry.note && <span className="break-words min-w-0">{entry.note}</span>}
           </div>
         </div>
-        <div className="flex items-center gap-0.5 px-1.5 border-s border-line-soft shrink-0">
-          <IconButton size="sm" tone="brand" icon={Edit3} label={t(lang, 'edit')} onClick={() => handleStartEdit(entry)} />
-          <IconButton size="sm" tone="danger" icon={Trash2} label={t(lang, 'delete')} onClick={() => setDeleteTarget(entry)} />
-        </div>
+        <IconButton size="sm" icon={Edit3} label={t(lang, 'edit')} onClick={() => handleStartEdit(entry)} />
+        <IconButton size="sm" tone="danger" icon={Trash2} label={t(lang, 'delete')} onClick={() => setDeleteTarget(entry)} />
       </li>
     );
   };
 
   return (
     <div className="space-y-4 ph-enter">
+      {/* Date bar */}
+      <section className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex items-center gap-1.5">
+          <IconButton icon={PrevIcon} label={ar ? 'اليوم السابق' : 'Jour précédent'} size="sm" onClick={() => setDate(shiftDate(date, -1))} className="-ms-2.5" />
+          <div>
+            <div className="text-[13px] text-muted leading-none capitalize">{weekday(date)}</div>
+            <DateText isoDate={date} className="text-[20px] font-semibold text-ink leading-tight" />
+          </div>
+          <IconButton icon={NextIcon} label={ar ? 'اليوم التالي' : 'Jour suivant'} size="sm" onClick={() => setDate(shiftDate(date, 1))} />
+          <input
+            type="date"
+            dir="ltr"
+            value={date}
+            onChange={(e) => e.target.value && setDate(e.target.value)}
+            aria-label={t(lang, 'date')}
+            className={fieldClass('h-9 w-[148px] text-[13px] px-2 ms-1')}
+          />
+        </div>
+        <Button variant="secondary" size="sm" icon={Settings2} onClick={openManageModal}>
+          {t(lang, 'manageBankApps')}
+        </Button>
+      </section>
+
+      <Notice tone="info" icon={Landmark}>
+        {ar
+          ? 'التطبيقات البنكية مستقلة تمامًا عن الصندوق: لا تدخل في معادلة المبيعات النقدية، وتُضاف فقط إلى مجموع اليوم والتحليل.'
+          : "Les applications bancaires sont indépendantes de la caisse : elles n'entrent pas dans le calcul des ventes espèces, seulement dans le total du jour et l'analyse."}
+      </Notice>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* ---------------- Main column: summary + entry form ---------------- */}
-        <div className="lg:col-span-7 space-y-4">
-          {/* Day summary — light, compact */}
-          <section className="ph-card p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-[13px] text-muted">{t(lang, 'totalDailySales')}</div>
-                <MoneyText
-                  amount={totalDailySales}
-                  currency={currency}
-                  className="block mt-1 text-[26px] sm:text-[30px] font-semibold tracking-tight text-ink leading-tight"
-                  currencyClassName="text-[13px] text-muted ms-1.5 font-medium"
-                />
-              </div>
-              <input
-                type="date"
-                dir="ltr"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                aria-label={t(lang, 'date')}
-                className="ph-field h-10 px-2.5 text-[14px] font-num w-[148px] shrink-0"
-              />
+        {/* Accounts list with inline entry */}
+        <section className="lg:col-span-7 ph-card overflow-hidden" aria-label={t(lang, 'selectApp')}>
+          <div className="px-4 pt-3.5 pb-3 flex items-center justify-between gap-3 border-b border-line">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-[2px] bg-bank" aria-hidden="true" />
+              <h2 className="text-[16px] font-semibold text-ink">{t(lang, 'bankingTitle')}</h2>
             </div>
+            <span className="text-[12px] text-muted">
+              <span className="font-num">{dateEntries.length}</span> / <span className="font-num">{visibleApps.length}</span> {ar ? 'مسجلة' : 'saisies'}
+            </span>
+          </div>
 
-            <div className="mt-3 h-1.5 rounded-full bg-surface-3 overflow-hidden flex" dir="ltr" aria-hidden="true">
-              <span className="h-full bg-brand" style={{ width: `${cashShare}%` }} />
-              <span className="h-full bg-bank" style={{ width: `${bankShare}%` }} />
-            </div>
-
-            <div className="mt-3 grid grid-cols-2 border-t border-line pt-3">
-              <div className="pe-3 min-w-0 border-e border-line">
-                <div className="text-[12px] text-muted flex items-center gap-1.5">
-                  <Dot className="bg-brand" />
-                  {t(lang, 'cashSalesResult')}
-                </div>
-                <MoneyText amount={cashSales} className="block mt-1 text-[16px] font-semibold text-ink" />
-              </div>
-              <div className="ps-3 min-w-0">
-                <div className="text-[12px] text-muted flex items-center gap-1.5">
-                  <Dot className="bg-bank" />
-                  {t(lang, 'bankAppsTotalLabel')}
-                </div>
-                <MoneyText amount={bankAppsTotal} className="block mt-1 text-[16px] font-semibold text-bank-ink dark:text-bank" />
-              </div>
-            </div>
-          </section>
-
-          {/* Entry form */}
-          <form onSubmit={handleSubmit} className="ph-card p-4 space-y-4">
-            <SectionHeader
-              title={t(lang, 'selectApp')}
-              action={
-                <Button variant="ghost" size="sm" icon={Settings2} onClick={openManageModal}>
-                  {t(lang, 'manageBankApps')}
-                </Button>
-              }
-            />
-
-            {visibleApps.length === 0 ? (
+          {visibleApps.length === 0 ? (
+            <div className="p-4">
               <Notice tone="warn">{t(lang, 'noVisibleBankApps')}</Notice>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {visibleApps.map((app) => {
-                  const selected = effectiveAppId === app.id;
-                  const recorded = dateEntries.find((e) => e.appId === app.id);
-                  return (
+            </div>
+          ) : (
+            <ul className="divide-y divide-line-soft">
+              {visibleApps.map((app) => {
+                const open = effectiveAppId === app.id;
+                const recorded = dateEntries.find((e) => e.appId === app.id);
+                return (
+                  <li key={app.id} className={open ? 'bg-bank-soft/60' : ''}>
                     <button
-                      key={app.id}
                       type="button"
-                      onClick={() => setSelectedAppId(app.id)}
-                      aria-pressed={selected}
-                      className={`relative min-h-[56px] px-2.5 py-2 rounded-xl border text-start transition-colors flex items-center gap-2.5 ${
-                        selected ? 'bg-bank-soft border-bank' : 'bg-surface border-line hover:border-line-strong'
-                      }`}
+                      onClick={() => openAccount(app)}
+                      aria-expanded={open}
+                      className="w-full flex items-center gap-3 px-4 py-3 text-start hover:bg-surface-2/60 transition-colors"
                     >
-                      {appChip(app, 'sm')}
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[13px] font-medium text-ink leading-tight break-words">
-                          {lang === 'ar' ? app.nameAr : app.nameFr}
+                      {appChip(app)}
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-[14px] font-medium text-ink leading-snug break-words">{ar ? app.nameAr : app.nameFr}</span>
+                        <span className="block text-[12px] text-muted">
+                          {recorded ? (open && editingEntry ? t(lang, 'edit') : ar ? 'مسجل' : 'Saisi') : ar ? 'لم يُسجل بعد' : 'Non saisi'}
                         </span>
-                        {recorded ? (
-                          <MoneyText amount={recorded.amount} className="block text-[12px] font-semibold text-bank-ink dark:text-bank mt-0.5" />
-                        ) : (
-                          <span className="block text-[12px] font-num text-faint mt-0.5">—</span>
-                        )}
                       </span>
-                      {recorded && (
-                        <Check className="absolute top-1.5 end-1.5 w-3.5 h-3.5 text-bank" strokeWidth={3} aria-hidden="true" />
+                      {recorded ? (
+                        <span className="flex items-center gap-1.5">
+                          <Check className="w-4 h-4 text-bank" strokeWidth={2.6} aria-hidden="true" />
+                          <MoneyText amount={recorded.amount} className="text-[16px] font-semibold text-ink" />
+                        </span>
+                      ) : (
+                        <span className="font-num text-[15px] text-faint">—</span>
                       )}
                     </button>
-                  );
-                })}
-              </div>
-            )}
+                    {open && entryPanel}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
 
-            {duplicateEntry && (
-              <Notice
-                tone="warn"
-                action={
-                  <Button size="sm" variant="secondary" onClick={() => handleStartEdit(duplicateEntry)}>
-                    {t(lang, 'edit')}
-                  </Button>
-                }
-              >
-                {t(lang, 'errDuplicateBank')}
-              </Notice>
-            )}
+          <div className="px-4 py-3.5 border-t-[3px] border-double border-line-strong bg-surface-2/60 flex items-center justify-between gap-3">
+            <span className="text-[14px] font-semibold text-ink">{t(lang, 'bankAppsTotalLabel')}</span>
+            <MoneyText
+              amount={bankAppsTotal}
+              currency={currency}
+              className="text-[22px] font-semibold text-bank leading-none"
+              currencyClassName="text-[12px] font-medium text-muted font-sans"
+            />
+          </div>
+        </section>
 
-            <div className="space-y-3 border-t border-line-soft pt-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 min-w-0">
-                  {appChip(activeAppMeta, 'sm')}
-                  <span className="text-[14px] font-semibold text-ink break-words min-w-0">
-                    {lang === 'ar' ? activeAppMeta.nameAr : activeAppMeta.nameFr}
-                  </span>
+        {/* Side: day context (read-only) + ledger of recent entries */}
+        <div className="lg:col-span-5 space-y-4">
+          <section className="ph-card p-4" aria-label={t(lang, 'totalDailySales')}>
+            <div className="text-[13px] font-semibold text-ink mb-1">{t(lang, 'totalDailySales')}</div>
+            <div className="divide-y divide-line-soft">
+              <div className="flex items-center justify-between gap-3 py-2">
+                <span className="flex items-center gap-2 text-[14px] text-ink-2">
+                  <Dot className="bg-brand" />
+                  {t(lang, 'cashSalesResult')}
                 </span>
-                <span className="flex items-center gap-1.5 shrink-0">
-                  {editingEntry && <Badge tone="bank">{t(lang, 'edit')}</Badge>}
-                  <DateText isoDate={date} className="text-[13px] text-muted" />
+                {dailyCashRecord ? (
+                  <MoneyText amount={cashSales} className="text-[14px] text-ink" />
+                ) : (
+                  <span className="text-[12px] text-muted">{ar ? 'الصندوق غير مسجل' : 'Caisse non saisie'}</span>
+                )}
+              </div>
+              <div className="flex items-center justify-between gap-3 py-2">
+                <span className="flex items-center gap-2 text-[14px] text-ink-2">
+                  <Dot className="bg-bank" />
+                  {t(lang, 'bankAppsTotalLabel')}
                 </span>
+                <MoneyText amount={bankAppsTotal} className="text-[14px] text-bank" />
               </div>
-
-              <div>
-                <FieldLabel htmlFor="bank-amount">{t(lang, 'amount')}</FieldLabel>
-                <AmountField
-                  id="bank-amount"
-                  big
-                  value={amountStr}
-                  onChange={(e) => setAmountStr(e.target.value)}
-                  placeholder="45000"
-                  currency={currency}
-                />
-              </div>
-              <div>
-                <FieldLabel htmlFor="bank-note">{t(lang, 'notes')}</FieldLabel>
-                <input id="bank-note" type="text" value={note} onChange={(e) => setNote(e.target.value)} className={fieldClass()} />
+              <div className="flex items-center justify-between gap-3 pt-2.5">
+                <span className="text-[14px] font-semibold text-ink">=</span>
+                <MoneyText amount={totalDailySales} currency={currency} className="text-[20px] font-semibold text-ink" currencyClassName="text-[11px] font-medium text-muted font-sans" />
               </div>
             </div>
-
-            {formError && (
-              <Notice tone="danger" role="alert">
-                {formError}
-              </Notice>
-            )}
-
-            <div className="flex items-center gap-2">
-              <Button
-                type="submit"
-                variant="bank"
-                size="lg"
-                block
-                icon={editingEntry ? Save : Plus}
-                disabled={saving || (!editingEntry && visibleApps.length === 0)}
-              >
-                {editingEntry ? t(lang, 'updateBankEntry') : t(lang, 'saveBankEntry')}
-              </Button>
-              {editingEntry && (
-                <Button variant="secondary" size="lg" icon={X} onClick={handleCancelEdit}>
-                  {t(lang, 'cancel')}
-                </Button>
-              )}
-            </div>
-          </form>
-        </div>
-
-        {/* ---------------- Side column: ledgers ---------------- */}
-        <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
-          <section className="ph-card overflow-hidden">
-            <div className="px-4 py-3 flex items-center justify-between gap-2 border-b border-line-soft">
-              <h3 className="text-[14px] font-semibold text-ink">{t(lang, 'bankDayBreakdown')}</h3>
-              <DateText isoDate={date} className="text-[13px] text-muted" />
-            </div>
-            {dateEntries.length === 0 ? (
-              <p className="px-4 py-5 text-[13px] text-muted text-center">{t(lang, 'noBankEntriesForDate')}</p>
-            ) : (
-              <>
-                <ul className="divide-y divide-line-soft">{dateEntries.map((e) => entryRow(e, false))}</ul>
-                <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-line bg-surface-2">
-                  <span className="text-[13px] font-semibold text-ink-2">{t(lang, 'bankAppsTotalLabel')}</span>
-                  <MoneyText
-                    amount={bankAppsTotal}
-                    currency={currency}
-                    className="text-[15px] font-semibold text-ink"
-                    currencyClassName="text-[11px] ms-1 text-muted"
-                  />
-                </div>
-              </>
-            )}
           </section>
 
           {recentEntries.length === 0 ? (
             <EmptyState icon={CreditCard} title={t(lang, 'noData')} />
           ) : (
             <section className="ph-card overflow-hidden">
-              <div className="px-4 py-3 flex items-center justify-between gap-2 border-b border-line-soft">
+              <div className="px-4 py-3 flex items-center justify-between gap-2 border-b border-line">
                 <h3 className="text-[14px] font-semibold text-ink">{t(lang, 'allRecentBankEntries')}</h3>
-                <Badge>
-                  <span className="font-num">{bankEntries.length}</span>
-                </Badge>
+                <span className="text-[12px] text-muted font-num">{bankEntries.length}</span>
               </div>
-              <ul className="divide-y divide-line-soft">{recentEntries.map((e) => entryRow(e, true))}</ul>
+              <ul className="divide-y divide-line-soft">{recentEntries.map((e) => ledgerRow(e))}</ul>
             </section>
           )}
         </div>
@@ -676,7 +676,7 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
         maxWidthClass="max-w-xl"
       >
         <div className="space-y-4">
-          <form onSubmit={handleSaveAppMetaSubmit} className="rounded-xl border border-line bg-surface-2 p-4 space-y-3.5">
+          <form onSubmit={handleSaveAppMetaSubmit} className="rounded-lg border border-line bg-surface-2 p-4 space-y-3.5">
             <div className="flex items-center justify-between">
               <h4 className="text-[14px] font-semibold text-ink">
                 {editingAppMeta ? t(lang, 'editBankApp') : t(lang, 'addCustomBankApp')}
@@ -722,7 +722,7 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
                       key={c}
                       type="button"
                       onClick={() => setAppColor(c)}
-                      className={`w-8 h-8 rounded-full ring-offset-2 ring-offset-surface-2 ${appColor === c ? 'ring-2 ring-ink' : ''}`}
+                      className={`w-8 h-8 rounded-md ring-offset-2 ring-offset-surface-2 ${appColor === c ? 'ring-2 ring-ink' : ''}`}
                       style={{ backgroundColor: c }}
                       aria-label={c}
                       aria-pressed={appColor === c}
@@ -741,8 +741,8 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
                       onClick={() => setAppIcon(key)}
                       aria-pressed={appIcon === key}
                       aria-label={key}
-                      className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${
-                        appIcon === key ? 'bg-navy text-on-navy' : 'bg-surface text-muted hover:text-ink border border-line'
+                      className={`w-9 h-9 rounded-md flex items-center justify-center transition-colors ${
+                        appIcon === key ? 'bg-bank text-white dark:text-[#0E1638]' : 'bg-surface text-muted hover:text-ink border border-line'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -763,7 +763,7 @@ export const BankingAppsScreen: React.FC<BankingAppsScreenProps> = ({
             </Button>
           </form>
 
-          <ul className="rounded-xl border border-line divide-y divide-line-soft overflow-hidden">
+          <ul className="rounded-lg border border-line divide-y divide-line-soft overflow-hidden">
             {resolvedApps.map((app, index) => {
               const txCount = txCountByApp.get(app.id) || 0;
               const isDefault = Boolean(app.isDefault || DEFAULT_BANK_APPS.some((d) => d.id === app.id));

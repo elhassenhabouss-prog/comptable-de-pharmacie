@@ -35,8 +35,8 @@ const HomeTrendChart: React.FC<Props> = ({ data, currency, totalLabel, cashLabel
       <YAxis tick={{ fontSize: 11, fill: 'var(--c-faint)' }} width={40} tickFormatter={compact} axisLine={false} tickLine={false} />
       <Tooltip
         contentStyle={{
-          backgroundColor: '#0B253A',
-          border: '1px solid #1C3A55',
+          backgroundColor: '#0F2426',
+          border: '1px solid #1C3538',
           borderRadius: '10px',
           color: '#F1F5F9',
           fontSize: '12px',

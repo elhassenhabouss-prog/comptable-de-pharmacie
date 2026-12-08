@@ -103,32 +103,32 @@ const BOTTOM = 18;
 
 type RGB = [number, number, number];
 const C = {
-  // Ledger identity: night ink, pharmacy green (cash), indigo (bank apps),
-  // terracotta (expenses), saffron highlight.
-  ink: [11, 37, 58] as RGB,
-  dark: [11, 37, 58] as RGB, // navy
-  darker: [7, 26, 42] as RGB,
-  muted: [100, 116, 139] as RGB,
-  faint: [148, 163, 184] as RGB,
-  border: [227, 232, 239] as RGB,
-  line: [238, 242, 246] as RGB,
-  headBg: [11, 37, 58] as RGB,
-  softBg: [244, 247, 250] as RGB,
-  zebra: [248, 250, 252] as RGB,
-  emerald: [13, 150, 115] as RGB, // cash
-  emeraldDark: [7, 96, 73] as RGB,
-  emeraldBg: [231, 246, 241] as RGB,
-  emeraldBorder: [167, 224, 205] as RGB,
-  teal: [44, 100, 210] as RGB, // bank apps (blue)
-  tealBg: [236, 242, 253] as RGB,
-  tealBorder: [190, 210, 246] as RGB,
-  amber: [185, 87, 20] as RGB, // expenses
-  amberBg: [253, 241, 231] as RGB,
-  amberBorder: [240, 200, 168] as RGB,
-  gold: [43, 197, 155] as RGB, // emerald highlight (v3)
-  mint: [43, 197, 155] as RGB,
-  onDarkSoft: [213, 222, 232] as RGB,
-  onDarkFaint: [159, 176, 194] as RGB,
+  // "Qistas" v4 identity: deep ink, petrol (cash box), cobalt (bank apps),
+  // copper (expenses). Colours only: no figure is computed here.
+  ink: [15, 36, 38] as RGB,
+  dark: [15, 36, 38] as RGB,
+  darker: [7, 67, 74] as RGB,
+  muted: [94, 112, 114] as RGB,
+  faint: [149, 163, 164] as RGB,
+  border: [220, 226, 225] as RGB,
+  line: [233, 237, 236] as RGB,
+  headBg: [11, 92, 102] as RGB, // petrol band
+  softBg: [240, 243, 242] as RGB,
+  zebra: [247, 249, 248] as RGB,
+  emerald: [11, 92, 102] as RGB, // cash (petrol)
+  emeraldDark: [7, 67, 74] as RGB,
+  emeraldBg: [227, 239, 240] as RGB,
+  emeraldBorder: [176, 212, 216] as RGB,
+  teal: [62, 91, 214] as RGB, // bank apps (cobalt)
+  tealBg: [237, 240, 252] as RGB,
+  tealBorder: [196, 206, 245] as RGB,
+  amber: [176, 96, 42] as RGB, // expenses (copper)
+  amberBg: [250, 240, 231] as RGB,
+  amberBorder: [234, 205, 180] as RGB,
+  gold: [194, 123, 62] as RGB, // copper rule under the header band
+  mint: [95, 192, 200] as RGB,
+  onDarkSoft: [214, 232, 234] as RGB,
+  onDarkFaint: [160, 196, 200] as RGB,
   white: [255, 255, 255] as RGB,
 };
 

@@ -494,6 +494,7 @@ export default function App() {
               onGoToBanking={() => setActiveScreen('banking')}
               onGoToReports={() => setActiveScreen('reports')}
               onGoToAnalytics={() => setActiveScreen('analytics')}
+              onGoToDaysLog={() => setActiveScreen('daysLog')}
             />
           )}
 
@@ -508,6 +509,7 @@ export default function App() {
               onSaveDailyRecord={handleSaveDaily}
               onDeleteDailyRecord={handleDeleteDaily}
               onNotify={showToast}
+              onGoToReports={() => setActiveScreen('reports')}
             />
           )}
 

@@ -85,8 +85,8 @@ export const ReportHeaderPreview: React.FC<ReportHeaderPreviewProps> = ({
       </div>
 
       {/* A4 sheet simulation — mirrors the exported PDF header (same colours in light & dark app themes) */}
-      <div dir={isAr ? 'rtl' : 'ltr'} lang={previewLang} className="rounded-xl bg-white border border-line overflow-hidden shadow-card">
-        <div className="relative bg-[#0B253A] px-4 pt-4 pb-5 text-white">
+      <div dir={isAr ? 'rtl' : 'ltr'} lang={previewLang} className="rounded-lg bg-white border border-line overflow-hidden">
+        <div className="relative bg-[#0F2426] px-4 pt-4 pb-5 text-white">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0 flex-1">
               {safeLogo && (
@@ -95,7 +95,7 @@ export const ReportHeaderPreview: React.FC<ReportHeaderPreviewProps> = ({
                 </div>
               )}
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#2BC59B] mb-1">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#C27B3E] mb-1">
                   {isAr ? (
                     <>
                       {arabicTitleSpan}
@@ -114,12 +114,12 @@ export const ReportHeaderPreview: React.FC<ReportHeaderPreviewProps> = ({
                   {displayNameAr}
                 </div>
                 {displayNameFr && (
-                  <div dir="ltr" className={`text-[12px] font-medium text-[#D5DEE8] mt-0.5 leading-snug break-words ${isAr ? 'text-right' : 'text-left'}`}>
+                  <div dir="ltr" className={`text-[12px] font-medium text-[#D6E8EA] mt-0.5 leading-snug break-words ${isAr ? 'text-right' : 'text-left'}`}>
                     {displayNameFr}
                   </div>
                 )}
                 {(displayPhone || displayAddress) && (
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[#9FB0C2] mt-1.5">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[#A0C4C8] mt-1.5">
                     {displayPhone && (
                       <span dir="ltr" className="inline-flex items-center gap-1 font-num">
                         <Phone className="w-3 h-3 shrink-0" />
@@ -144,10 +144,10 @@ export const ReportHeaderPreview: React.FC<ReportHeaderPreviewProps> = ({
 
             <div className={`shrink-0 ${isAr ? 'sm:text-left' : 'sm:text-right'} border-t sm:border-t-0 border-white/10 pt-2 sm:pt-0`}>
               <div className="text-[13px] font-semibold">{reportTitle}</div>
-              <div dir="ltr" className="text-[11px] font-semibold font-num text-[#2BC59B] mt-0.5">
+              <div dir="ltr" className="text-[11px] font-semibold font-num text-[#5FC0C8] mt-0.5">
                 {periodLabel}
               </div>
-              <div dir={isAr ? 'rtl' : 'ltr'} className="text-[11px] text-[#9FB0C2] mt-0.5 inline-flex items-center gap-1">
+              <div dir={isAr ? 'rtl' : 'ltr'} className="text-[11px] text-[#A0C4C8] mt-0.5 inline-flex items-center gap-1">
                 <span lang={previewLang}>{isAr ? 'تاريخ الإصدار:' : 'Édité le :'}</span>
                 <span dir="ltr" className="font-num">
                   {issuedDate}
@@ -155,20 +155,20 @@ export const ReportHeaderPreview: React.FC<ReportHeaderPreviewProps> = ({
               </div>
             </div>
           </div>
-          <span className="absolute bottom-0 inset-x-0 h-[3px] bg-[#0B253A]" aria-hidden="true" />
-          <span className="absolute bottom-0 start-4 w-24 h-[3px] bg-[#0D9673]" aria-hidden="true" />
+          <span className="absolute bottom-0 inset-x-0 h-[3px] bg-[#0B5C66]" aria-hidden="true" />
+          <span className="absolute bottom-0 start-4 w-24 h-[3px] bg-[#C27B3E]" aria-hidden="true" />
         </div>
 
         {/* body placeholders: KPI cards with coloured edge, as in the PDF */}
         <div className="p-4 grid grid-cols-3 gap-2" aria-hidden="true">
-          {['#0D9673', '#2C64D2', '#B95714'].map((c) => (
-            <div key={c} className="relative h-9 rounded-md bg-[#F4F7FA] border border-[#E3E8EF] overflow-hidden">
+          {['#0B5C66', '#3E5BD6', '#B0602A'].map((c) => (
+            <div key={c} className="relative h-9 rounded-md bg-[#F0F3F2] border border-[#DCE2E1] overflow-hidden">
               <span className="absolute inset-y-1.5 start-0 w-1 rounded-e" style={{ backgroundColor: c }} />
             </div>
           ))}
-          <div className="col-span-3 h-6 rounded-md bg-[#0B253A]" />
-          <div className="col-span-3 h-3 rounded bg-[#F4F7FA]" />
-          <div className="col-span-3 h-3 rounded bg-[#F8FAFC]" />
+          <div className="col-span-3 h-6 rounded-md bg-[#0B5C66]" />
+          <div className="col-span-3 h-3 rounded bg-[#F0F3F2]" />
+          <div className="col-span-3 h-3 rounded bg-[#F7F9F8]" />
         </div>
       </div>
     </div>

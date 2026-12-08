@@ -100,14 +100,14 @@ export const LockScreen: React.FC<Props> = ({ lang, onUnlock }) => {
         }}
       />
       <form onSubmit={(e) => void handleSubmit(e)} className="relative w-full max-w-[340px] text-center">
-        <div className="mx-auto w-16 h-16 rounded-2xl bg-white/10 border border-white/10 text-[#2BC59B] flex items-center justify-center">
+        <div className="mx-auto w-16 h-16 rounded-xl bg-white/10 border border-white/10 text-[#5FC0C8] flex items-center justify-center">
           <Lock className="w-7 h-7" strokeWidth={1.8} />
         </div>
         <h2 id="lock-title" className="mt-5 text-[20px] font-semibold text-white">
           {t(lang, 'lockTitle')}
         </h2>
 
-        <div className="mt-6 rounded-[1.5rem] bg-white/[0.06] border border-white/10 p-4 space-y-3 backdrop-blur-sm">
+        <div className="mt-6 rounded-xl bg-white/[0.06] border border-white/10 p-4 space-y-3 backdrop-blur-sm">
           {recoveryMode ? (
             <input
               ref={inputRef}
@@ -118,7 +118,7 @@ export const LockScreen: React.FC<Props> = ({ lang, onUnlock }) => {
               onChange={(e) => setRecovery(e.target.value.toUpperCase())}
               placeholder="XXXX-XXXX-XXXX"
               aria-label={t(lang, 'recoveryCodeLabel')}
-              className="w-full h-14 px-3 rounded-xl bg-white/5 border border-white/15 text-white placeholder:text-white/35 text-center font-num tracking-widest focus:outline-none focus:border-[#2BC59B]"
+              className="w-full h-14 px-3 rounded-xl bg-white/5 border border-white/15 text-white placeholder:text-white/35 text-center font-num tracking-widest focus:outline-none focus:border-[#5FC0C8]"
             />
           ) : (
             <input
@@ -132,19 +132,19 @@ export const LockScreen: React.FC<Props> = ({ lang, onUnlock }) => {
               onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
               placeholder="••••"
               aria-label={t(lang, 'pinCurrent')}
-              className="w-full h-14 px-3 rounded-xl bg-white/5 border border-white/15 text-white placeholder:text-white/35 text-center text-[22px] font-num tracking-[0.6em] focus:outline-none focus:border-[#2BC59B]"
+              className="w-full h-14 px-3 rounded-xl bg-white/5 border border-white/15 text-white placeholder:text-white/35 text-center text-[22px] font-num tracking-[0.6em] focus:outline-none focus:border-[#5FC0C8]"
             />
           )}
           {waitSeconds > 0 && (
-            <p className="text-[13px] font-semibold text-[#F2C46B]">
+            <p className="text-[13px] font-semibold text-[#E3A16E]">
               {t(lang, 'pinThrottled')} <span className="font-num">{waitSeconds}</span>s
             </p>
           )}
-          {error && <p className="text-[13px] font-semibold text-[#F67D7D]">{error}</p>}
+          {error && <p className="text-[13px] font-semibold text-[#F08A7D]">{error}</p>}
           <button
             type="submit"
             disabled={busy || waitSeconds > 0}
-            className="w-full h-12 rounded-xl bg-[#0D9673] hover:bg-[#0B7F62] disabled:opacity-60 text-white text-[15px] font-semibold flex items-center justify-center gap-2 transition-colors"
+            className="w-full h-12 rounded-xl bg-[#0B5C66] hover:bg-[#094E57] disabled:opacity-60 text-white text-[15px] font-semibold flex items-center justify-center gap-2 transition-colors"
           >
             {busy && <Loader2 className="w-4 h-4 animate-spin" />}
             {t(lang, 'unlockBtn')}

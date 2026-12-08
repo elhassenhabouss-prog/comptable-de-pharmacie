@@ -409,13 +409,13 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') setSelectedEmpId(summary.employee.id);
                   }}
-                  className={`relative cursor-pointer px-4 py-3.5 transition-colors ${isSelected ? 'bg-navy-soft' : 'hover:bg-surface-2/70'}`}
+                  className={`relative cursor-pointer px-4 py-3.5 transition-colors ${isSelected ? 'bg-brand-soft' : 'hover:bg-surface-2/70'}`}
                 >
-                  {isSelected && <span className="absolute inset-y-3 start-0 w-1 rounded-e-full bg-navy" aria-hidden="true" />}
+                  {isSelected && <span className="absolute inset-y-3 start-0 w-[3px] rounded-e bg-brand" aria-hidden="true" />}
                   <div className="flex items-center gap-3">
                     <span
                       className={`w-11 h-11 rounded-xl flex items-center justify-center text-[14px] font-semibold shrink-0 ${
-                        isSelected ? 'bg-navy text-on-navy' : 'bg-surface-2 text-ink-2'
+                        isSelected ? 'bg-brand text-on-brand' : 'bg-surface-2 text-ink-2'
                       }`}
                     >
                       {initials(summary.employee.name)}
@@ -458,7 +458,7 @@ export const EmployeesScreen: React.FC<EmployeesScreenProps> = ({
               <section className="ph-card p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-12 h-12 rounded-xl bg-navy-soft text-ink flex items-center justify-center text-[15px] font-semibold shrink-0">
+                    <span className="w-12 h-12 rounded-lg border border-line-strong text-ink flex items-center justify-center text-[15px] font-semibold shrink-0">
                       {initials(activeSummary.employee.name)}
                     </span>
                     <div className="min-w-0">

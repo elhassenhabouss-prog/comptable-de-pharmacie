@@ -20,8 +20,8 @@ export const BackupReminderBanner: React.FC<Props> = ({ lang, reminder, lowSpace
       ? t(lang, 'backupReminderNever')
       : `${t(lang, 'backupReminderOld')}: ${reminder.daysSince} ${t(lang, 'backupReminderDaysUnit')}`;
   return (
-    <div role="status" className="rounded-xl border border-accent/25 bg-accent-soft ps-3 pe-1.5 py-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-      <HardDriveDownload className="w-[18px] h-[18px] shrink-0 text-[#7A5714] dark:text-accent" />
+    <div role="status" className="rounded-md border-s-[3px] border-s-accent bg-accent-soft ps-3 pe-1.5 py-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+      <HardDriveDownload className="w-[18px] h-[18px] shrink-0 text-[#8A4F22] dark:text-accent" />
       <span className="flex-1 min-w-[170px] py-1 text-[13px] text-ink-2 leading-snug">
         {text}
         {lowSpace ? <span className="text-danger"> · {t(lang, 'storageLowSpace')}</span> : null}

@@ -2,15 +2,16 @@ import React, { useState } from 'react';
 import {
   BarChart3,
   BookOpen,
-  CalendarDays,
-  CreditCard,
+  CalendarRange,
   Download,
   FileText,
-  Globe,
   HardDriveDownload,
-  House,
-  LayoutGrid,
+  Landmark,
+  Languages,
+  Menu,
   Moon,
+  Plus,
+  ScrollText,
   Settings2,
   ShieldAlert,
   Sun,
@@ -22,7 +23,7 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { t } from '../i18n/translations';
 import { ActiveScreen, Lang, Theme } from '../types/accounting';
-import { ModalShell } from './FintechPrimitives';
+import { ModalShell, cx } from './FintechPrimitives';
 
 interface AppShellProps {
   activeScreen: ActiveScreen;
@@ -35,28 +36,39 @@ interface AppShellProps {
   onDismissToast: () => void;
   /** Banners shown above the content (backup reminder, low space, update available…). */
   notices?: React.ReactNode;
-  /** null = unknown yet; false shows a discreet warning icon linking to backups. */
+  /** null = unknown yet; false shows a discreet warning linking to backups. */
   storageProtected?: boolean | null;
   children: React.ReactNode;
 }
 
 type IconType = React.ComponentType<{ className?: string; strokeWidth?: number }>;
 
+/** Event the quick-entry button sends to the daily workspace (focus the first amount). */
+export const QUICK_ENTRY_EVENT = 'ph:quick-entry';
+
 /**
- * Brand mark: the pharmacy cross whose horizontal arm is drawn as an equals
- * sign — the balanced ledger (الميزان). Navy tile, white cross, emerald "=".
+ * Brand mark "Qistas": a capsule laid on the diagonal and split in two halves —
+ * one solid, one drawn — the pharmacy and the balanced ledger in one figure.
  */
 export const BrandMark: React.FC<{ size?: number; className?: string }> = ({ size = 36, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className={`shrink-0 ${className}`}>
-    <rect width="48" height="48" rx="12" fill="#0B253A" />
-    <rect x="19.5" y="9" width="9" height="30" rx="2.5" fill="#FFFFFF" />
-    <rect x="9" y="17.5" width="30" height="5.5" rx="2" fill="#0D9673" />
-    <rect x="9" y="25" width="30" height="5.5" rx="2" fill="#0D9673" />
+  <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className={cx('shrink-0', className)}>
+    <rect width="48" height="48" rx="11" fill="#0B5C66" />
+    <g transform="rotate(-45 24 24)">
+      <path d="M24 16.5H16.5a7.5 7.5 0 0 0 0 15H24Z" fill="#FFFFFF" />
+      <rect x="9" y="16.5" width="30" height="15" rx="7.5" fill="none" stroke="#FFFFFF" strokeWidth="2.6" />
+    </g>
   </svg>
 );
 
 /** Kept for components that import the old name. */
 export const PharmacyBrandLogo: React.FC<{ size?: number }> = ({ size = 32 }) => <BrandMark size={size} />;
+
+interface NavItem {
+  id: ActiveScreen;
+  label: string;
+  short: string;
+  icon: IconType;
+}
 
 export const AppShell: React.FC<AppShellProps> = ({
   activeScreen,
@@ -75,61 +87,78 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const isOnline = useOnlineStatus();
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const ar = lang === 'ar';
 
-  const primary: Array<{ id: ActiveScreen; short: string; full: string; icon: IconType }> = [
-    { id: 'daily', short: t(lang, 'navDaily'), full: t(lang, 'dailyTitle'), icon: House },
-    { id: 'daysLog', short: t(lang, 'navDaysLogShort'), full: t(lang, 'daysLogTitle'), icon: CalendarDays },
-    { id: 'banking', short: t(lang, 'navBankingShort'), full: t(lang, 'bankingTitle'), icon: CreditCard },
-    { id: 'analytics', short: t(lang, 'navAnalytics'), full: t(lang, 'analyticsTitle'), icon: BarChart3 },
+  const item = (id: ActiveScreen, labelKey: string, shortKey: string, icon: IconType): NavItem => ({
+    id,
+    label: t(lang, labelKey as never),
+    short: t(lang, shortKey as never),
+    icon,
+  });
+
+  const groups: Array<{ title: string; items: NavItem[] }> = [
+    {
+      title: ar ? 'العمليات' : 'Opérations',
+      items: [
+        item('daily', 'dailyTitle', 'navDaily', ScrollText),
+        item('daysLog', 'daysLogTitle', 'navDaysLogShort', CalendarRange),
+        item('banking', 'bankingTitle', 'navBankingShort', Landmark),
+      ],
+    },
+    {
+      title: ar ? 'الحسابات' : 'Comptes',
+      items: [item('employees', 'navEmployees', 'navEmployees', Users), item('partners', 'navPartners', 'navPartners', BookOpen)],
+    },
+    {
+      title: ar ? 'التحليل' : 'Analyse',
+      items: [item('analytics', 'analyticsTitle', 'navAnalytics', BarChart3), item('reports', 'navReports', 'navReports', FileText)],
+    },
+    {
+      title: ar ? 'النظام' : 'Système',
+      items: [
+        item('pharmacySettings', 'navPharmacySettings', 'navPharmacySettings', Settings2),
+        item('backup', 'navBackup', 'navBackup', HardDriveDownload),
+      ],
+    },
   ];
+  const all = groups.flatMap((g) => g.items);
+  const current = all.find((i) => i.id === activeScreen);
+  const screenTitle = activeScreen === 'daily' ? t(lang, 'dailyTitle') : current?.label ?? '';
 
-  const secondary: Array<{ id: ActiveScreen; label: string; icon: IconType }> = [
-    { id: 'employees', label: t(lang, 'navEmployees'), icon: Users },
-    { id: 'partners', label: t(lang, 'navPartners'), icon: BookOpen },
-    { id: 'reports', label: t(lang, 'navReports'), icon: FileText },
-    { id: 'pharmacySettings', label: t(lang, 'navPharmacySettings'), icon: Settings2 },
-    { id: 'backup', label: t(lang, 'navBackup'), icon: HardDriveDownload },
-  ];
-
-  const screenTitle: Record<ActiveScreen, string> = {
-    daily: t(lang, 'dailyTitle'),
-    daysLog: t(lang, 'daysLogTitle'),
-    banking: t(lang, 'bankingTitle'),
-    analytics: t(lang, 'analyticsTitle'),
-    employees: t(lang, 'employeesTitle'),
-    partners: t(lang, 'partnersTitle'),
-    reports: t(lang, 'reportsTitle'),
-    pharmacySettings: t(lang, 'pharmacySettingsTitle'),
-    backup: t(lang, 'backupTitle'),
-  };
-
-  const groupOps = lang === 'ar' ? 'العمليات اليومية' : 'Opérations';
-  const groupMgmt = lang === 'ar' ? 'الإدارة والتقارير' : 'Gestion & rapports';
-  const moreLabel = lang === 'ar' ? 'المزيد' : 'Plus';
-  const allSections = lang === 'ar' ? 'كل الأقسام' : 'Toutes les sections';
-  const inSecondary = secondary.some((s) => s.id === activeScreen);
+  const tabs = [all[0], all[1]];
+  const tabsAfter = [all[2]];
+  const inMore = !['daily', 'daysLog', 'banking'].includes(activeScreen);
+  const moreLabel = ar ? 'المزيد' : 'Plus';
+  const quickLabel = t(lang, 'quickEntryAction');
+  const themeLabel = theme === 'dark' ? t(lang, 'toggleThemeLight') : t(lang, 'toggleThemeDark');
 
   const go = (screen: ActiveScreen) => {
     onNavigate(screen);
     setSheetOpen(false);
   };
 
-  const themeLabel = theme === 'dark' ? t(lang, 'toggleThemeLight') : t(lang, 'toggleThemeDark');
+  const quickEntry = () => {
+    setSheetOpen(false);
+    onNavigate('daily');
+    // Let the daily screen mount first, then ask it to focus the first amount.
+    window.setTimeout(() => window.dispatchEvent(new Event(QUICK_ENTRY_EVENT)), 60);
+  };
 
-  const installButton = (variant: 'rail' | 'bar' | 'sheet') => {
+  const installButton = (variant: 'side' | 'bar' | 'sheet') => {
     if (isInstalled) return null;
     if (isInstallable) {
-      const cls =
-        variant === 'bar'
-          ? 'h-8 px-2.5 rounded-lg text-[12px] bg-navy text-on-navy'
-          : 'w-full h-10 px-3 rounded-lg text-[13px] bg-navy text-on-navy';
       return (
         <button
           type="button"
           onClick={() => void install()}
-          className={`inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap active:scale-[0.98] transition-transform ${cls}`}
+          className={cx(
+            'inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap rounded-md transition-colors',
+            variant === 'bar'
+              ? 'h-9 px-2.5 text-[12px] border border-line-strong text-ink'
+              : 'w-full h-10 px-3 text-[13px] border border-line-strong text-ink hover:bg-surface-2'
+          )}
         >
-          <Download className="w-4 h-4 shrink-0" />
+          <Download className="w-4 h-4 shrink-0 text-brand" />
           <span>{t(lang, 'installApp')}</span>
         </button>
       );
@@ -139,7 +168,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="w-full h-10 inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong text-[13px] font-semibold text-ink hover:bg-surface-2 transition-colors"
+          className="w-full h-10 inline-flex items-center justify-center gap-2 rounded-md border border-line-strong text-[13px] font-semibold text-ink hover:bg-surface-2 transition-colors"
         >
           <Download className="w-4 h-4 shrink-0 text-brand" />
           <span>{t(lang, 'installIOS')}</span>
@@ -149,56 +178,97 @@ export const AppShell: React.FC<AppShellProps> = ({
     return null;
   };
 
-
-  const railItem = (id: ActiveScreen, label: string, Icon: IconType) => {
-    const active = activeScreen === id;
+  const sideLink = (n: NavItem) => {
+    const active = activeScreen === n.id;
+    const Icon = n.icon;
     return (
       <button
-        key={id}
+        key={n.id}
         type="button"
-        onClick={() => go(id)}
+        onClick={() => go(n.id)}
         aria-current={active ? 'page' : undefined}
-        className={`group w-full h-10 flex items-center gap-3 px-3 rounded-lg text-[14px] transition-colors ${
-          active ? 'bg-navy-soft text-ink font-semibold' : 'text-ink-2 font-medium hover:bg-surface-2'
-        }`}
+        className={cx(
+          'relative w-full h-9 flex items-center gap-2.5 ps-3 pe-2 rounded-md text-[14px] transition-colors',
+          active ? 'bg-surface text-ink font-semibold border border-line' : 'text-ink-2 hover:bg-surface-2/80 border border-transparent'
+        )}
       >
-        <Icon
-          strokeWidth={active ? 2.1 : 1.8}
-          className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-brand' : 'text-muted group-hover:text-ink'}`}
-        />
-        <span className="truncate">{label}</span>
+        {active && <span aria-hidden="true" className="absolute inset-y-2 start-0 w-[3px] rounded-e bg-brand" />}
+        <Icon strokeWidth={active ? 2 : 1.7} className={cx('w-[17px] h-[17px] shrink-0', active ? 'text-brand' : 'text-muted')} />
+        <span className="truncate">{n.label}</span>
       </button>
     );
   };
 
-  const statusIcons = (
-    <>
-      {storageProtected === false && (
-        <button
-          type="button"
-          onClick={() => onNavigate('backup')}
-          className="w-9 h-9 flex items-center justify-center rounded-lg text-exp hover:bg-exp-soft"
-          aria-label={t(lang, 'storageTitle')}
-          title={t(lang, 'storageTitle')}
-        >
-          <ShieldAlert className="w-[18px] h-[18px]" />
-        </button>
-      )}
-      {!isOnline && (
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-exp-soft px-2 h-7 text-[12px] font-medium text-exp">
-          <WifiOff className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">{lang === 'ar' ? 'دون إنترنت' : 'Hors ligne'}</span>
-        </span>
-      )}
-    </>
+  const prefsRow = (
+    <div className="grid grid-cols-2 gap-1.5">
+      <button
+        type="button"
+        onClick={onToggleLang}
+        className="h-9 rounded-md border border-line bg-surface flex items-center justify-center gap-1.5 text-[13px] font-medium text-ink-2 hover:text-ink"
+        title={t(lang, 'toggleLanguage')}
+      >
+        <Languages className="w-4 h-4 text-muted" />
+        <span>{ar ? 'Français' : 'العربية'}</span>
+      </button>
+      <button
+        type="button"
+        onClick={onToggleTheme}
+        className="h-9 rounded-md border border-line bg-surface flex items-center justify-center gap-1.5 text-[13px] font-medium text-ink-2 hover:text-ink"
+        title={themeLabel}
+        aria-label={themeLabel}
+      >
+        {theme === 'dark' ? <Sun className="w-4 h-4 text-muted" /> : <Moon className="w-4 h-4 text-muted" />}
+        <span>{theme === 'dark' ? (ar ? 'فاتح' : 'Clair') : ar ? 'داكن' : 'Sombre'}</span>
+      </button>
+    </div>
   );
+
+  const storageWarn =
+    storageProtected === false ? (
+      <button
+        type="button"
+        onClick={() => go('backup')}
+        className="inline-flex items-center gap-1.5 h-8 px-2 rounded-md text-[12px] font-medium text-exp bg-exp-soft"
+        title={t(lang, 'storageTitle')}
+        aria-label={t(lang, 'storageTitle')}
+      >
+        <ShieldAlert className="w-4 h-4 shrink-0" />
+        <span className="hidden sm:inline">{t(lang, 'storageTitle')}</span>
+      </button>
+    ) : null;
+
+  const offlineChip = !isOnline ? (
+    <span className="inline-flex items-center gap-1.5 h-8 px-2 rounded-md text-[12px] font-medium text-exp bg-exp-soft">
+      <WifiOff className="w-3.5 h-3.5" />
+      <span className="hidden sm:inline">{ar ? 'دون إنترنت' : 'Hors ligne'}</span>
+    </span>
+  ) : null;
+
+  const bottomTab = (n: NavItem) => {
+    const active = activeScreen === n.id;
+    const Icon = n.icon;
+    return (
+      <button
+        key={n.id}
+        type="button"
+        onClick={() => go(n.id)}
+        aria-current={active ? 'page' : undefined}
+        className={cx('h-full min-w-0 flex flex-col items-center justify-center gap-1', active ? 'text-ink' : 'text-muted')}
+      >
+        <span className={cx('h-7 w-12 rounded-md flex items-center justify-center transition-colors', active && 'bg-brand-soft')}>
+          <Icon strokeWidth={active ? 2.1 : 1.7} className={cx('w-5 h-5', active && 'text-brand')} />
+        </span>
+        <span className={cx('max-w-full px-1 truncate text-[11px] leading-none', active ? 'font-semibold' : 'font-medium')}>{n.short}</span>
+      </button>
+    );
+  };
 
   return (
     <div className="min-h-screen flex bg-canvas text-ink overflow-x-hidden">
-      {/* ===== Desktop rail ===== */}
-      <aside className="hidden lg:flex w-[248px] shrink-0 sticky top-0 h-screen flex-col border-e border-line bg-surface">
-        <div className="px-4 h-16 flex items-center gap-2.5 border-b border-line-soft">
-          <BrandMark size={32} />
+      {/* ===== Desktop sidebar ===== */}
+      <aside className="hidden lg:flex w-[244px] shrink-0 sticky top-0 h-screen flex-col border-e border-line bg-canvas">
+        <div className="px-4 h-16 flex items-center gap-2.5">
+          <BrandMark size={30} />
           <div className="min-w-0">
             <div className="text-[14px] font-semibold text-ink leading-tight truncate">{t(lang, 'appName')}</div>
             <div className="text-[11px] text-muted truncate" dir="ltr">
@@ -207,53 +277,50 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-          <div>
-            <div className="ph-eyebrow px-3 pb-1.5">{groupOps}</div>
-            <div className="space-y-0.5">{primary.map((p) => railItem(p.id, p.full, p.icon))}</div>
-          </div>
-          <div>
-            <div className="ph-eyebrow px-3 pb-1.5">{groupMgmt}</div>
-            <div className="space-y-0.5">{secondary.map((s) => railItem(s.id, s.label, s.icon))}</div>
-          </div>
+        <div className="px-3 pb-2">
+          <button
+            type="button"
+            onClick={quickEntry}
+            className="w-full h-10 rounded-md bg-brand text-on-brand hover:bg-brand-hover text-[14px] font-semibold flex items-center justify-center gap-2"
+          >
+            <Plus className="w-4 h-4" strokeWidth={2.4} />
+            {quickLabel}
+          </button>
+        </div>
+
+        <nav aria-label={ar ? 'الأقسام' : 'Sections'} className="flex-1 overflow-y-auto px-3 py-3 space-y-5">
+          {groups.map((g) => (
+            <div key={g.title}>
+              <div className="ph-eyebrow px-3 pb-1.5">{g.title}</div>
+              <div className="space-y-0.5">{g.items.map(sideLink)}</div>
+            </div>
+          ))}
         </nav>
 
-        <div className="p-3 border-t border-line-soft space-y-0.5">
-          <button
-            type="button"
-            onClick={onToggleLang}
-            className="w-full h-10 flex items-center gap-3 px-3 rounded-lg text-[13px] font-medium text-ink-2 hover:bg-surface-2 transition-colors"
-          >
-            <Globe className="w-[17px] h-[17px] text-muted shrink-0" />
-            <span className="truncate">{t(lang, 'toggleLanguage')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            className="w-full h-10 flex items-center gap-3 px-3 rounded-lg text-[13px] font-medium text-ink-2 hover:bg-surface-2 transition-colors"
-          >
-            {theme === 'dark' ? <Sun className="w-[17px] h-[17px] text-muted shrink-0" /> : <Moon className="w-[17px] h-[17px] text-muted shrink-0" />}
-            <span className="truncate">{themeLabel}</span>
-          </button>
-          <div className="pt-2 empty:hidden">{installButton('rail')}</div>
+        <div className="p-3 border-t border-line space-y-2">
+          {prefsRow}
+          <div className="empty:hidden">{installButton('side')}</div>
         </div>
       </aside>
 
       {/* ===== Main column ===== */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 bg-surface/95 dark:bg-surface/90 backdrop-blur-md border-b border-line">
+        <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-md border-b border-line lg:border-transparent">
           <div className="h-14 lg:h-16 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="lg:hidden">
-                <BrandMark size={30} />
+                <BrandMark size={28} />
               </span>
               <div className="min-w-0">
                 <div className="lg:hidden text-[11px] text-muted leading-tight truncate">{t(lang, 'appName')}</div>
-                <h1 className="text-[16px] lg:text-[18px] font-semibold text-ink truncate leading-tight">{screenTitle[activeScreen]}</h1>
+                <h1 className="text-[16px] lg:text-[15px] lg:text-muted font-semibold lg:font-medium text-ink truncate leading-tight">
+                  {screenTitle}
+                </h1>
               </div>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
-              {statusIcons}
+              {offlineChip}
+              {storageWarn}
               <div className="lg:hidden">{installButton('bar')}</div>
             </div>
           </div>
@@ -261,7 +328,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
         {!isOnline && (
           <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3">
-            <div className="rounded-xl bg-exp-soft px-3 py-2 text-[13px] text-exp flex items-center gap-2">
+            <div className="rounded-md border-s-[3px] border-s-accent bg-accent-soft px-3 py-2 text-[13px] text-[#6B3D18] dark:text-[#F2C9A6] flex items-center gap-2">
               <WifiOff className="w-4 h-4 shrink-0" />
               <span>{t(lang, 'offlineBanner')}</span>
             </div>
@@ -275,16 +342,16 @@ export const AppShell: React.FC<AppShellProps> = ({
             <div
               role={toast.type === 'error' ? 'alert' : 'status'}
               aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
-              className="pointer-events-auto w-full max-w-md rounded-xl bg-[#0B253A] text-white shadow-[var(--shadow-float)] ps-3.5 pe-1 py-1 flex items-center justify-between gap-3 ph-sheet-enter"
+              className="pointer-events-auto w-full max-w-md rounded-lg bg-[#0F2426] text-white shadow-[var(--shadow-float)] ps-3.5 pe-1 py-1 flex items-center justify-between gap-3 ph-sheet-enter dark:border dark:border-line-strong"
             >
               <span className="flex items-center gap-2.5 text-[14px] py-1.5">
-                <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${toast.type === 'success' ? 'bg-[#2BC59B]' : 'bg-[#F67D7D]'}`} />
+                <span aria-hidden="true" className={cx('w-2 h-2 rounded-[2px] shrink-0', toast.type === 'success' ? 'bg-[#5FC0C8]' : 'bg-[#F08A7D]')} />
                 {toast.message}
               </span>
               <button
                 type="button"
                 onClick={onDismissToast}
-                className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-white/10 shrink-0"
+                className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-white/10 shrink-0"
                 aria-label={t(lang, 'close')}
               >
                 <X className="w-4 h-4" />
@@ -293,113 +360,80 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
         )}
 
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 lg:pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-12 ph-enter">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 lg:pt-2 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-12 ph-enter">
           {children}
         </main>
       </div>
 
-      {/* ===== Mobile tab bar: docked, compact, safe-area aware ===== */}
+      {/* ===== Mobile bottom bar: 2 tabs · quick entry · 1 tab · more ===== */}
       <nav
-        aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Navigation principale'}
-        className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-surface/97 dark:bg-surface/95 backdrop-blur-md border-t border-line pb-[env(safe-area-inset-bottom)]"
+        aria-label={ar ? 'التنقل الرئيسي' : 'Navigation principale'}
+        className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="mx-auto max-w-lg h-14 grid grid-cols-5">
-          {primary.map((tab) => {
-            const Icon = tab.icon;
-            const active = activeScreen === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => go(tab.id)}
-                aria-current={active ? 'page' : undefined}
-                className={`relative h-full min-w-0 flex flex-col items-center justify-center gap-1 ${active ? 'text-ink' : 'text-muted'}`}
-              >
-                {active && <span aria-hidden="true" className="absolute top-0 inset-x-4 h-[2px] rounded-b bg-brand" />}
-                <Icon strokeWidth={active ? 2.2 : 1.8} className={`w-5 h-5 ${active ? 'text-brand' : ''}`} />
-                <span className={`max-w-full px-1 truncate text-[11px] leading-none ${active ? 'font-semibold' : 'font-medium'}`}>{tab.short}</span>
-              </button>
-            );
-          })}
+        <div className="mx-auto max-w-lg h-16 grid grid-cols-5 items-center">
+          {tabs.map(bottomTab)}
+          <div className="h-full flex items-center justify-center">
+            <button
+              type="button"
+              onClick={quickEntry}
+              aria-label={quickLabel}
+              title={quickLabel}
+              className="w-12 h-12 rounded-xl bg-brand text-on-brand flex items-center justify-center active:translate-y-px transition-transform"
+            >
+              <Plus className="w-6 h-6" strokeWidth={2.3} />
+            </button>
+          </div>
+          {tabsAfter.map(bottomTab)}
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
             aria-label={t(lang, 'menu')}
             aria-expanded={sheetOpen}
-            className={`relative h-full min-w-0 flex flex-col items-center justify-center gap-1 ${inSecondary ? 'text-ink' : 'text-muted'}`}
+            className={cx('h-full min-w-0 flex flex-col items-center justify-center gap-1', inMore ? 'text-ink' : 'text-muted')}
           >
-            {inSecondary && <span aria-hidden="true" className="absolute top-0 inset-x-4 h-[2px] rounded-b bg-brand" />}
-            <LayoutGrid strokeWidth={inSecondary ? 2.2 : 1.8} className={`w-5 h-5 ${inSecondary ? 'text-brand' : ''}`} />
-            <span className={`max-w-full px-1 truncate text-[11px] leading-none ${inSecondary ? 'font-semibold' : 'font-medium'}`}>{moreLabel}</span>
+            <span className={cx('h-7 w-12 rounded-md flex items-center justify-center', inMore && 'bg-brand-soft')}>
+              <Menu strokeWidth={inMore ? 2.1 : 1.7} className={cx('w-5 h-5', inMore && 'text-brand')} />
+            </span>
+            <span className={cx('max-w-full px-1 truncate text-[11px] leading-none', inMore ? 'font-semibold' : 'font-medium')}>
+              {moreLabel}
+            </span>
           </button>
         </div>
       </nav>
 
-      {/* ===== Mobile "all sections" sheet ===== */}
-      <ModalShell open={sheetOpen} title={allSections} onClose={() => setSheetOpen(false)} closeLabel={t(lang, 'close')}>
-        <div className="space-y-5">
-          <div>
-            <div className="ph-eyebrow mb-2">{groupMgmt}</div>
-            <div className="rounded-xl border border-line divide-y divide-line-soft overflow-hidden">
-              {secondary.map((s) => {
-                const Icon = s.icon;
-                const active = activeScreen === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => go(s.id)}
-                    aria-current={active ? 'page' : undefined}
-                    className={`w-full h-12 px-3.5 flex items-center gap-3 text-start text-[14px] transition-colors ${
-                      active ? 'bg-navy-soft font-semibold text-ink' : 'font-medium text-ink hover:bg-surface-2'
-                    }`}
-                  >
-                    <Icon strokeWidth={1.9} className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-brand' : 'text-muted'}`} />
-                    <span className="truncate">{s.label}</span>
-                  </button>
-                );
-              })}
+      {/* ===== Mobile sections sheet ===== */}
+      <ModalShell open={sheetOpen} title={ar ? 'كل الأقسام' : 'Toutes les sections'} onClose={() => setSheetOpen(false)} closeLabel={t(lang, 'close')}>
+        <div className="space-y-4">
+          {groups.map((g) => (
+            <div key={g.title}>
+              <div className="ph-eyebrow mb-1.5">{g.title}</div>
+              <div className="rounded-lg border border-line divide-y divide-line-soft overflow-hidden">
+                {g.items.map((n) => {
+                  const Icon = n.icon;
+                  const active = activeScreen === n.id;
+                  return (
+                    <button
+                      key={n.id}
+                      type="button"
+                      onClick={() => go(n.id)}
+                      aria-current={active ? 'page' : undefined}
+                      className={cx(
+                        'relative w-full h-12 px-3.5 flex items-center gap-3 text-start text-[14px] transition-colors',
+                        active ? 'bg-brand-soft font-semibold text-ink' : 'font-medium text-ink hover:bg-surface-2'
+                      )}
+                    >
+                      {active && <span aria-hidden="true" className="absolute inset-y-2.5 start-0 w-[3px] rounded-e bg-brand" />}
+                      <Icon strokeWidth={1.8} className={cx('w-[18px] h-[18px] shrink-0', active ? 'text-brand' : 'text-muted')} />
+                      <span className="truncate">{n.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          ))}
           <div>
-            <div className="ph-eyebrow mb-2">{groupOps}</div>
-            <div className="grid grid-cols-2 gap-2">
-              {primary.map((p) => {
-                const Icon = p.icon;
-                const active = activeScreen === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => go(p.id)}
-                    className={`min-h-11 rounded-xl px-3 py-2 flex items-center gap-2.5 text-[13px] border transition-colors text-start ${
-                      active ? 'bg-navy-soft border-transparent font-semibold text-ink' : 'bg-surface border-line font-medium text-ink hover:bg-surface-2'
-                    }`}
-                  >
-                    <Icon strokeWidth={1.9} className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-brand' : 'text-muted'}`} />
-                    <span className="leading-snug">{p.full}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={onToggleLang}
-              className="h-11 rounded-xl px-3 flex items-center justify-center gap-2 bg-surface-2 text-[13px] font-medium text-ink"
-            >
-              <Globe className="w-[18px] h-[18px] text-muted" />
-              <span className="truncate">{t(lang, 'toggleLanguage')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="h-11 rounded-xl px-3 flex items-center justify-center gap-2 bg-surface-2 text-[13px] font-medium text-ink"
-            >
-              {theme === 'dark' ? <Sun className="w-[18px] h-[18px] text-muted" /> : <Moon className="w-[18px] h-[18px] text-muted" />}
-              <span className="truncate">{themeLabel}</span>
-            </button>
+            <div className="ph-eyebrow mb-1.5">{ar ? 'التفضيلات' : 'Préférences'}</div>
+            {prefsRow}
           </div>
           <div className="empty:hidden">{installButton('sheet')}</div>
         </div>
@@ -407,14 +441,14 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       <ModalShell open={showIOSGuide} title={t(lang, 'installIOS')} onClose={() => setShowIOSGuide(false)} closeLabel={t(lang, 'close')} maxWidthClass="max-w-sm">
         <p className="text-[14px] text-muted leading-relaxed whitespace-pre-line">
-          {lang === 'ar'
+          {ar
             ? '1. اضغط على زر المشاركة (Share) في شريط المتصفح Safari.\n2. اختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).'
             : "1. Appuyez sur le bouton Partager dans Safari.\n2. Sélectionnez « Sur l'écran d'accueil »."}
         </p>
         <button
           type="button"
           onClick={() => setShowIOSGuide(false)}
-          className="mt-4 w-full h-11 rounded-[10px] bg-navy text-on-navy text-[14px] font-semibold active:scale-[0.98] transition-transform"
+          className="mt-4 w-full h-11 rounded-lg bg-navy text-on-navy text-[14px] font-semibold"
         >
           {t(lang, 'close')}
         </button>

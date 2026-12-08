@@ -3,12 +3,16 @@ import { X } from 'lucide-react';
 import { formatDateDisplay, formatMoney } from '../utils/accounting';
 
 /* ==========================================================================
-   UI kit — "Meezan" design system (v3). Presentation only: no accounting logic.
+   UI kit — "Qistas" design system (v4). Presentation only: no accounting logic.
    ========================================================================== */
 
 type IconType = React.ComponentType<{ className?: string; strokeWidth?: number }>;
 
-const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ');
+export const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ');
+
+// Callers may pass "block" to put a figure on its own line; honour it without display conflicts.
+const isBlock = (c: string) => /(^|s)block(s|$)/.test(c);
+const stripBlock = (c: string) => c.replace(/(^|s)block(?=s|$)/g, ' ').trim();
 
 // --------------------------------------------------------------------------
 // Money & dates
@@ -22,12 +26,12 @@ interface MoneyTextProps {
   sign?: '+' | '-' | 'auto' | 'none';
 }
 
-/** Monetary figure: strict LTR, tabular digits, never truncated. */
+/** Monetary figure: ledger mono, strict LTR, never truncated. */
 export const MoneyText: React.FC<MoneyTextProps> = ({
   amount,
   currency,
   className = '',
-  currencyClassName = 'text-[0.62em] font-medium opacity-60 tracking-normal',
+  currencyClassName = 'text-[0.6em] font-medium opacity-60 tracking-normal font-sans',
   sign = 'none',
 }) => {
   const safe = Number.isFinite(amount) ? Math.trunc(amount) : 0;
@@ -42,7 +46,7 @@ export const MoneyText: React.FC<MoneyTextProps> = ({
   }
 
   return (
-    <span dir="ltr" className={cx('inline-flex items-baseline gap-1 font-num whitespace-nowrap shrink-0', className)}>
+    <span dir="ltr" className={cx(isBlock(className) ? 'flex w-fit' : 'inline-flex', 'items-baseline gap-1 font-num whitespace-nowrap shrink-0', stripBlock(className))}>
       <span>
         {prefix}
         {formatMoney(displayVal)}
@@ -54,12 +58,12 @@ export const MoneyText: React.FC<MoneyTextProps> = ({
 
 /** Stored YYYY-MM-DD rendered as DD/MM/YYYY (LTR). */
 export const DateText: React.FC<{ isoDate: string; className?: string }> = ({ isoDate, className = '' }) => (
-  <span dir="ltr" className={cx('inline-block font-num whitespace-nowrap', className)}>
+  <span dir="ltr" className={cx(isBlock(className) ? 'block' : 'inline-block', 'font-num whitespace-nowrap', stripBlock(className))}>
     {formatDateDisplay(isoDate)}
   </span>
 );
 
-/** Calendar tile: big day number + month/year — used in ledgers. */
+/** Ledger date stub: day number over month/year, framed by a hairline. */
 export const DateTile: React.FC<{ isoDate: string; tone?: 'default' | 'brand' | 'bank'; className?: string }> = ({
   isoDate,
   tone = 'default',
@@ -67,21 +71,21 @@ export const DateTile: React.FC<{ isoDate: string; tone?: 'default' | 'brand' | 
 }) => {
   const [y, m, d] = (isoDate || '').split('-');
   const tones = {
-    default: 'bg-surface-2 text-ink',
-    brand: 'bg-brand-soft text-brand-ink',
-    bank: 'bg-bank-soft text-bank-ink',
+    default: 'border-line text-ink',
+    brand: 'border-brand/40 text-brand-ink',
+    bank: 'border-bank/40 text-bank-ink',
   } as const;
   return (
     <span
       dir="ltr"
       className={cx(
-        'inline-flex flex-col items-center justify-center w-11 h-11 rounded-xl shrink-0 font-num leading-none',
+        'inline-flex flex-col items-center justify-center w-11 h-12 rounded-md border bg-surface shrink-0 font-num leading-none',
         tones[tone],
         className
       )}
     >
-      <span className="text-[15px] font-semibold">{d || '—'}</span>
-      <span className="text-[10px] font-medium opacity-70 mt-0.5">
+      <span className="text-[16px] font-semibold">{d || '—'}</span>
+      <span className="text-[10px] font-medium text-muted mt-1">
         {m}/{(y || '').slice(2)}
       </span>
     </span>
@@ -98,7 +102,7 @@ export const FintechCard: React.FC<{ children: React.ReactNode; className?: stri
 
 export const Card = FintechCard;
 
-/** Section heading with optional trailing action. */
+/** Section heading: plain title, optional muted glyph, trailing action. */
 export const SectionHeader: React.FC<{
   title: React.ReactNode;
   subtitle?: React.ReactNode;
@@ -107,22 +111,18 @@ export const SectionHeader: React.FC<{
   className?: string;
 }> = ({ title, subtitle, icon: Icon, action, className = '' }) => (
   <div className={cx('flex items-start justify-between gap-3', className)}>
-    <div className="flex items-start gap-2.5 min-w-0">
-      {Icon ? (
-        <span className="w-8 h-8 rounded-lg bg-surface-2 text-ink-2 flex items-center justify-center shrink-0">
-          <Icon className="w-4 h-4" strokeWidth={1.9} />
-        </span>
-      ) : null}
+    <div className="flex items-start gap-2 min-w-0">
+      {Icon ? <Icon className="w-[18px] h-[18px] mt-0.5 text-muted shrink-0" strokeWidth={1.8} /> : null}
       <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold text-ink leading-snug">{title}</h2>
-        {subtitle ? <p className="text-[12px] text-muted mt-0.5 leading-relaxed">{subtitle}</p> : null}
+        <h2 className="text-[16px] font-semibold text-ink leading-snug">{title}</h2>
+        {subtitle ? <p className="text-[13px] text-muted mt-0.5 leading-relaxed">{subtitle}</p> : null}
       </div>
     </div>
     {action ? <div className="shrink-0">{action}</div> : null}
   </div>
 );
 
-/** Page intro used at the top of every screen. */
+/** Page heading used at the top of every screen. */
 export const PageIntro: React.FC<{
   eyebrow?: React.ReactNode;
   title: React.ReactNode;
@@ -131,9 +131,9 @@ export const PageIntro: React.FC<{
 }> = ({ eyebrow, title, description, actions }) => (
   <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
     <div className="min-w-0">
-      {eyebrow ? <div className="ph-eyebrow mb-1.5">{eyebrow}</div> : null}
-      <h1 className="text-[20px] sm:text-[22px] font-semibold text-ink leading-tight">{title}</h1>
-      {description ? <p className="text-[13px] text-muted mt-1.5 max-w-2xl leading-relaxed">{description}</p> : null}
+      {eyebrow ? <div className="ph-eyebrow mb-1">{eyebrow}</div> : null}
+      <h1 className="text-[22px] sm:text-[24px] font-semibold text-ink leading-tight">{title}</h1>
+      {description ? <p className="text-[14px] text-muted mt-1.5 max-w-2xl leading-relaxed">{description}</p> : null}
     </div>
     {actions ? <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div> : null}
   </div>
@@ -148,22 +148,22 @@ type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BTN_VARIANT: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-on-brand hover:bg-brand-hover',
-  secondary: 'bg-surface text-ink border border-line-strong hover:bg-surface-2',
+  secondary: 'bg-surface text-ink border border-line-strong hover:border-ink/40 hover:bg-surface-2',
   ghost: 'text-ink-2 hover:bg-surface-2',
-  danger: 'bg-danger text-white hover:opacity-90',
+  danger: 'bg-danger text-white dark:text-[#2A0B07] hover:opacity-90',
   night: 'bg-navy text-on-navy hover:bg-navy-hover',
-  bank: 'bg-bank text-white dark:text-[#0B1A33] hover:opacity-90',
+  bank: 'bg-bank text-white dark:text-[#0E1638] hover:opacity-90',
   soft: 'bg-surface-2 text-ink hover:bg-surface-3',
 };
 const BTN_SIZE: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3 text-[13px] gap-1.5 rounded-lg',
-  md: 'h-11 px-4 text-[14px] gap-2 rounded-[10px]',
-  lg: 'h-12 px-5 text-[15px] gap-2 rounded-xl',
+  sm: 'h-9 px-3 text-[13px] gap-1.5 rounded-md',
+  md: 'h-11 px-4 text-[14px] gap-2 rounded-lg',
+  lg: 'h-12 px-5 text-[15px] gap-2 rounded-lg',
 };
 
 export const btnClass = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md', extra = '') =>
   cx(
-    'inline-flex items-center justify-center font-semibold whitespace-nowrap select-none transition-[background-color,opacity,transform,box-shadow] duration-150 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100',
+    'inline-flex items-center justify-center font-semibold whitespace-nowrap select-none transition-[background-color,border-color,opacity,transform] duration-150 active:translate-y-px disabled:opacity-50 disabled:active:translate-y-0',
     BTN_VARIANT[variant],
     BTN_SIZE[size],
     extra
@@ -178,7 +178,7 @@ export const Button: React.FC<
   }
 > = ({ variant = 'primary', size = 'md', icon: Icon, block, className = '', children, type = 'button', ...rest }) => (
   <button type={type} className={btnClass(variant, size, cx(block && 'w-full', className))} {...rest}>
-    {Icon ? <Icon className={size === 'sm' ? 'w-3.5 h-3.5 shrink-0' : 'w-[18px] h-[18px] shrink-0'} strokeWidth={2} /> : null}
+    {Icon ? <Icon className={size === 'sm' ? 'w-4 h-4 shrink-0' : 'w-[18px] h-[18px] shrink-0'} strokeWidth={2} /> : null}
     {children}
   </button>
 );
@@ -202,14 +202,14 @@ export const IconButton: React.FC<
       aria-label={label}
       title={label}
       className={cx(
-        'inline-flex items-center justify-center rounded-lg transition-colors shrink-0',
-        size === 'sm' ? 'w-9 h-9' : 'w-10 h-10',
+        'inline-flex items-center justify-center rounded-md transition-colors shrink-0',
+        size === 'sm' ? 'w-10 h-10' : 'w-11 h-11',
         tones[tone],
         className
       )}
       {...rest}
     >
-      <Icon className="w-[18px] h-[18px]" strokeWidth={1.9} />
+      <Icon className="w-[18px] h-[18px]" strokeWidth={1.8} />
     </button>
   );
 };
@@ -230,37 +230,44 @@ export const FieldLabel: React.FC<{ htmlFor?: string; children: React.ReactNode;
     <label htmlFor={htmlFor} className="text-[13px] font-medium text-ink-2">
       {children}
     </label>
-    {hint ? <span className="text-[11px] text-muted">{hint}</span> : null}
+    {hint ? <span className="text-[12px] text-muted">{hint}</span> : null}
   </div>
 );
 
-/** Large numeric amount input with a currency suffix. Value handling stays with the caller. */
+/** Numeric amount input: mono figures, currency tag. Value handling stays with the caller. */
 export const AmountField = React.forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement> & { currency?: string; big?: boolean; wrapperClassName?: string }
 >(({ currency, big, wrapperClassName = '', className = '', ...rest }, ref) => (
-  <div className={cx('ph-field flex items-center gap-2 px-3', big ? 'h-12' : 'h-11', wrapperClassName)}>
+  <div dir="ltr" className={cx('ph-field flex items-center gap-2 ps-1.5 pe-3', big ? 'h-12' : 'h-11', wrapperClassName)}>
+    {currency ? (
+      <span className="h-[calc(100%-0.75rem)] px-1.5 rounded-[5px] bg-surface-2 text-[11px] font-semibold text-muted shrink-0 inline-flex items-center">
+        {currency}
+      </span>
+    ) : null}
     <input
       ref={ref}
       type="text"
       inputMode="numeric"
+      pattern="[0-9]*"
+      autoComplete="off"
       dir="ltr"
       className={cx(
-        'flex-1 min-w-0 bg-transparent outline-none font-num text-ink placeholder:text-faint',
-        big ? 'text-[18px] font-semibold' : 'text-[15px] font-medium',
+        'flex-1 min-w-0 bg-transparent outline-none font-num text-ink placeholder:text-faint text-end',
+        big ? 'text-[19px] font-semibold' : 'text-[16px]',
         className
       )}
       {...rest}
     />
-    {currency ? <span className="text-[12px] font-medium text-muted shrink-0" dir="ltr">{currency}</span> : null}
   </div>
 ));
 AmountField.displayName = 'AmountField';
 
 // --------------------------------------------------------------------------
-// Segmented control / chips / badges
+// Tabs / badges
 // --------------------------------------------------------------------------
 
+/** Underlined tab strip (wraps on narrow screens, never scrolls sideways). */
 export function Segmented<T extends string>({
   value,
   onChange,
@@ -275,7 +282,7 @@ export function Segmented<T extends string>({
   size?: 'sm' | 'md';
 }) {
   return (
-    <div className={cx('inline-flex flex-wrap p-0.5 rounded-[10px] bg-surface-2 border border-line-soft gap-0.5 max-w-full', className)}>
+    <div role="tablist" className={cx('flex flex-wrap gap-x-1 border-b border-line max-w-full', className)}>
       {options.map((o) => {
         const active = o.value === value;
         const Icon = o.icon;
@@ -283,12 +290,14 @@ export function Segmented<T extends string>({
           <button
             key={o.value}
             type="button"
+            role="tab"
             onClick={() => onChange(o.value)}
             aria-pressed={active}
+            aria-selected={active}
             className={cx(
-              'grow inline-flex items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap transition-all',
-              size === 'sm' ? 'h-8 px-3 text-[12px]' : 'h-9 px-3.5 text-[13px]',
-              active ? 'bg-surface text-ink font-semibold shadow-[0_1px_2px_rgba(11,37,58,0.1)] dark:bg-surface-3' : 'text-muted hover:text-ink'
+              'relative -mb-px inline-flex items-center justify-center gap-1.5 whitespace-nowrap border-b-2 transition-colors',
+              size === 'sm' ? 'h-10 px-2.5 text-[13px]' : 'h-11 px-3 text-[14px]',
+              active ? 'border-brand text-ink font-semibold' : 'border-transparent text-muted hover:text-ink'
             )}
           >
             {Icon ? <Icon className="w-4 h-4" strokeWidth={2} /> : null}
@@ -307,37 +316,38 @@ export const Badge: React.FC<{
   title?: string;
 }> = ({ tone = 'neutral', children, className = '', title }) => {
   const tones = {
-    neutral: 'bg-surface-2 text-ink-2',
-    brand: 'bg-brand-soft text-brand-ink',
-    bank: 'bg-bank-soft text-bank-ink',
-    exp: 'bg-exp-soft text-exp',
-    warn: 'bg-amber-50 text-amber-800 dark:bg-amber-500/12 dark:text-amber-300',
-    danger: 'bg-danger-soft text-danger',
-    accent: 'bg-accent-soft text-[#7A5714] dark:text-accent',
+    neutral: 'border-line-strong text-ink-2',
+    brand: 'border-brand/35 text-brand-ink bg-brand-soft',
+    bank: 'border-bank/35 text-bank-ink bg-bank-soft',
+    exp: 'border-exp/35 text-exp bg-exp-soft',
+    warn: 'border-accent/40 text-[#8A4F22] dark:text-accent bg-accent-soft',
+    danger: 'border-danger/35 text-danger bg-danger-soft',
+    accent: 'border-accent/40 text-[#8A4F22] dark:text-accent bg-accent-soft',
   } as const;
   return (
     <span
       title={title}
-      className={cx('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap', tones[tone], className)}
+      className={cx('inline-flex items-center gap-1 rounded border px-1.5 h-[22px] text-[12px] font-medium whitespace-nowrap', tones[tone], className)}
     >
       {children}
     </span>
   );
 };
 
-/** Coloured dot used as a legend / role marker. */
+/** Square role marker (cash / bank / expense). */
 export const Dot: React.FC<{ className?: string; color?: string }> = ({ className = '', color }) => (
   <span
     aria-hidden="true"
-    className={cx('inline-block w-2 h-2 rounded-full shrink-0', className)}
+    className={cx('inline-block w-2 h-2 rounded-[2px] shrink-0', className)}
     style={color ? { backgroundColor: color } : undefined}
   />
 );
 
 // --------------------------------------------------------------------------
-// Stats
+// Figures
 // --------------------------------------------------------------------------
 
+/** Figure block: ruled top edge in the money role colour, mono value. */
 export const StatTile: React.FC<{
   label: React.ReactNode;
   amount: number;
@@ -349,28 +359,24 @@ export const StatTile: React.FC<{
   emphasis?: boolean;
 }> = ({ label, amount, currency, tone = 'ink', icon: Icon, hint, className = '', emphasis }) => {
   const tones = {
-    ink: { value: 'text-ink', chip: 'bg-surface-2 text-ink-2' },
-    brand: { value: 'text-brand', chip: 'bg-brand-soft text-brand' },
-    bank: { value: 'text-bank', chip: 'bg-bank-soft text-bank' },
-    exp: { value: 'text-exp', chip: 'bg-exp-soft text-exp' },
-    danger: { value: 'text-danger', chip: 'bg-danger-soft text-danger' },
+    ink: { value: 'text-ink', rule: 'border-t-ink' },
+    brand: { value: 'text-brand', rule: 'border-t-brand' },
+    bank: { value: 'text-bank', rule: 'border-t-bank' },
+    exp: { value: 'text-exp', rule: 'border-t-exp' },
+    danger: { value: 'text-danger', rule: 'border-t-danger' },
   } as const;
   return (
-    <div className={cx('ph-card p-4', className)}>
-      <div className="flex items-center gap-2">
-        {Icon ? (
-          <span className={cx('w-6 h-6 rounded-md flex items-center justify-center shrink-0', tones[tone].chip)}>
-            <Icon className="w-3.5 h-3.5" strokeWidth={2.1} />
-          </span>
-        ) : null}
-        <span className="text-[12px] font-medium text-muted leading-snug">{label}</span>
+    <div className={cx('ph-card border-t-2 p-4', tones[tone].rule, className)}>
+      <div className="flex items-center gap-1.5 text-[13px] text-muted leading-snug">
+        {Icon ? <Icon className="w-4 h-4 shrink-0" strokeWidth={1.9} /> : null}
+        <span>{label}</span>
       </div>
       <MoneyText
         amount={amount}
         currency={currency}
-        className={cx('mt-2 font-semibold', emphasis ? 'text-[22px]' : 'text-[18px]', tones[tone].value)}
+        className={cx('mt-2 font-semibold', emphasis ? 'text-[24px]' : 'text-[19px]', tones[tone].value)}
       />
-      {hint ? <div className="text-[11px] text-muted mt-1 leading-snug">{hint}</div> : null}
+      {hint ? <div className="text-[12px] text-muted mt-1 leading-snug">{hint}</div> : null}
     </div>
   );
 };
@@ -383,11 +389,12 @@ export const LedgerRow: React.FC<{
   strong?: boolean;
   className?: string;
 }> = ({ label, value, sub, strong, className = '' }) => (
-  <div className={cx('flex items-center justify-between gap-3 py-2.5', className)}>
+  <div className={cx('flex items-end justify-between gap-2 py-2.5', className)}>
     <div className="min-w-0">
-      <div className={cx('text-[14px] leading-snug', strong ? 'font-semibold text-ink' : 'text-muted')}>{label}</div>
-      {sub ? <div className="text-[11px] text-faint mt-0.5 leading-snug">{sub}</div> : null}
+      <div className={cx('text-[14px] leading-snug', strong ? 'font-semibold text-ink' : 'text-ink-2')}>{label}</div>
+      {sub ? <div className="text-[12px] text-muted mt-0.5 leading-snug">{sub}</div> : null}
     </div>
+    <span className="ph-leader hidden sm:block" aria-hidden="true" />
     <div className="shrink-0">{value}</div>
   </div>
 );
@@ -405,14 +412,21 @@ export const Notice: React.FC<{
   role?: string;
 }> = ({ tone = 'info', icon: Icon, children, action, className = '', role }) => {
   const tones = {
-    info: 'bg-surface-2 border-line text-ink-2',
-    warn: 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-500/10 dark:border-amber-500/25 dark:text-amber-200',
-    danger: 'bg-danger-soft border-danger/25 text-danger',
-    success: 'bg-brand-soft border-brand/20 text-brand-ink',
+    info: 'bg-surface-2 border-s-line-strong text-ink-2',
+    warn: 'bg-accent-soft border-s-accent text-[#6B3D18] dark:text-[#F2C9A6]',
+    danger: 'bg-danger-soft border-s-danger text-danger',
+    success: 'bg-brand-soft border-s-brand text-brand-ink',
   } as const;
   return (
-    <div role={role} className={cx('rounded-xl border px-3 py-2.5 text-[13px] leading-relaxed flex flex-wrap items-start gap-x-2.5 gap-y-2', tones[tone], className)}>
-      {Icon ? <Icon className="w-4 h-4 mt-0.5 shrink-0" strokeWidth={2} /> : null}
+    <div
+      role={role}
+      className={cx(
+        'rounded-md border-s-[3px] px-3 py-2.5 text-[14px] leading-relaxed flex flex-wrap items-start gap-x-2.5 gap-y-2',
+        tones[tone],
+        className
+      )}
+    >
+      {Icon ? <Icon className="w-4 h-4 mt-1 shrink-0" strokeWidth={2} /> : null}
       <div className="flex-1 min-w-[min(100%,180px)]">{children}</div>
       {action ? <div className="shrink-0 self-center max-w-full ms-auto">{action}</div> : null}
     </div>
@@ -426,13 +440,11 @@ export const EmptyState: React.FC<{
   action?: React.ReactNode;
   bare?: boolean;
 }> = ({ icon: Icon, title, subtitle, action, bare }) => (
-  <div className={cx('py-12 px-5 text-center flex flex-col items-center justify-center gap-2.5', !bare && 'ph-card')}>
-    <div className="relative w-12 h-12 rounded-xl bg-surface-2 text-muted flex items-center justify-center">
-      <Icon className="w-6 h-6" strokeWidth={1.7} />
-    </div>
-    <p className="text-[14px] font-semibold text-ink mt-1">{title}</p>
-    {subtitle ? <p className="text-[13px] text-muted max-w-xs leading-relaxed">{subtitle}</p> : null}
-    {action ? <div className="pt-2">{action}</div> : null}
+  <div className={cx('py-12 px-5 text-center flex flex-col items-center justify-center gap-2', !bare && 'ph-card border-dashed')}>
+    <Icon className="w-8 h-8 text-faint" strokeWidth={1.4} />
+    <p className="text-[15px] font-semibold text-ink mt-2">{title}</p>
+    {subtitle ? <p className="text-[14px] text-muted max-w-xs leading-relaxed">{subtitle}</p> : null}
+    {action ? <div className="pt-3">{action}</div> : null}
   </div>
 );
 
@@ -450,7 +462,7 @@ interface ModalShellProps {
   maxWidthClass?: string;
 }
 
-/** Bottom sheet on phones, centred dialog on larger screens. */
+/** Bottom sheet on phones, side-anchored dialog on larger screens. */
 export const ModalShell: React.FC<ModalShellProps> = ({
   open,
   title,
@@ -464,7 +476,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B253A]/45 backdrop-blur-[2px] p-0 sm:p-6"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0F2426]/50 p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -475,21 +487,23 @@ export const ModalShell: React.FC<ModalShellProps> = ({
         className={cx(
           'w-full',
           maxWidthClass,
-          'max-h-[92vh] overflow-y-auto bg-surface border border-line shadow-[var(--shadow-float)]',
-          'rounded-t-[20px] sm:rounded-2xl px-4 sm:px-5 pt-3 sm:pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 ph-sheet-enter'
+          'max-h-[92dvh] overflow-y-auto overscroll-contain bg-surface sm:border sm:border-line shadow-[var(--shadow-float)]',
+          'rounded-t-2xl sm:rounded-xl pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 ph-sheet-enter'
         )}
       >
-        <div className="sm:hidden flex justify-center pb-3">
-          <span className="ph-sheet-handle" />
-        </div>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 pt-1">
-            <h3 className="text-[16px] font-semibold text-ink leading-snug">{title}</h3>
-            {subtitle ? <p className="text-xs text-muted mt-1">{subtitle}</p> : null}
+        <div className="sticky top-0 z-10 bg-surface border-b border-line px-4 sm:px-5 pt-2 sm:pt-3 pb-2.5">
+          <div className="sm:hidden flex justify-center pb-2">
+            <span className="ph-sheet-handle" />
           </div>
-          <IconButton icon={X} label={closeLabel} onClick={onClose} className="-me-2" />
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="text-[17px] font-semibold text-ink leading-snug">{title}</h3>
+              {subtitle ? <p className="text-[13px] text-muted mt-0.5">{subtitle}</p> : null}
+            </div>
+            <IconButton icon={X} label={closeLabel} onClick={onClose} className="-me-2" />
+          </div>
         </div>
-        <div className="mt-4">{children}</div>
+        <div className="px-4 sm:px-5 pt-4">{children}</div>
       </div>
     </div>
   );

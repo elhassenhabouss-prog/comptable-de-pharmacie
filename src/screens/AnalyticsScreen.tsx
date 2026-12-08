@@ -119,7 +119,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
         id: app.id,
         name: lang === 'ar' ? app.nameAr : app.nameFr,
         value: summary.bankAppTotals[app.id] || 0,
-        color: app.color || '#2C64D2',
+        color: app.color || '#3E5BD6',
       }))
       .filter((d) => d.value > 0);
     const total = items.reduce((acc, i) => acc + i.value, 0);
@@ -218,8 +218,8 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
   const C_GRID = 'var(--c-faint)';
 
   const tooltipStyle = {
-    backgroundColor: '#0B253A',
-    border: '1px solid #143551',
+    backgroundColor: '#0F2426',
+    border: '1px solid #1C3538',
     borderRadius: '10px',
     color: '#FFFFFF',
     fontSize: '12px',
